@@ -1,0 +1,92 @@
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Navigation, MessageCircle, Heart, MapPin, Clock } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useState } from "react";
+
+export interface BusinessCardProps {
+  id: string;
+  name: string;
+  category: string;
+  logo?: string;
+  hours: string;
+  distance?: string;
+  description?: string;
+  onNavigate?: () => void;
+  onChat?: () => void;
+}
+
+export function BusinessCard({ id, name, category, logo, hours, distance, description, onNavigate, onChat }: BusinessCardProps) {
+  const [isLiked, setIsLiked] = useState(false);
+
+  return (
+    <Card className="p-4 hover-elevate active-elevate-2" data-testid={`card-business-${id}`}>
+      <div className="flex gap-4">
+        <Avatar className="h-16 w-16 rounded-lg">
+          <AvatarImage src={logo} alt={name} />
+          <AvatarFallback className="rounded-lg bg-primary text-primary-foreground">
+            {name.substring(0, 2).toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+        
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-2 mb-1">
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold truncate" data-testid={`text-business-name-${id}`}>{name}</h3>
+              <Badge variant="secondary" className="text-xs mt-1">{category}</Badge>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 flex-shrink-0"
+              onClick={() => setIsLiked(!isLiked)}
+              data-testid={`button-like-${id}`}
+            >
+              <Heart className={`h-4 w-4 ${isLiked ? 'fill-destructive text-destructive' : ''}`} />
+            </Button>
+          </div>
+          
+          {description && (
+            <p className="text-sm text-muted-foreground line-clamp-2 mb-2">{description}</p>
+          )}
+          
+          <div className="flex items-center gap-3 text-xs text-muted-foreground mb-3">
+            <div className="flex items-center gap-1">
+              <Clock className="h-3 w-3" />
+              <span>{hours}</span>
+            </div>
+            {distance && (
+              <div className="flex items-center gap-1">
+                <MapPin className="h-3 w-3" />
+                <span>{distance}</span>
+              </div>
+            )}
+          </div>
+          
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onChat}
+              className="flex-1"
+              data-testid={`button-chat-${id}`}
+            >
+              <MessageCircle className="h-4 w-4 mr-2" />
+              Chat
+            </Button>
+            <Button
+              size="sm"
+              onClick={onNavigate}
+              className="flex-1"
+              data-testid={`button-navigate-business-${id}`}
+            >
+              <Navigation className="h-4 w-4 mr-2" />
+              Navigate
+            </Button>
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
