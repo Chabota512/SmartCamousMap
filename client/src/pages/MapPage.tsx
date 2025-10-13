@@ -117,8 +117,8 @@ export default function MapPage() {
 
       <CampusMap
         locations={filteredLocations}
-        center={[-1.9355377, 30.0618715]}
-        userLocation={[-1.9355377, 30.0618715]}
+        center={[-12.8406, 28.2293]}
+        userLocation={[-12.8406, 28.2293]}
         onLocationClick={handleLocationClick}
       />
 
