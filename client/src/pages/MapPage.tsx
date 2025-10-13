@@ -8,25 +8,25 @@ import { RoomRatingDialog } from "@/components/RoomRatingDialog";
 const mockLocations: MapLocation[] = [
   {
     id: '1',
-    name: 'Engineering Building',
+    name: 'School of Engineering (SOE)',
     type: 'building',
-    coordinates: [-1.9355377, 30.0618715],
-    description: 'Main engineering complex with labs and lecture halls'
+    coordinates: [-12.8406, 28.2293],
+    description: 'Engineering complex with labs and lecture halls'
   },
   {
     id: '2',
-    name: 'Lab B-302',
+    name: 'SOE-G12',
     type: 'room',
-    coordinates: [-1.9365377, 30.0628715],
+    coordinates: [-12.8416, 28.2303],
     status: 'free',
     description: 'Computer Lab',
     details: '40 workstations, projector, AC'
   },
   {
     id: '3',
-    name: 'Room A-105',
+    name: 'SOS-201',
     type: 'room',
-    coordinates: [-1.9345377, 30.0598715],
+    coordinates: [-12.8396, 28.2283],
     status: 'occupied',
     description: 'Lecture Hall',
     details: '100 seating capacity'
@@ -35,33 +35,47 @@ const mockLocations: MapLocation[] = [
     id: '4',
     name: 'Campus Cafe',
     type: 'business',
-    coordinates: [-1.9345377, 30.0608715],
-    description: 'Coffee, pastries & light meals',
+    coordinates: [-12.8396, 28.2293],
+    description: 'Coffee, snacks & light meals',
     details: 'Student discounts available'
   },
   {
     id: '5',
-    name: 'Library Block',
+    name: 'Main Library',
     type: 'building',
-    coordinates: [-1.9335377, 30.0618715],
-    description: 'Main library and study spaces'
+    coordinates: [-12.8386, 28.2293],
+    description: 'CBU Main Library with study areas'
   },
   {
     id: '6',
-    name: 'Study Room L-201',
+    name: 'LIB-201',
     type: 'room',
-    coordinates: [-1.9338377, 30.0620715],
+    coordinates: [-12.8389, 28.2296],
     status: 'free',
     description: 'Group study room',
-    details: 'Whiteboard, 8-person table'
+    details: 'Whiteboard, 10-person table'
   },
   {
     id: '7',
-    name: 'Tech Print Shop',
+    name: 'CBU Bookshop',
     type: 'business',
-    coordinates: [-1.9358377, 30.0615715],
-    description: 'Printing & stationery',
-    details: 'Open 9 AM - 6 PM'
+    coordinates: [-12.8409, 28.2290],
+    description: 'Textbooks & stationery',
+    details: 'Open 8 AM - 5 PM'
+  },
+  {
+    id: '8',
+    name: 'School of Business (SOB)',
+    type: 'building',
+    coordinates: [-12.8399, 28.2305],
+    description: 'Business studies and MBA programs'
+  },
+  {
+    id: '9',
+    name: 'Student Center',
+    type: 'building',
+    coordinates: [-12.8403, 28.2288],
+    description: 'Student activities and services hub'
   },
 ];
 

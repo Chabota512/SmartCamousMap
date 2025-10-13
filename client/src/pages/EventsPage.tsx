@@ -5,53 +5,63 @@ import { useState } from "react";
 const mockEvents = [
   {
     id: '1',
-    title: 'Tech Talk: AI in Education',
-    organizer: 'CS Department',
+    title: 'Engineering Expo 2025',
+    organizer: 'School of Engineering',
     date: 'Oct 20, 2025',
     time: '2:00 PM',
-    location: 'Main Auditorium',
-    attendees: 145,
+    location: 'SOE Main Hall',
+    attendees: 245,
     category: 'Workshop'
   },
   {
     id: '2',
-    title: 'Campus Fest 2025',
-    organizer: 'Student Council',
+    title: 'CBU Cultural Festival',
+    organizer: 'Student Union',
     date: 'Oct 25, 2025',
     time: '10:00 AM',
-    location: 'Central Grounds',
-    attendees: 523,
+    location: 'Main Grounds',
+    attendees: 850,
     category: 'Festival'
   },
   {
     id: '3',
-    title: 'Career Fair',
+    title: 'Mining Industry Career Fair',
     organizer: 'Career Services',
     date: 'Oct 22, 2025',
     time: '9:00 AM',
-    location: 'Sports Complex',
-    attendees: 312,
+    location: 'Student Center',
+    attendees: 420,
     category: 'Career'
   },
   {
     id: '4',
-    title: 'Startup Pitch Competition',
-    organizer: 'Innovation Hub',
+    title: 'Innovation & Entrepreneurship Summit',
+    organizer: 'Business Incubator',
     date: 'Oct 28, 2025',
-    time: '3:00 PM',
-    location: 'Business School',
-    attendees: 89,
+    time: '1:00 PM',
+    location: 'School of Business',
+    attendees: 156,
     category: 'Competition'
   },
   {
     id: '5',
-    title: 'Environmental Awareness Week',
-    organizer: 'Green Club',
+    title: 'Environmental Sustainability Week',
+    organizer: 'CBU Green Society',
     date: 'Nov 1, 2025',
     time: '8:00 AM',
     location: 'Campus-wide',
-    attendees: 267,
+    attendees: 380,
     category: 'Campaign'
+  },
+  {
+    id: '6',
+    title: 'Science & Technology Symposium',
+    organizer: 'School of Science',
+    date: 'Nov 5, 2025',
+    time: '10:00 AM',
+    location: 'SOS Auditorium',
+    attendees: 198,
+    category: 'Academic'
   },
 ];
 

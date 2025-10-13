@@ -7,41 +7,49 @@ const mockBusinesses = [
     id: '1',
     name: 'Campus Cafe',
     category: 'Food & Drinks',
-    hours: '8:00 AM - 8:00 PM',
+    hours: '7:00 AM - 7:00 PM',
     distance: '150m away',
-    description: 'Fresh coffee, pastries, and light meals. Student discount available!'
+    description: 'Fresh coffee, nshima, snacks and light meals. Student discounts!'
   },
   {
     id: '2',
-    name: 'Tech Print Shop',
-    category: 'Stationery',
-    hours: '9:00 AM - 6:00 PM',
-    distance: '320m away',
-    description: 'Printing, binding, and school supplies at great prices'
+    name: 'CBU Bookshop',
+    category: 'Books & Stationery',
+    hours: '8:00 AM - 5:00 PM',
+    distance: '180m away',
+    description: 'Textbooks, printing services, and school supplies'
   },
   {
     id: '3',
-    name: 'BookHub',
-    category: 'Books',
-    hours: '10:00 AM - 7:00 PM',
-    distance: '280m away',
-    description: 'Textbooks, novels, and study materials. Buy or rent!'
+    name: 'Student Cafeteria',
+    category: 'Food & Drinks',
+    hours: '6:00 AM - 8:00 PM',
+    distance: '220m away',
+    description: 'Affordable meals and snacks for CBU students'
   },
   {
     id: '4',
-    name: 'QuickBites',
+    name: 'Jambo Cafe',
     category: 'Food & Drinks',
-    hours: '11:00 AM - 9:00 PM',
-    distance: '410m away',
-    description: 'Fast food, pizza, and healthy options for students on the go'
+    hours: '8:00 AM - 6:00 PM',
+    distance: '190m away',
+    description: 'Fast food, drinks, and study-friendly atmosphere'
   },
   {
     id: '5',
-    name: 'Campus Gym',
-    category: 'Fitness',
-    hours: '6:00 AM - 10:00 PM',
-    distance: '520m away',
-    description: 'Student fitness center with modern equipment and classes'
+    name: 'CBU Print & Copy',
+    category: 'Services',
+    hours: '8:00 AM - 6:00 PM',
+    distance: '140m away',
+    description: 'Quick printing, photocopying, and binding services'
+  },
+  {
+    id: '6',
+    name: 'Campus Shop',
+    category: 'Retail',
+    hours: '8:00 AM - 6:00 PM',
+    distance: '200m away',
+    description: 'Groceries, toiletries, and daily essentials'
   },
 ];
 

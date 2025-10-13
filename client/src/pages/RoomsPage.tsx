@@ -6,43 +6,51 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 const mockRooms = [
   {
     id: '1',
-    roomNumber: 'B-302',
-    building: 'Engineering Block',
+    roomNumber: 'SOE-G12',
+    building: 'School of Engineering',
     status: 'free' as const,
     ratings: { quietness: 9, groupFriendly: 7, lighting: 8 },
-    distance: '120m away'
+    distance: '85m away'
   },
   {
     id: '2',
-    roomNumber: 'A-105',
-    building: 'Science Complex',
+    roomNumber: 'SOS-201',
+    building: 'School of Science',
     status: 'occupied' as const,
     ratings: { quietness: 6, groupFriendly: 9, lighting: 7 },
-    distance: '250m away'
+    distance: '150m away'
   },
   {
     id: '3',
-    roomNumber: 'L-201',
-    building: 'Library Block',
+    roomNumber: 'LIB-201',
+    building: 'Main Library',
     status: 'free' as const,
     ratings: { quietness: 10, groupFriendly: 5, lighting: 9 },
-    distance: '180m away'
+    distance: '120m away'
   },
   {
     id: '4',
-    roomNumber: 'C-401',
-    building: 'Arts Building',
+    roomNumber: 'SOB-305',
+    building: 'School of Business',
     status: 'unknown' as const,
     ratings: { quietness: 7, groupFriendly: 8, lighting: 6 },
-    distance: '340m away'
+    distance: '240m away'
   },
   {
     id: '5',
-    roomNumber: 'D-105',
-    building: 'Business School',
+    roomNumber: 'LIB-G05',
+    building: 'Main Library',
     status: 'free' as const,
-    ratings: { quietness: 8, groupFriendly: 9, lighting: 8 },
-    distance: '420m away'
+    ratings: { quietness: 10, groupFriendly: 4, lighting: 9 },
+    distance: '130m away'
+  },
+  {
+    id: '6',
+    roomNumber: 'SOE-202',
+    building: 'School of Engineering',
+    status: 'free' as const,
+    ratings: { quietness: 8, groupFriendly: 8, lighting: 7 },
+    distance: '95m away'
   },
 ];
 
