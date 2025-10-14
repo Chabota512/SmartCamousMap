@@ -56,9 +56,9 @@
 
   --secondary-foreground: 220 13% 18%;
 
-  --muted: 220 8% 90%;
+  --muted: 220 8% 92%;
 
-  --muted-foreground: 220 9% 46%;
+  --muted-foreground: 220 9% 35%;
 
   --accent: 210 15% 88%;
 
@@ -91,6 +91,59 @@
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
+  /* Typography Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+
+  /* Line Heights */
+  --leading-none: 1;
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+  --leading-loose: 2;
+
+  /* Letter Spacing */
+  --tracking-tighter: -0.05em;
+  --tracking-tight: -0.025em;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+
+  /* Text Color Hierarchy */
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --text-tertiary: 220 9% 45%;
+
+  /* Success, Warning, Info Colors - WCAG AA Compliant */
+  --success: 142 76% 28%;
+  --success-foreground: 0 0% 98%;
+
+  --warning: 38 92% 32%;
+  --warning-foreground: 0 0% 98%;
+
+  --info: 210 100% 38%;
+  --info-foreground: 0 0% 98%;
+
+  /* Spacing Scale */
+  --space-1: calc(var(--spacing) * 1);
+  --space-2: calc(var(--spacing) * 2);
+  --space-3: calc(var(--spacing) * 3);
+  --space-4: calc(var(--spacing) * 4);
+  --space-5: calc(var(--spacing) * 5);
+  --space-6: calc(var(--spacing) * 6);
+  --space-8: calc(var(--spacing) * 8);
+  --space-10: calc(var(--spacing) * 10);
+  --space-12: calc(var(--spacing) * 12);
+  --space-16: calc(var(--spacing) * 16);
+  --space-20: calc(var(--spacing) * 20);
+  --space-24: calc(var(--spacing) * 24);
+
   /* Automatically computed borders - intensity can be controlled by the user by the --opaque-button-border-intensity setting */
 
   /* Fallback for older browsers */
@@ -120,6 +173,18 @@
   /* Fallback for older browsers */
   --destructive-border: hsl(var(--destructive));
   --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --success-border: hsl(var(--success));
+  --success-border: hsl(from hsl(var(--success)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --warning-border: hsl(var(--warning));
+  --warning-border: hsl(from hsl(var(--warning)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --info-border: hsl(var(--info));
+  --info-border: hsl(from hsl(var(--info)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
 .dark {
@@ -174,9 +239,9 @@
 
   --secondary-foreground: 220 13% 18%;
 
-  --muted: 220 10% 20%;
+  --muted: 220 10% 18%;
 
-  --muted-foreground: 0 0% 70%;
+  --muted-foreground: 0 0% 68%;
 
   --accent: 210 12% 22%;
 
@@ -202,6 +267,21 @@
   --shadow-lg: 0px 10px 20px 0px hsl(0 0% 0% / 0.30), 0px 6px 12px -2px hsl(0 0% 0% / 0.26);
   --shadow-xl: 0px 20px 30px 0px hsl(0 0% 0% / 0.35), 0px 10px 20px -4px hsl(0 0% 0% / 0.30);
   --shadow-2xl: 0px 30px 50px 0px hsl(0 0% 0% / 0.40);
+
+  /* Text Color Hierarchy (Dark Mode) */
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --text-tertiary: 0 0% 62%;
+
+  /* Success, Warning, Info Colors - WCAG AA Compliant (Dark Mode) */
+  --success: 142 76% 28%;
+  --success-foreground: 0 0% 98%;
+
+  --warning: 38 92% 32%;
+  --warning-foreground: 0 0% 98%;
+
+  --info: 210 100% 42%;
+  --info-foreground: 0 0% 98%;
 
   /* Fallback for older browsers */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
@@ -230,6 +310,18 @@
   /* Fallback for older browsers */
   --destructive-border: hsl(var(--destructive));
   --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --success-border: hsl(var(--success));
+  --success-border: hsl(from hsl(var(--success)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --warning-border: hsl(var(--warning));
+  --warning-border: hsl(from hsl(var(--warning)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --info-border: hsl(var(--info));
+  --info-border: hsl(from hsl(var(--info)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
 @layer base {
@@ -239,6 +331,54 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
+  }
+
+  /* Heading Styles with Better Typography Hierarchy */
+  h1 {
+    font-size: var(--text-4xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: var(--text-3xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    font-weight: 600;
+  }
+
+  h3 {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-normal);
+    font-weight: 600;
+  }
+
+  h4 {
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-normal);
+    font-weight: 600;
+  }
+
+  h5 {
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    letter-spacing: var(--tracking-normal);
+    font-weight: 600;
+  }
+
+  h6 {
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    letter-spacing: var(--tracking-normal);
+    font-weight: 600;
+  }
+
+  p {
+    line-height: var(--leading-relaxed);
+    letter-spacing: var(--tracking-normal);
   }
 }
 
