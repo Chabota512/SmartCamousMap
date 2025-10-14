@@ -23,15 +23,15 @@ export default function DashboardPage({
         <h1 className="text-2xl font-serif font-bold mb-6">Welcome Back!</h1>
         
         <div className="grid grid-cols-3 gap-3">
-          <Card className="p-4 text-center">
+          <Card className="p-4 text-center shadow-sm">
             <div className="text-3xl font-bold text-primary">12</div>
             <div className="text-xs text-muted-foreground mt-1">Available Rooms</div>
           </Card>
-          <Card className="p-4 text-center">
+          <Card className="p-4 text-center shadow-sm">
             <div className="text-3xl font-bold text-secondary">8</div>
             <div className="text-xs text-muted-foreground mt-1">Nearby Businesses</div>
           </Card>
-          <Card className="p-4 text-center">
+          <Card className="p-4 text-center shadow-sm">
             <div className="text-3xl font-bold text-chart-3">5</div>
             <div className="text-xs text-muted-foreground mt-1">Events Today</div>
           </Card>
@@ -93,7 +93,7 @@ export default function DashboardPage({
           </Button>
         </div>
         <div className="space-y-3">
-          <Card className="p-4 hover-elevate active-elevate-2">
+          <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
@@ -112,7 +112,7 @@ export default function DashboardPage({
             </div>
           </Card>
 
-          <Card className="p-4 hover-elevate active-elevate-2">
+          <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
@@ -142,7 +142,7 @@ export default function DashboardPage({
           </Button>
         </div>
         <div className="space-y-3">
-          <Card className="p-4 hover-elevate active-elevate-2">
+          <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
             <div className="flex items-center gap-3">
               <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <Store className="h-6 w-6 text-primary" />
@@ -157,7 +157,7 @@ export default function DashboardPage({
             </div>
           </Card>
 
-          <Card className="p-4 hover-elevate active-elevate-2">
+          <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
             <div className="flex items-center gap-3">
               <div className="h-12 w-12 rounded-lg bg-secondary/10 flex items-center justify-center flex-shrink-0">
                 <Store className="h-6 w-6 text-secondary" />
@@ -182,7 +182,7 @@ export default function DashboardPage({
             View All
           </Button>
         </div>
-        <Card className="p-4 hover-elevate active-elevate-2">
+        <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
           <div className="flex gap-3">
             <div className="text-center flex-shrink-0">
               <div className="text-2xl font-bold text-primary">20</div>

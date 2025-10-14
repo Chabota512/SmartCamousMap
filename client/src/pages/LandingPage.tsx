@@ -45,7 +45,7 @@ export default function LandingPage({ onGetStarted }: LandingPageProps) {
           Everything You Need
         </h2>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 max-w-4xl mx-auto">
-          <Card className="p-6 hover-elevate active-elevate-2">
+          <Card className="p-6 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
             <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <MapPin className="h-6 w-6 text-primary" />
             </div>
@@ -55,7 +55,7 @@ export default function LandingPage({ onGetStarted }: LandingPageProps) {
             </p>
           </Card>
 
-          <Card className="p-6 hover-elevate active-elevate-2">
+          <Card className="p-6 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
             <div className="h-12 w-12 rounded-full bg-secondary/10 flex items-center justify-center mb-4">
               <Search className="h-6 w-6 text-secondary" />
             </div>
@@ -65,7 +65,7 @@ export default function LandingPage({ onGetStarted }: LandingPageProps) {
             </p>
           </Card>
 
-          <Card className="p-6 hover-elevate active-elevate-2">
+          <Card className="p-6 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
             <div className="h-12 w-12 rounded-full bg-chart-3/10 flex items-center justify-center mb-4">
               <Store className="h-6 w-6 text-chart-3" />
             </div>
@@ -75,7 +75,7 @@ export default function LandingPage({ onGetStarted }: LandingPageProps) {
             </p>
           </Card>
 
-          <Card className="p-6 hover-elevate active-elevate-2">
+          <Card className="p-6 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
             <div className="h-12 w-12 rounded-full bg-chart-4/10 flex items-center justify-center mb-4">
               <Calendar className="h-6 w-6 text-chart-4" />
             </div>
@@ -85,7 +85,7 @@ export default function LandingPage({ onGetStarted }: LandingPageProps) {
             </p>
           </Card>
 
-          <Card className="p-6 hover-elevate active-elevate-2">
+          <Card className="p-6 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
             <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <Star className="h-6 w-6 text-primary" />
             </div>
@@ -95,7 +95,7 @@ export default function LandingPage({ onGetStarted }: LandingPageProps) {
             </p>
           </Card>
 
-          <Card className="p-6 hover-elevate active-elevate-2">
+          <Card className="p-6 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
             <div className="h-12 w-12 rounded-full bg-secondary/10 flex items-center justify-center mb-4">
               <Zap className="h-6 w-6 text-secondary" />
             </div>

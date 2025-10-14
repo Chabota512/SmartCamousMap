@@ -18,7 +18,7 @@ export interface EventCardProps {
 
 export function EventCard({ id, title, organizer, date, time, location, attendees, category, image, onViewDetails }: EventCardProps) {
   return (
-    <Card className="overflow-hidden hover-elevate active-elevate-2" data-testid={`card-event-${id}`}>
+    <Card className="overflow-hidden shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg" data-testid={`card-event-${id}`}>
       {image && (
         <div className="h-32 w-full bg-muted overflow-hidden">
           <img src={image} alt={title} className="w-full h-full object-cover" />

@@ -492,4 +492,29 @@
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
   }
+
+  /* Shadow transition utilities for smooth depth changes */
+  .transition-shadow {
+    transition-property: box-shadow;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 200ms;
+  }
+
+  /* Enhanced shadow on hover - increases depth perception */
+  .shadow-hover-md:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .shadow-hover-lg:hover {
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Enhanced shadow on active - even more depth */
+  .shadow-active-lg:active {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .shadow-active-xl:active {
+    box-shadow: var(--shadow-xl);
+  }
 }

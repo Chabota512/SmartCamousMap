@@ -30,7 +30,7 @@ export function RoomCard({ roomNumber, building, status, ratings, distance, onNa
   };
 
   return (
-    <Card className="p-4 hover-elevate active-elevate-2 cursor-pointer" data-testid={`card-room-${roomNumber}`}>
+    <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg cursor-pointer" data-testid={`card-room-${roomNumber}`}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">

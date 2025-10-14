@@ -21,7 +21,7 @@ export function BusinessCard({ id, name, category, logo, hours, distance, descri
   const [isLiked, setIsLiked] = useState(false);
 
   return (
-    <Card className="p-4 hover-elevate active-elevate-2" data-testid={`card-business-${id}`}>
+    <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg" data-testid={`card-business-${id}`}>
       <div className="flex gap-4">
         <Avatar className="h-16 w-16 rounded-lg">
           <AvatarImage src={logo} alt={name} />
