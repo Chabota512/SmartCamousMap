@@ -2,6 +2,8 @@ import { BusinessCard } from "@/components/BusinessCard";
 import { SearchBar } from "@/components/SearchBar";
 import { useState, useEffect } from "react";
 import { BusinessCardSkeleton } from "@/components/skeletons/BusinessCardSkeleton";
+import { EmptyState } from "@/components/EmptyState";
+import { Store } from "lucide-react";
 
 const mockBusinesses = [
   {
@@ -72,6 +74,10 @@ export default function BusinessesPage() {
     business.description.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const handleClearSearch = () => {
+    setSearchQuery("");
+  };
+
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 space-y-4 border-b bg-background">
@@ -101,10 +107,15 @@ export default function BusinessesPage() {
             />
           ))
         ) : (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <p className="text-muted-foreground">No businesses found</p>
-            <p className="text-sm text-muted-foreground mt-1">Try a different search term</p>
-          </div>
+          <EmptyState
+            icon={Store}
+            title="No Businesses Found"
+            description="Try searching with different keywords or browse all businesses"
+            action={{
+              label: "View All Businesses",
+              onClick: handleClearSearch
+            }}
+          />
         )}
       </div>
     </div>

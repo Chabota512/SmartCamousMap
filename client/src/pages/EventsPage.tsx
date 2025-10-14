@@ -2,6 +2,8 @@ import { EventCard } from "@/components/EventCard";
 import { SearchBar } from "@/components/SearchBar";
 import { useState, useEffect } from "react";
 import { EventCardSkeleton } from "@/components/skeletons/EventCardSkeleton";
+import { EmptyState } from "@/components/EmptyState";
+import { Calendar } from "lucide-react";
 
 const mockEvents = [
   {
@@ -84,6 +86,10 @@ export default function EventsPage() {
     event.category.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const handleClearSearch = () => {
+    setSearchQuery("");
+  };
+
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 space-y-4 border-b bg-background">
@@ -114,10 +120,15 @@ export default function EventsPage() {
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <p className="text-muted-foreground">No events found</p>
-            <p className="text-sm text-muted-foreground mt-1">Try a different search term</p>
-          </div>
+          <EmptyState
+            icon={Calendar}
+            title="No Events Found"
+            description="Check back later or try different search terms"
+            action={{
+              label: "Browse All Events",
+              onClick: handleClearSearch
+            }}
+          />
         )}
       </div>
     </div>

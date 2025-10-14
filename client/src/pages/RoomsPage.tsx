@@ -3,6 +3,8 @@ import { SearchBar } from "@/components/SearchBar";
 import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RoomCardSkeleton } from "@/components/skeletons/RoomCardSkeleton";
+import { EmptyState } from "@/components/EmptyState";
+import { DoorOpen } from "lucide-react";
 
 const mockRooms = [
   {
@@ -75,6 +77,11 @@ export default function RoomsPage() {
     return matchesSearch && matchesTab;
   });
 
+  const handleClearFilters = () => {
+    setSearchQuery("");
+    setActiveTab("all");
+  };
+
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 space-y-4 border-b bg-background">
@@ -112,10 +119,15 @@ export default function RoomsPage() {
             />
           ))
         ) : (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <p className="text-muted-foreground">No rooms found</p>
-            <p className="text-sm text-muted-foreground mt-1">Try adjusting your filters or search</p>
-          </div>
+          <EmptyState
+            icon={DoorOpen}
+            title="No Rooms Found"
+            description="Try adjusting your filters or search for different buildings"
+            action={{
+              label: "Clear Filters",
+              onClick: handleClearFilters
+            }}
+          />
         )}
       </div>
     </div>
