@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CampusMap, MapLocation } from "@/components/CampusMap";
 import { SearchBar } from "@/components/SearchBar";
 import { MapControls } from "@/components/MapControls";
 import { LocationDetailSheet } from "@/components/LocationDetailSheet";
 import { RoomRatingDialog } from "@/components/RoomRatingDialog";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const mockLocations: MapLocation[] = [
   {
@@ -84,6 +85,15 @@ export default function MapPage() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleLocationClick = (location: MapLocation) => {
     setSelectedLocation(location);
@@ -104,23 +114,34 @@ export default function MapPage() {
 
   return (
     <div className="relative h-full">
-      <div className="absolute top-4 left-4 right-4 z-[1000]">
-        <SearchBar onSearch={setSearchQuery} />
-      </div>
+      {isLoading ? (
+        <div className="h-full w-full flex items-center justify-center bg-muted/20">
+          <div className="text-center space-y-4">
+            <Skeleton className="h-16 w-16 rounded-full mx-auto" data-testid="skeleton-map-loader" />
+            <p className="text-sm text-muted-foreground">Loading map...</p>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="absolute top-4 left-4 right-4 z-[1000]">
+            <SearchBar onSearch={setSearchQuery} />
+          </div>
 
-      <MapControls
-        onZoomIn={() => console.log('Zoom in')}
-        onZoomOut={() => console.log('Zoom out')}
-        onLocate={() => console.log('Locate user')}
-        onLayerSwitch={() => console.log('Switch layer')}
-      />
+          <MapControls
+            onZoomIn={() => console.log('Zoom in')}
+            onZoomOut={() => console.log('Zoom out')}
+            onLocate={() => console.log('Locate user')}
+            onLayerSwitch={() => console.log('Switch layer')}
+          />
 
-      <CampusMap
-        locations={filteredLocations}
-        center={[-12.8406, 28.2293]}
-        userLocation={[-12.8406, 28.2293]}
-        onLocationClick={handleLocationClick}
-      />
+          <CampusMap
+            locations={filteredLocations}
+            center={[-12.8406, 28.2293]}
+            userLocation={[-12.8406, 28.2293]}
+            onLocationClick={handleLocationClick}
+          />
+        </>
+      )}
 
       <LocationDetailSheet
         open={sheetOpen}

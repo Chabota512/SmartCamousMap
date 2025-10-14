@@ -1,7 +1,8 @@
 import { RoomCard } from "@/components/RoomCard";
 import { SearchBar } from "@/components/SearchBar";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RoomCardSkeleton } from "@/components/skeletons/RoomCardSkeleton";
 
 const mockRooms = [
   {
@@ -57,6 +58,15 @@ const mockRooms = [
 export default function RoomsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("all");
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const filteredRooms = mockRooms.filter(room => {
     const matchesSearch = room.roomNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -87,7 +97,13 @@ export default function RoomsPage() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3 pb-20 lg:pb-4">
-        {filteredRooms.length > 0 ? (
+        {isLoading ? (
+          <>
+            {[...Array(6)].map((_, i) => (
+              <RoomCardSkeleton key={i} />
+            ))}
+          </>
+        ) : filteredRooms.length > 0 ? (
           filteredRooms.map(room => (
             <RoomCard
               key={room.id}

@@ -1,6 +1,7 @@
 import { BusinessCard } from "@/components/BusinessCard";
 import { SearchBar } from "@/components/SearchBar";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { BusinessCardSkeleton } from "@/components/skeletons/BusinessCardSkeleton";
 
 const mockBusinesses = [
   {
@@ -55,6 +56,15 @@ const mockBusinesses = [
 
 export default function BusinessesPage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const filteredBusinesses = mockBusinesses.filter(business =>
     business.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -75,7 +85,13 @@ export default function BusinessesPage() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3 pb-20 lg:pb-4">
-        {filteredBusinesses.length > 0 ? (
+        {isLoading ? (
+          <>
+            {[...Array(6)].map((_, i) => (
+              <BusinessCardSkeleton key={i} />
+            ))}
+          </>
+        ) : filteredBusinesses.length > 0 ? (
           filteredBusinesses.map(business => (
             <BusinessCard
               key={business.id}

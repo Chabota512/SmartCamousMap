@@ -1,6 +1,7 @@
 import { EventCard } from "@/components/EventCard";
 import { SearchBar } from "@/components/SearchBar";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { EventCardSkeleton } from "@/components/skeletons/EventCardSkeleton";
 
 const mockEvents = [
   {
@@ -67,6 +68,15 @@ const mockEvents = [
 
 export default function EventsPage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const filteredEvents = mockEvents.filter(event =>
     event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -87,7 +97,13 @@ export default function EventsPage() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 pb-20 lg:pb-4">
-        {filteredEvents.length > 0 ? (
+        {isLoading ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[...Array(6)].map((_, i) => (
+              <EventCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : filteredEvents.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredEvents.map(event => (
               <EventCard
