@@ -1,76 +1,22 @@
 import { RoomCard } from "@/components/RoomCard";
 import { SearchBar } from "@/components/SearchBar";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RoomCardSkeleton } from "@/components/skeletons/RoomCardSkeleton";
 import { EmptyState } from "@/components/EmptyState";
 import { DoorOpen } from "lucide-react";
-
-const mockRooms = [
-  {
-    id: '1',
-    roomNumber: 'SOE-G12',
-    building: 'School of Engineering',
-    status: 'free' as const,
-    ratings: { quietness: 9, groupFriendly: 7, lighting: 8 },
-    distance: '85m away'
-  },
-  {
-    id: '2',
-    roomNumber: 'SOS-201',
-    building: 'School of Science',
-    status: 'occupied' as const,
-    ratings: { quietness: 6, groupFriendly: 9, lighting: 7 },
-    distance: '150m away'
-  },
-  {
-    id: '3',
-    roomNumber: 'LIB-201',
-    building: 'Main Library',
-    status: 'free' as const,
-    ratings: { quietness: 10, groupFriendly: 5, lighting: 9 },
-    distance: '120m away'
-  },
-  {
-    id: '4',
-    roomNumber: 'SOB-305',
-    building: 'School of Business',
-    status: 'unknown' as const,
-    ratings: { quietness: 7, groupFriendly: 8, lighting: 6 },
-    distance: '240m away'
-  },
-  {
-    id: '5',
-    roomNumber: 'LIB-G05',
-    building: 'Main Library',
-    status: 'free' as const,
-    ratings: { quietness: 10, groupFriendly: 4, lighting: 9 },
-    distance: '130m away'
-  },
-  {
-    id: '6',
-    roomNumber: 'SOE-202',
-    building: 'School of Engineering',
-    status: 'free' as const,
-    ratings: { quietness: 8, groupFriendly: 8, lighting: 7 },
-    distance: '95m away'
-  },
-];
+import { useQuery } from "@tanstack/react-query";
+import type { Room } from "@shared/schema";
 
 export default function RoomsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("all");
-  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1500);
+  const { data: rooms = [], isLoading } = useQuery<Room[]>({
+    queryKey: ['/api/rooms'],
+  });
 
-    return () => clearTimeout(timer);
-  }, []);
-
-  const filteredRooms = mockRooms.filter(room => {
+  const filteredRooms = rooms.filter(room => {
     const matchesSearch = room.roomNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          room.building.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesTab = activeTab === 'all' || room.status === activeTab;
@@ -114,7 +60,11 @@ export default function RoomsPage() {
           filteredRooms.map(room => (
             <RoomCard
               key={room.id}
-              {...room}
+              roomNumber={room.roomNumber}
+              building={room.building}
+              status={room.status}
+              ratings={{ quietness: room.quietness, groupFriendly: room.groupFriendly, lighting: room.lighting }}
+              distance={room.distance || undefined}
               onNavigate={() => console.log('Navigate to', room.roomNumber)}
             />
           ))
