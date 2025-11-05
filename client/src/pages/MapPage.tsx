@@ -1,99 +1,32 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { CampusMap, MapLocation } from "@/components/CampusMap";
 import { SearchBar } from "@/components/SearchBar";
 import { MapControls } from "@/components/MapControls";
 import { LocationDetailSheet } from "@/components/LocationDetailSheet";
 import { RoomRatingDialog } from "@/components/RoomRatingDialog";
 import { Skeleton } from "@/components/ui/skeleton";
-
-const mockLocations: MapLocation[] = [
-  {
-    id: '1',
-    name: 'School of Engineering (SOE)',
-    type: 'building',
-    coordinates: [-12.8406, 28.2293],
-    description: 'Engineering complex with labs and lecture halls'
-  },
-  {
-    id: '2',
-    name: 'SOE-G12',
-    type: 'room',
-    coordinates: [-12.8416, 28.2303],
-    status: 'free',
-    description: 'Computer Lab',
-    details: '40 workstations, projector, AC'
-  },
-  {
-    id: '3',
-    name: 'SOS-201',
-    type: 'room',
-    coordinates: [-12.8396, 28.2283],
-    status: 'occupied',
-    description: 'Lecture Hall',
-    details: '100 seating capacity'
-  },
-  {
-    id: '4',
-    name: 'Campus Cafe',
-    type: 'business',
-    coordinates: [-12.8396, 28.2293],
-    description: 'Coffee, snacks & light meals',
-    details: 'Student discounts available'
-  },
-  {
-    id: '5',
-    name: 'Main Library',
-    type: 'building',
-    coordinates: [-12.8386, 28.2293],
-    description: 'CBU Main Library with study areas'
-  },
-  {
-    id: '6',
-    name: 'LIB-201',
-    type: 'room',
-    coordinates: [-12.8389, 28.2296],
-    status: 'free',
-    description: 'Group study room',
-    details: 'Whiteboard, 10-person table'
-  },
-  {
-    id: '7',
-    name: 'CBU Bookshop',
-    type: 'business',
-    coordinates: [-12.8409, 28.2290],
-    description: 'Textbooks & stationery',
-    details: 'Open 8 AM - 5 PM'
-  },
-  {
-    id: '8',
-    name: 'School of Business (SOB)',
-    type: 'building',
-    coordinates: [-12.8399, 28.2305],
-    description: 'Business studies and MBA programs'
-  },
-  {
-    id: '9',
-    name: 'Student Center',
-    type: 'building',
-    coordinates: [-12.8403, 28.2288],
-    description: 'Student activities and services hub'
-  },
-];
+import type { Location } from "@shared/schema";
 
 export default function MapPage() {
   const [selectedLocation, setSelectedLocation] = useState<MapLocation | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1500);
+  const { data: locations = [], isLoading } = useQuery<Location[]>({
+    queryKey: ['/api/locations'],
+  });
 
-    return () => clearTimeout(timer);
-  }, []);
+  const mapLocations: MapLocation[] = locations.map(loc => ({
+    id: loc.id,
+    name: loc.name,
+    type: loc.type,
+    coordinates: [parseFloat(loc.latitude), parseFloat(loc.longitude)],
+    status: loc.status || undefined,
+    description: loc.description || undefined,
+    details: loc.details || undefined,
+  }));
 
   const handleLocationClick = (location: MapLocation) => {
     setSelectedLocation(location);
@@ -106,11 +39,11 @@ export default function MapPage() {
   };
 
   const filteredLocations = searchQuery
-    ? mockLocations.filter(loc => 
+    ? mapLocations.filter(loc => 
         loc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         loc.description?.toLowerCase().includes(searchQuery.toLowerCase())
       )
-    : mockLocations;
+    : mapLocations;
 
   return (
     <div className="relative h-full">
