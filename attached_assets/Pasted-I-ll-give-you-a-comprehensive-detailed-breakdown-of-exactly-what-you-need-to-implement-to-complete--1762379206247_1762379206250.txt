@@ -1,0 +1,439 @@
+I'll give you a comprehensive, detailed breakdown of exactly what you need to implement to complete this app. Let me go through each major area with specific implementation details:
+
+1. Database Setup & Connection
+What to do:
+
+The database schema is already defined in shared/schema.ts - you have tables for users, rooms, businesses, events, locations, and room ratings
+You need to push this schema to your actual PostgreSQL database using Drizzle
+Set up the database connection properly in the server
+Specific steps:
+
+Use the database integration to create a PostgreSQL database
+Get the DATABASE_URL environment variable
+Run npm run db:push to migrate your schema to the actual database
+Update server/db.ts to use the real database connection (it's probably already configured)
+Seed the database with initial data (buildings, some rooms, example businesses)
+2. Storage Layer Implementation
+File: server/storage.ts
+
+Right now the MemStorage class has empty methods. You need to implement ALL CRUD operations:
+
+For Rooms:
+
+getRooms() - Query all rooms from database, optionally filter by status
+getRoom(id) - Get single room by ID
+createRoom(data) - Insert new room into database
+updateRoom(id, data) - Update room details
+deleteRoom(id) - Remove room
+updateRoomStatus(id, status) - Update room availability status
+getRoomsByBuilding(building) - Filter rooms by building name
+searchRooms(query) - Full text search across room numbers and buildings
+For Businesses:
+
+getBusinesses() - Get all businesses with optional category filter
+getBusiness(id) - Single business lookup
+createBusiness(data) - Add new business
+updateBusiness(id, data) - Edit business details
+deleteBusiness(id) - Remove business
+searchBusinesses(query) - Search by name, category, description
+getBusinessesByCategory(category) - Filter by category
+For Events:
+
+getEvents() - All events, optionally filter by upcoming/past
+getEvent(id) - Single event
+createEvent(data) - Add new event
+updateEvent(id, data) - Edit event
+deleteEvent(id) - Remove event
+getUpcomingEvents() - Events happening soon
+searchEvents(query) - Search events by title, organizer, category
+For Locations:
+
+getLocations() - All map locations with coordinates
+getLocation(id) - Single location
+createLocation(data) - Add location marker
+updateLocation(id, data) - Update location
+deleteLocation(id) - Remove location
+getLocationsByType(type) - Filter by type (building/room/business)
+getNearbyLocations(lat, lng, radius) - Find locations near coordinates
+For Room Ratings:
+
+getRoomRatings(roomId) - All ratings for a specific room
+createRoomRating(data) - Submit new rating
+updateRoomAverages(roomId) - Recalculate average quietness/groupFriendly/lighting scores
+getUserRating(roomId, userId) - Check if user already rated this room
+For Users:
+
+getUser(id) - Get user by ID
+getUserByUsername(username) - Login lookup
+createUser(data) - Register new user (hash password!)
+updateUser(id, data) - Update profile
+getUserFavorites(userId) - Get saved locations/businesses
+addFavorite(userId, itemId, itemType) - Save a favorite
+removeFavorite(userId, itemId) - Remove favorite
+3. API Routes
+File: server/routes.ts
+
+Build RESTful endpoints for everything. Here's what you need:
+
+Room Routes:
+
+GET /api/rooms - List all rooms (with optional ?status=free filter)
+GET /api/rooms/:id - Get specific room
+POST /api/rooms - Create new room (admin only)
+PUT /api/rooms/:id - Update room
+DELETE /api/rooms/:id - Delete room (admin only)
+PATCH /api/rooms/:id/status - Update room availability
+GET /api/rooms/search?q=query - Search rooms
+
+Business Routes:
+
+GET /api/businesses - List all businesses (with ?category filter)
+GET /api/businesses/:id - Get specific business
+POST /api/businesses - Create business
+PUT /api/businesses/:id - Update business
+DELETE /api/businesses/:id - Delete business
+GET /api/businesses/search?q=query - Search businesses
+
+Event Routes:
+
+GET /api/events - List events (with ?upcoming=true filter)
+GET /api/events/:id - Get specific event
+POST /api/events - Create event
+PUT /api/events/:id - Update event
+DELETE /api/events/:id - Delete event
+GET /api/events/search?q=query - Search events
+POST /api/events/:id/register - Register for event
+DELETE /api/events/:id/register - Unregister
+
+Location Routes:
+
+GET /api/locations - All map markers
+GET /api/locations/:id - Specific location
+POST /api/locations - Add location
+PUT /api/locations/:id - Update location
+DELETE /api/locations/:id - Delete location
+GET /api/locations/nearby?lat=X&lng=Y&radius=Z - Nearby locations
+
+Rating Routes:
+
+GET /api/rooms/:id/ratings - Get all ratings for a room
+POST /api/rooms/:id/ratings - Submit rating (requires auth)
+GET /api/rooms/:id/ratings/mine - Get current user's rating
+
+User/Auth Routes:
+
+POST /api/auth/register - Create account
+POST /api/auth/login - Login (create session)
+POST /api/auth/logout - Logout (destroy session)
+GET /api/auth/me - Get current user info
+GET /api/users/:id/favorites - User's saved items
+POST /api/users/:id/favorites - Add favorite
+DELETE /api/users/:id/favorites/:itemId - Remove favorite
+PUT /api/users/:id/profile - Update profile
+
+Each route needs:
+
+Request validation using Zod schemas from shared/schema.ts
+Error handling (try/catch)
+Proper HTTP status codes (200, 201, 400, 404, 500)
+Authentication checks where needed (use middleware)
+4. Authentication System
+Backend:
+
+Set up express-session with PostgreSQL store (already configured)
+Create session middleware to check if user is logged in
+Hash passwords with bcrypt before storing
+Create isAuthenticated middleware for protected routes
+Store user ID in session after login
+Frontend:
+
+Create AuthContext to manage current user state
+Build LoginPage.tsx with username/password form
+Build SignupPage.tsx with registration form
+Add login/logout buttons in header or profile
+Store auth state and show/hide features based on login status
+Redirect to login page for protected actions
+Files to create:
+
+client/src/contexts/AuthContext.tsx - User state management
+client/src/pages/LoginPage.tsx - Login form
+client/src/pages/SignupPage.tsx - Registration form
+server/middleware/auth.ts - Authentication middleware
+5. Replace Mock Data with API Calls
+Current state: All pages use hardcoded data from local arrays
+
+What to change:
+
+RoomsPage.tsx:
+
+Already uses useQuery but the endpoint returns empty
+Keep the useQuery hook
+Just make sure /api/rooms endpoint returns real data
+Add mutation for submitting ratings
+Add mutation for updating room status (if admin)
+BusinessesPage.tsx:
+
+Currently uses mockBusinesses array
+Replace with: useQuery({ queryKey: ['/api/businesses'] })
+Add mutations for follow/favorite actions
+Add mutation for chat/contact
+EventsPage.tsx:
+
+Currently uses mockEvents array
+Replace with: useQuery({ queryKey: ['/api/events'] })
+Add mutations for event registration
+Add filter for upcoming vs past events
+MapPage.tsx:
+
+Currently uses mockLocations array
+Replace with: useQuery({ queryKey: ['/api/locations'] })
+Update markers to use real location data
+Add click handlers to show details
+DashboardPage.tsx:
+
+Update to fetch real stats
+Show actual counts of rooms, businesses, events
+Display real featured items
+6. Room Rating System
+Backend:
+
+When someone submits a rating, save it to room_ratings table
+After saving, recalculate the room's average scores
+Update the rooms table with new averages (quietness, groupFriendly, lighting)
+Frontend:
+
+Create RoomRatingForm.tsx component
+Show it in a dialog when user clicks "Rate this room"
+Form fields:
+Quietness slider (1-10)
+Group Friendly slider (1-10)
+Lighting slider (1-10)
+Optional comment textarea
+Submit to POST /api/rooms/:id/ratings
+Invalidate room query to show updated scores
+Prevent duplicate ratings (check if user already rated)
+7. Business Features
+Registration Form:
+
+Create BusinessRegistrationForm.tsx (multi-step wizard)
+Step 1: Basic info (name, category, description, hours)
+Step 2: Location (address, map picker for coordinates)
+Step 3: Logo upload & preview
+Submit to POST /api/businesses
+Follow/Favorite:
+
+Add heart/bookmark button to BusinessCard
+Click to save to user's favorites
+POST to /api/users/:userId/favorites
+Show filled heart if already favorited
+Chat/Contact:
+
+Create BusinessChatDialog.tsx component
+Simple contact form (name, message)
+Could send email or save message to database
+Or integrate a real chat system (optional)
+8. Event Management
+Creation:
+
+Create EventForm.tsx for adding/editing events
+Fields: title, organizer, date, time, location, category, image URL, description
+Submit to POST /api/events
+Registration:
+
+Add "Register" button to EventCard
+Track attendees count
+POST to /api/events/:id/register
+Store user_event relationship in database
+Show "Registered" badge if user signed up
+Calendar Integration:
+
+Add "Add to Calendar" button
+Generate .ics file with event details
+Trigger download
+9. Interactive Map
+Markers:
+
+Loop through locations from API
+Create Leaflet markers for each
+Color code by type/status:
+Green = free room
+Red = occupied room
+Blue = business
+Purple = event location
+Add popups showing name, status, quick actions
+Click Interactions:
+
+When marker clicked, show detailed popup
+Include "Navigate" and "View Details" buttons
+Navigate button starts routing
+Search Integration:
+
+When user searches in SearchBar on MapPage
+Filter visible markers
+Pan map to first result
+Highlight matching markers
+Clustering:
+
+When zoomed out, group nearby markers
+Use Leaflet.markercluster plugin
+Show count badge on cluster
+Expand on click
+10. Navigation & Routing
+Turn-by-turn directions:
+
+Use Leaflet Routing Machine or similar library
+Or build custom routing using campus paths
+When "Navigate" clicked:
+Get user's current location
+Get destination coordinates
+Calculate route
+Draw line on map
+Show step-by-step instructions in panel
+Update user position as they move
+Implementation:
+
+Add routing library: npm install leaflet-routing-machine
+Create NavigationPanel.tsx component
+Show directions list
+Add "Start Navigation" button
+Track user location with geolocation API
+Show "You've arrived" when close to destination
+11. Search System
+Backend Search API:
+
+Create unified search endpoint: GET /api/search?q=query&type=all
+Search across rooms, businesses, events, locations
+Return categorized results
+Support filters by type, status, category
+Order by relevance or distance
+Frontend:
+
+Update SearchBar to debounce input
+Make API call on query change
+Show autocomplete dropdown with results
+Group by type (Rooms, Businesses, Events)
+Click result to navigate
+Advanced Filters:
+
+Add FilterDialog component
+Filters:
+Distance radius
+Building/location
+Category
+Availability
+Date range (for events)
+Rating minimum
+Apply filters to API query params
+12. Profile Page
+Build out ProfilePage.tsx with:
+
+User Info Section:
+
+Display username, email
+Avatar/profile picture
+Edit button to update details
+Favorites:
+
+List of saved rooms, businesses, events
+Remove button for each
+Quick navigation buttons
+History:
+
+Recently viewed locations
+Past ratings submitted
+Events attended
+Settings:
+
+Theme toggle (already exists)
+Notification preferences
+Privacy settings
+Account management
+Statistics:
+
+Number of ratings submitted
+Events attended
+Favorite spots
+13. Error Handling & Loading States
+Throughout the app:
+
+Loading states:
+
+Show skeleton components while fetching (already partially done)
+Add loading spinners for mutations
+Disable buttons during submission
+Show progress indicators for multi-step processes
+Error handling:
+
+Wrap API calls in try/catch
+Show toast notifications for errors
+Display friendly error messages
+Add error boundaries for component crashes
+Handle network failures gracefully
+Add retry buttons
+Validation:
+
+Validate all forms before submission
+Show field-specific error messages
+Check required fields
+Validate formats (email, phone, URLs)
+Limit text lengths
+14. Additional Features
+Voice Search:
+
+Use Web Speech API
+When mic button clicked, start speech recognition
+Convert speech to text
+Trigger search with result
+Notifications:
+
+When room becomes available
+When event is starting soon
+When followed business posts update
+Use Push API or polling
+Image Uploads:
+
+For business logos, event images, user avatars
+Upload to server or cloud storage
+Show image preview before upload
+Validate file types and sizes
+Distance Calculation:
+
+Calculate distance from user to each location
+Show in cards ("0.2 km away")
+Use haversine formula with coordinates
+Update when user moves
+Real-time Updates:
+
+WebSocket connection for live room status
+Update UI when data changes
+Show "Room just became available" notifications
+15. Testing & Polish
+Test every feature:
+
+Create test accounts
+Submit ratings
+Create businesses and events
+Search and filter
+Navigate routes
+Favorite items
+Test on mobile devices
+Performance:
+
+Optimize map rendering
+Lazy load images
+Paginate long lists
+Cache API responses
+Minimize bundle size
+Accessibility:
+
+Add ARIA labels
+Keyboard navigation
+Screen reader support
+Color contrast compliance
+Responsive Design:
+
+Test on different screen sizes
+Ensure mobile usability
+Desktop layout improvements
+Tablet optimization
+That's everything in deep detail! Each section represents significant work. Would you like me to start implementing these features systematically, or focus on a specific area first?
