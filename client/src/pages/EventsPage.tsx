@@ -1,6 +1,6 @@
 import { EventCard } from "@/components/EventCard";
 import { SearchBar } from "@/components/SearchBar";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { EventCardSkeleton } from "@/components/skeletons/EventCardSkeleton";
 import { EmptyState } from "@/components/EmptyState";
@@ -13,6 +13,19 @@ export default function EventsPage() {
   const { data: events = [], isLoading } = useQuery<Event[]>({
     queryKey: ['/api/events'],
   });
+
+  const { data: favoriteEvents = [] } = useQuery<Event[]>({
+    queryKey: ['/api/favorites/events'],
+    retry: false,
+  });
+
+  const { data: registeredEvents = [] } = useQuery<Event[]>({
+    queryKey: ['/api/events/registered'],
+    retry: false,
+  });
+
+  const favoriteEventIds = useMemo(() => new Set(favoriteEvents.map(e => e.id)), [favoriteEvents]);
+  const registeredEventIds = useMemo(() => new Set(registeredEvents.map(e => e.id)), [registeredEvents]);
 
   const filteredEvents = events.filter(event =>
     event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -48,7 +61,17 @@ export default function EventsPage() {
             {filteredEvents.map(event => (
               <EventCard
                 key={event.id}
-                {...event}
+                id={event.id}
+                title={event.title}
+                organizer={event.organizer}
+                date={event.date}
+                time={event.time}
+                location={event.location}
+                attendees={event.attendees}
+                category={event.category}
+                image={event.image ?? undefined}
+                isFavorited={favoriteEventIds.has(event.id)}
+                isRegistered={registeredEventIds.has(event.id)}
                 onViewDetails={() => console.log('View details for', event.title)}
               />
             ))}

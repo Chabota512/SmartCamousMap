@@ -1,12 +1,28 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, decimal, timestamp, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, decimal, timestamp, pgEnum, index, uniqueIndex, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Session storage table for Replit Auth
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// User storage table for Replit Auth
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const roomStatusEnum = pgEnum("room_status", ["free", "occupied", "unknown"]);
@@ -70,11 +86,51 @@ export const roomRatings = pgTable("room_ratings", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// Insert schemas
-export const insertUserSchema = createInsertSchema(users).omit({
-  id: true,
-});
+export const favoriteRooms = pgTable(
+  "favorite_rooms",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    userId: varchar("user_id").notNull().references(() => users.id),
+    roomId: varchar("room_id").notNull().references(() => rooms.id),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("unique_user_room").on(table.userId, table.roomId)],
+);
 
+export const favoriteBusinesses = pgTable(
+  "favorite_businesses",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    userId: varchar("user_id").notNull().references(() => users.id),
+    businessId: varchar("business_id").notNull().references(() => businesses.id),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("unique_user_business").on(table.userId, table.businessId)],
+);
+
+export const favoriteEvents = pgTable(
+  "favorite_events",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    userId: varchar("user_id").notNull().references(() => users.id),
+    eventId: varchar("event_id").notNull().references(() => events.id),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("unique_user_event").on(table.userId, table.eventId)],
+);
+
+export const eventAttendees = pgTable(
+  "event_attendees",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    userId: varchar("user_id").notNull().references(() => users.id),
+    eventId: varchar("event_id").notNull().references(() => events.id),
+    registeredAt: timestamp("registered_at").defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("unique_user_event_registration").on(table.userId, table.eventId)],
+);
+
+// Insert schemas
 export const insertRoomSchema = createInsertSchema(rooms).omit({
   id: true,
   createdAt: true,
@@ -100,8 +156,28 @@ export const insertRoomRatingSchema = createInsertSchema(roomRatings).omit({
   createdAt: true,
 });
 
+export const insertFavoriteRoomSchema = createInsertSchema(favoriteRooms).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertFavoriteBusinessSchema = createInsertSchema(favoriteBusinesses).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertFavoriteEventSchema = createInsertSchema(favoriteEvents).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertEventAttendeeSchema = createInsertSchema(eventAttendees).omit({
+  id: true,
+  registeredAt: true,
+});
+
 // Types
-export type InsertUser = z.infer<typeof insertUserSchema>;
+export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 
 export type InsertRoom = z.infer<typeof insertRoomSchema>;
@@ -118,3 +194,15 @@ export type Location = typeof locations.$inferSelect;
 
 export type InsertRoomRating = z.infer<typeof insertRoomRatingSchema>;
 export type RoomRating = typeof roomRatings.$inferSelect;
+
+export type InsertFavoriteRoom = z.infer<typeof insertFavoriteRoomSchema>;
+export type FavoriteRoom = typeof favoriteRooms.$inferSelect;
+
+export type InsertFavoriteBusiness = z.infer<typeof insertFavoriteBusinessSchema>;
+export type FavoriteBusiness = typeof favoriteBusinesses.$inferSelect;
+
+export type InsertFavoriteEvent = z.infer<typeof insertFavoriteEventSchema>;
+export type FavoriteEvent = typeof favoriteEvents.$inferSelect;
+
+export type InsertEventAttendee = z.infer<typeof insertEventAttendeeSchema>;
+export type EventAttendee = typeof eventAttendees.$inferSelect;

@@ -88,9 +88,9 @@ export default function MapPage() {
         <RoomRatingDialog
           open={ratingDialogOpen}
           onOpenChange={setRatingDialogOpen}
+          roomId={selectedLocation.id}
           roomNumber={selectedLocation.name}
           building={selectedLocation.description || ''}
-          onSubmit={(ratings) => console.log('Submitted ratings:', ratings)}
         />
       )}
     </div>

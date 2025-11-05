@@ -1,7 +1,12 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, MapPin, Users } from "lucide-react";
+import { Calendar, MapPin, Users, Heart, UserPlus, UserMinus } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { useLocation } from "wouter";
 
 export interface EventCardProps {
   id: string;
@@ -13,10 +18,95 @@ export interface EventCardProps {
   attendees?: number;
   category: string;
   image?: string;
+  isFavorited?: boolean;
+  isRegistered?: boolean;
   onViewDetails?: () => void;
 }
 
-export function EventCard({ id, title, organizer, date, time, location, attendees, category, image, onViewDetails }: EventCardProps) {
+export function EventCard({ id, title, organizer, date, time, location, attendees, category, image, isFavorited = false, isRegistered = false, onViewDetails }: EventCardProps) {
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+
+  const { data: attendeeCountData } = useQuery<{ count: number }>({
+    queryKey: ['/api/events', id, 'attendees', 'count'],
+    queryFn: async () => {
+      const response = await fetch(`/api/events/${id}/attendees/count`);
+      if (!response.ok) throw new Error('Failed to fetch attendee count');
+      return response.json();
+    },
+  });
+
+  const attendeeCount = attendeeCountData?.count ?? attendees ?? 0;
+
+  const toggleFavoriteMutation = useMutation({
+    mutationFn: async () => {
+      if (isFavorited) {
+        await apiRequest("DELETE", `/api/favorites/events/${id}`);
+      } else {
+        await apiRequest("POST", `/api/favorites/events/${id}`);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/favorites/events'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/events'] });
+      toast({
+        title: isFavorited ? "Removed from favorites" : "Added to favorites",
+        description: isFavorited ? `${title} has been removed from your favorites` : `${title} has been added to your favorites`,
+      });
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Authentication required",
+          description: "Please log in to save favorites",
+          variant: "destructive",
+        });
+        setLocation("/");
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to update favorites",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
+  const toggleRegistrationMutation = useMutation({
+    mutationFn: async () => {
+      if (isRegistered) {
+        await apiRequest("DELETE", `/api/events/${id}/register`);
+      } else {
+        await apiRequest("POST", `/api/events/${id}/register`);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/events/registered'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/events', id, 'attendees', 'count'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/events', id, 'is-registered'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/events'] });
+      toast({
+        title: isRegistered ? "Unregistered from event" : "Registered for event",
+        description: isRegistered ? `You have been unregistered from ${title}` : `You are now registered for ${title}`,
+      });
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Authentication required",
+          description: "Please log in to register for events",
+          variant: "destructive",
+        });
+        setLocation("/");
+      } else {
+        toast({
+          title: "Error",
+          description: isRegistered ? "Failed to unregister from event" : "Failed to register for event",
+          variant: "destructive",
+        });
+      }
+    },
+  });
   return (
     <Card className="overflow-hidden shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg" data-testid={`card-event-${id}`}>
       {image && (
@@ -27,7 +117,22 @@ export function EventCard({ id, title, organizer, date, time, location, attendee
       <div className="p-4">
         <div className="flex items-start justify-between gap-2 mb-2">
           <h3 className="font-semibold line-clamp-1" data-testid={`text-event-title-${id}`}>{title}</h3>
-          <Badge variant="secondary" className="text-xs flex-shrink-0">{category}</Badge>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Badge variant="secondary" className="text-xs">{category}</Badge>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleFavoriteMutation.mutate();
+              }}
+              disabled={toggleFavoriteMutation.isPending}
+              data-testid={`button-favorite-${id}`}
+            >
+              <Heart className={`h-4 w-4 ${isFavorited ? 'fill-destructive text-destructive' : ''}`} />
+            </Button>
+          </div>
         </div>
         
         <p className="text-sm text-muted-foreground mb-3">by {organizer}</p>
@@ -41,22 +146,54 @@ export function EventCard({ id, title, organizer, date, time, location, attendee
             <MapPin className="h-4 w-4 text-muted-foreground" />
             <span>{location}</span>
           </div>
-          {attendees && (
-            <div className="flex items-center gap-2 text-sm">
-              <Users className="h-4 w-4 text-muted-foreground" />
-              <span>{attendees} attending</span>
-            </div>
-          )}
+          <div className="flex items-center gap-2 text-sm">
+            <Users className="h-4 w-4 text-muted-foreground" />
+            <span data-testid={`text-attendee-count-${id}`}>{attendeeCount} attending</span>
+          </div>
         </div>
         
-        <Button
-          size="sm"
-          className="w-full"
-          onClick={onViewDetails}
-          data-testid={`button-view-event-${id}`}
-        >
-          View Details
-        </Button>
+        <div className="flex gap-2">
+          {onViewDetails && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="flex-1"
+              onClick={onViewDetails}
+              data-testid={`button-view-event-${id}`}
+            >
+              View Details
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant={isRegistered ? "secondary" : "default"}
+            className={onViewDetails ? "flex-1" : "w-full"}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleRegistrationMutation.mutate();
+            }}
+            disabled={toggleRegistrationMutation.isPending}
+            data-testid={`button-register-${id}`}
+          >
+            {toggleRegistrationMutation.isPending ? (
+              isRegistered ? "Unregistering..." : "Registering..."
+            ) : (
+              <>
+                {isRegistered ? (
+                  <>
+                    <UserMinus className="h-4 w-4 mr-2" />
+                    Unregister
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="h-4 w-4 mr-2" />
+                    Register
+                  </>
+                )}
+              </>
+            )}
+          </Button>
+        </div>
       </div>
     </Card>
   );

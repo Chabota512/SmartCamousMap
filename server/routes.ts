@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { 
   insertRoomSchema, 
   insertBusinessSchema, 
@@ -11,6 +12,21 @@ import {
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
   // Rooms routes
   app.get("/api/rooms", async (req, res) => {
     try {
@@ -49,6 +65,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/rooms/:id", async (req, res) => {
+    try {
+      const validatedData = insertRoomSchema.partial().parse(req.body);
+      const room = await storage.updateRoom(req.params.id, validatedData);
+      if (!room) {
+        return res.status(404).json({ message: "Room not found" });
+      }
+      res.json(room);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid room data", errors: error.errors });
+      }
+      console.error("Error updating room:", error);
+      res.status(500).json({ message: "Failed to update room" });
+    }
+  });
+
+  app.delete("/api/rooms/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteRoom(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Room not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting room:", error);
+      res.status(500).json({ message: "Failed to delete room" });
+    }
+  });
+
   app.patch("/api/rooms/:id/status", async (req, res) => {
     try {
       const { status } = req.body;
@@ -66,8 +112,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/rooms/:id/ratings", async (req, res) => {
+  app.post("/api/rooms/:id/ratings", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
       const ratingSchema = insertRoomRatingSchema.extend({
         quietness: z.number().int().min(1, "Quietness must be at least 1").max(10, "Quietness must be at most 10"),
         groupFriendly: z.number().int().min(1, "Group-friendly must be at least 1").max(10, "Group-friendly must be at most 10"),
@@ -77,6 +124,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = ratingSchema.parse({
         ...req.body,
         roomId: req.params.id,
+        userId,
       });
       const rating = await storage.addRoomRating(validatedData);
       res.status(201).json(rating);
@@ -311,6 +359,173 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching dashboard stats:", error);
       res.status(500).json({ message: "Failed to fetch dashboard stats" });
+    }
+  });
+
+  // Favorite Rooms routes
+  app.get("/api/favorites/rooms", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const favoriteRooms = await storage.getUserFavoriteRooms(userId);
+      res.json(favoriteRooms);
+    } catch (error) {
+      console.error("Error fetching favorite rooms:", error);
+      res.status(500).json({ message: "Failed to fetch favorite rooms" });
+    }
+  });
+
+  app.post("/api/favorites/rooms/:roomId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { roomId } = req.params;
+      await storage.addFavoriteRoom(userId, roomId);
+      res.status(201).json({ message: "Room added to favorites" });
+    } catch (error) {
+      console.error("Error adding favorite room:", error);
+      res.status(500).json({ message: "Failed to add favorite room" });
+    }
+  });
+
+  app.delete("/api/favorites/rooms/:roomId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { roomId } = req.params;
+      await storage.removeFavoriteRoom(userId, roomId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error removing favorite room:", error);
+      res.status(500).json({ message: "Failed to remove favorite room" });
+    }
+  });
+
+  // Favorite Businesses routes
+  app.get("/api/favorites/businesses", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const favoriteBusinesses = await storage.getUserFavoriteBusinesses(userId);
+      res.json(favoriteBusinesses);
+    } catch (error) {
+      console.error("Error fetching favorite businesses:", error);
+      res.status(500).json({ message: "Failed to fetch favorite businesses" });
+    }
+  });
+
+  app.post("/api/favorites/businesses/:businessId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { businessId } = req.params;
+      await storage.addFavoriteBusiness(userId, businessId);
+      res.status(201).json({ message: "Business added to favorites" });
+    } catch (error) {
+      console.error("Error adding favorite business:", error);
+      res.status(500).json({ message: "Failed to add favorite business" });
+    }
+  });
+
+  app.delete("/api/favorites/businesses/:businessId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { businessId } = req.params;
+      await storage.removeFavoriteBusiness(userId, businessId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error removing favorite business:", error);
+      res.status(500).json({ message: "Failed to remove favorite business" });
+    }
+  });
+
+  // Favorite Events routes
+  app.get("/api/favorites/events", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const favoriteEvents = await storage.getUserFavoriteEvents(userId);
+      res.json(favoriteEvents);
+    } catch (error) {
+      console.error("Error fetching favorite events:", error);
+      res.status(500).json({ message: "Failed to fetch favorite events" });
+    }
+  });
+
+  app.post("/api/favorites/events/:eventId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { eventId } = req.params;
+      await storage.addFavoriteEvent(userId, eventId);
+      res.status(201).json({ message: "Event added to favorites" });
+    } catch (error) {
+      console.error("Error adding favorite event:", error);
+      res.status(500).json({ message: "Failed to add favorite event" });
+    }
+  });
+
+  app.delete("/api/favorites/events/:eventId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { eventId } = req.params;
+      await storage.removeFavoriteEvent(userId, eventId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error removing favorite event:", error);
+      res.status(500).json({ message: "Failed to remove favorite event" });
+    }
+  });
+
+  // Event Registration routes
+  app.get("/api/events/:eventId/attendees/count", async (req, res) => {
+    try {
+      const { eventId } = req.params;
+      const count = await storage.getEventAttendeesCount(eventId);
+      res.json({ count });
+    } catch (error) {
+      console.error("Error fetching event attendees count:", error);
+      res.status(500).json({ message: "Failed to fetch event attendees count" });
+    }
+  });
+
+  app.get("/api/events/registered", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const registeredEvents = await storage.getUserRegisteredEvents(userId);
+      res.json(registeredEvents);
+    } catch (error) {
+      console.error("Error fetching registered events:", error);
+      res.status(500).json({ message: "Failed to fetch registered events" });
+    }
+  });
+
+  app.post("/api/events/:eventId/register", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { eventId } = req.params;
+      await storage.registerForEvent(userId, eventId);
+      res.status(201).json({ message: "Successfully registered for event" });
+    } catch (error) {
+      console.error("Error registering for event:", error);
+      res.status(500).json({ message: "Failed to register for event" });
+    }
+  });
+
+  app.delete("/api/events/:eventId/register", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { eventId } = req.params;
+      await storage.unregisterFromEvent(userId, eventId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error unregistering from event:", error);
+      res.status(500).json({ message: "Failed to unregister from event" });
+    }
+  });
+
+  app.get("/api/events/:eventId/is-registered", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { eventId } = req.params;
+      const isRegistered = await storage.isRegisteredForEvent(userId, eventId);
+      res.json({ isRegistered });
+    } catch (error) {
+      console.error("Error checking event registration:", error);
+      res.status(500).json({ message: "Failed to check event registration" });
     }
   });
 

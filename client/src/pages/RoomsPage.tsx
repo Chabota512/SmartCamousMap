@@ -1,6 +1,7 @@
 import { RoomCard } from "@/components/RoomCard";
 import { SearchBar } from "@/components/SearchBar";
-import { useState } from "react";
+import { RoomRatingDialog } from "@/components/RoomRatingDialog";
+import { useState, useMemo } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RoomCardSkeleton } from "@/components/skeletons/RoomCardSkeleton";
 import { EmptyState } from "@/components/EmptyState";
@@ -11,10 +12,19 @@ import type { Room } from "@shared/schema";
 export default function RoomsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("all");
+  const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
+  const [selectedRoom, setSelectedRoom] = useState<{ id: string; roomNumber: string; building: string } | null>(null);
 
   const { data: rooms = [], isLoading } = useQuery<Room[]>({
     queryKey: ['/api/rooms'],
   });
+
+  const { data: favoriteRooms = [] } = useQuery<Room[]>({
+    queryKey: ['/api/favorites/rooms'],
+    retry: false,
+  });
+
+  const favoriteRoomIds = useMemo(() => new Set(favoriteRooms.map(r => r.id)), [favoriteRooms]);
 
   const filteredRooms = rooms.filter(room => {
     const matchesSearch = room.roomNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -26,6 +36,15 @@ export default function RoomsPage() {
   const handleClearFilters = () => {
     setSearchQuery("");
     setActiveTab("all");
+  };
+
+  const handleRateRoom = (room: Room) => {
+    setSelectedRoom({
+      id: room.id,
+      roomNumber: room.roomNumber,
+      building: room.building,
+    });
+    setRatingDialogOpen(true);
   };
 
   return (
@@ -60,12 +79,15 @@ export default function RoomsPage() {
           filteredRooms.map(room => (
             <RoomCard
               key={room.id}
+              id={room.id}
               roomNumber={room.roomNumber}
               building={room.building}
               status={room.status}
               ratings={{ quietness: room.quietness, groupFriendly: room.groupFriendly, lighting: room.lighting }}
               distance={room.distance || undefined}
+              isFavorited={favoriteRoomIds.has(room.id)}
               onNavigate={() => console.log('Navigate to', room.roomNumber)}
+              onRate={() => handleRateRoom(room)}
             />
           ))
         ) : (
@@ -80,6 +102,16 @@ export default function RoomsPage() {
           />
         )}
       </div>
+
+      {selectedRoom && (
+        <RoomRatingDialog
+          open={ratingDialogOpen}
+          onOpenChange={setRatingDialogOpen}
+          roomId={selectedRoom.id}
+          roomNumber={selectedRoom.roomNumber}
+          building={selectedRoom.building}
+        />
+      )}
     </div>
   );
 }

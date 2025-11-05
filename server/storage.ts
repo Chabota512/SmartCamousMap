@@ -1,7 +1,8 @@
 import { db } from "./db";
 import { 
   users, rooms, businesses, events, locations, roomRatings,
-  type InsertUser, type User,
+  favoriteRooms, favoriteBusinesses, favoriteEvents, eventAttendees,
+  type UpsertUser, type User,
   type InsertRoom, type Room,
   type InsertBusiness, type Business,
   type InsertEvent, type Event,
@@ -13,9 +14,7 @@ import { eq, and, sql, like, or, desc, asc } from "drizzle-orm";
 export interface IStorage {
   // Users
   getUser(id: string): Promise<User | null>;
-  getUserByUsername(username: string): Promise<User | null>;
-  createUser(user: InsertUser): Promise<User>;
-  updateUser(id: string, data: Partial<InsertUser>): Promise<User | null>;
+  upsertUser(user: UpsertUser): Promise<User>;
 
   // Rooms
   getAllRooms(): Promise<Room[]>;
@@ -63,6 +62,31 @@ export interface IStorage {
     totalBusinesses: number;
     upcomingEvents: number;
   }>;
+
+  // Favorite Rooms
+  getUserFavoriteRooms(userId: string): Promise<Room[]>;
+  addFavoriteRoom(userId: string, roomId: string): Promise<void>;
+  removeFavoriteRoom(userId: string, roomId: string): Promise<void>;
+  isFavoriteRoom(userId: string, roomId: string): Promise<boolean>;
+
+  // Favorite Businesses
+  getUserFavoriteBusinesses(userId: string): Promise<Business[]>;
+  addFavoriteBusiness(userId: string, businessId: string): Promise<void>;
+  removeFavoriteBusiness(userId: string, businessId: string): Promise<void>;
+  isFavoriteBusiness(userId: string, businessId: string): Promise<boolean>;
+
+  // Favorite Events
+  getUserFavoriteEvents(userId: string): Promise<Event[]>;
+  addFavoriteEvent(userId: string, eventId: string): Promise<void>;
+  removeFavoriteEvent(userId: string, eventId: string): Promise<void>;
+  isFavoriteEvent(userId: string, eventId: string): Promise<boolean>;
+
+  // Event Registration
+  getUserRegisteredEvents(userId: string): Promise<Event[]>;
+  registerForEvent(userId: string, eventId: string): Promise<void>;
+  unregisterFromEvent(userId: string, eventId: string): Promise<void>;
+  isRegisteredForEvent(userId: string, eventId: string): Promise<boolean>;
+  getEventAttendeesCount(eventId: string): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -72,19 +96,19 @@ export class DatabaseStorage implements IStorage {
     return result[0] || null;
   }
 
-  async getUserByUsername(username: string): Promise<User | null> {
-    const result = await db.select().from(users).where(eq(users.username, username)).limit(1);
-    return result[0] || null;
-  }
-
-  async createUser(user: InsertUser): Promise<User> {
-    const result = await db.insert(users).values(user).returning();
-    return result[0];
-  }
-
-  async updateUser(id: string, data: Partial<InsertUser>): Promise<User | null> {
-    const result = await db.update(users).set(data).where(eq(users.id, id)).returning();
-    return result[0] || null;
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
   }
 
   // Rooms
@@ -292,6 +316,171 @@ export class DatabaseStorage implements IStorage {
       totalBusinesses: Number(totalBusinessesResult?.count || 0),
       upcomingEvents: Number(upcomingEventsResult?.count || 0)
     };
+  }
+
+  // Favorite Rooms
+  async getUserFavoriteRooms(userId: string): Promise<Room[]> {
+    const results = await db
+      .select({
+        id: rooms.id,
+        roomNumber: rooms.roomNumber,
+        building: rooms.building,
+        status: rooms.status,
+        distance: rooms.distance,
+        quietness: rooms.quietness,
+        groupFriendly: rooms.groupFriendly,
+        lighting: rooms.lighting,
+        createdAt: rooms.createdAt,
+      })
+      .from(favoriteRooms)
+      .innerJoin(rooms, eq(favoriteRooms.roomId, rooms.id))
+      .where(eq(favoriteRooms.userId, userId));
+    return results;
+  }
+
+  async addFavoriteRoom(userId: string, roomId: string): Promise<void> {
+    await db.insert(favoriteRooms).values({ userId, roomId }).onConflictDoNothing();
+  }
+
+  async removeFavoriteRoom(userId: string, roomId: string): Promise<void> {
+    await db.delete(favoriteRooms).where(
+      and(eq(favoriteRooms.userId, userId), eq(favoriteRooms.roomId, roomId))
+    );
+  }
+
+  async isFavoriteRoom(userId: string, roomId: string): Promise<boolean> {
+    const result = await db
+      .select()
+      .from(favoriteRooms)
+      .where(and(eq(favoriteRooms.userId, userId), eq(favoriteRooms.roomId, roomId)))
+      .limit(1);
+    return result.length > 0;
+  }
+
+  // Favorite Businesses
+  async getUserFavoriteBusinesses(userId: string): Promise<Business[]> {
+    const results = await db
+      .select({
+        id: businesses.id,
+        name: businesses.name,
+        category: businesses.category,
+        hours: businesses.hours,
+        description: businesses.description,
+        distance: businesses.distance,
+        logo: businesses.logo,
+        createdAt: businesses.createdAt,
+      })
+      .from(favoriteBusinesses)
+      .innerJoin(businesses, eq(favoriteBusinesses.businessId, businesses.id))
+      .where(eq(favoriteBusinesses.userId, userId));
+    return results;
+  }
+
+  async addFavoriteBusiness(userId: string, businessId: string): Promise<void> {
+    await db.insert(favoriteBusinesses).values({ userId, businessId }).onConflictDoNothing();
+  }
+
+  async removeFavoriteBusiness(userId: string, businessId: string): Promise<void> {
+    await db.delete(favoriteBusinesses).where(
+      and(eq(favoriteBusinesses.userId, userId), eq(favoriteBusinesses.businessId, businessId))
+    );
+  }
+
+  async isFavoriteBusiness(userId: string, businessId: string): Promise<boolean> {
+    const result = await db
+      .select()
+      .from(favoriteBusinesses)
+      .where(and(eq(favoriteBusinesses.userId, userId), eq(favoriteBusinesses.businessId, businessId)))
+      .limit(1);
+    return result.length > 0;
+  }
+
+  // Favorite Events
+  async getUserFavoriteEvents(userId: string): Promise<Event[]> {
+    const results = await db
+      .select({
+        id: events.id,
+        title: events.title,
+        organizer: events.organizer,
+        date: events.date,
+        time: events.time,
+        location: events.location,
+        attendees: events.attendees,
+        category: events.category,
+        image: events.image,
+        createdAt: events.createdAt,
+      })
+      .from(favoriteEvents)
+      .innerJoin(events, eq(favoriteEvents.eventId, events.id))
+      .where(eq(favoriteEvents.userId, userId));
+    return results;
+  }
+
+  async addFavoriteEvent(userId: string, eventId: string): Promise<void> {
+    await db.insert(favoriteEvents).values({ userId, eventId }).onConflictDoNothing();
+  }
+
+  async removeFavoriteEvent(userId: string, eventId: string): Promise<void> {
+    await db.delete(favoriteEvents).where(
+      and(eq(favoriteEvents.userId, userId), eq(favoriteEvents.eventId, eventId))
+    );
+  }
+
+  async isFavoriteEvent(userId: string, eventId: string): Promise<boolean> {
+    const result = await db
+      .select()
+      .from(favoriteEvents)
+      .where(and(eq(favoriteEvents.userId, userId), eq(favoriteEvents.eventId, eventId)))
+      .limit(1);
+    return result.length > 0;
+  }
+
+  // Event Registration
+  async getUserRegisteredEvents(userId: string): Promise<Event[]> {
+    const results = await db
+      .select({
+        id: events.id,
+        title: events.title,
+        organizer: events.organizer,
+        date: events.date,
+        time: events.time,
+        location: events.location,
+        attendees: events.attendees,
+        category: events.category,
+        image: events.image,
+        createdAt: events.createdAt,
+      })
+      .from(eventAttendees)
+      .innerJoin(events, eq(eventAttendees.eventId, events.id))
+      .where(eq(eventAttendees.userId, userId));
+    return results;
+  }
+
+  async registerForEvent(userId: string, eventId: string): Promise<void> {
+    await db.insert(eventAttendees).values({ userId, eventId }).onConflictDoNothing();
+  }
+
+  async unregisterFromEvent(userId: string, eventId: string): Promise<void> {
+    await db.delete(eventAttendees).where(
+      and(eq(eventAttendees.userId, userId), eq(eventAttendees.eventId, eventId))
+    );
+  }
+
+  async isRegisteredForEvent(userId: string, eventId: string): Promise<boolean> {
+    const result = await db
+      .select()
+      .from(eventAttendees)
+      .where(and(eq(eventAttendees.userId, userId), eq(eventAttendees.eventId, eventId)))
+      .limit(1);
+    return result.length > 0;
+  }
+
+  async getEventAttendeesCount(eventId: string): Promise<number> {
+    const [result] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(eventAttendees)
+      .where(eq(eventAttendees.eventId, eventId));
+    return Number(result?.count || 0);
   }
 }
 

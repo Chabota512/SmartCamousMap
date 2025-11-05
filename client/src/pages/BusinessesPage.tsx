@@ -1,6 +1,6 @@
 import { BusinessCard } from "@/components/BusinessCard";
 import { SearchBar } from "@/components/SearchBar";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BusinessCardSkeleton } from "@/components/skeletons/BusinessCardSkeleton";
 import { EmptyState } from "@/components/EmptyState";
@@ -13,6 +13,13 @@ export default function BusinessesPage() {
   const { data: businesses = [], isLoading } = useQuery<Business[]>({
     queryKey: ['/api/businesses'],
   });
+
+  const { data: favoriteBusinesses = [] } = useQuery<Business[]>({
+    queryKey: ['/api/favorites/businesses'],
+    retry: false,
+  });
+
+  const favoriteBusinessIds = useMemo(() => new Set(favoriteBusinesses.map(b => b.id)), [favoriteBusinesses]);
 
   const filteredBusinesses = businesses.filter(business =>
     business.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -47,7 +54,14 @@ export default function BusinessesPage() {
           filteredBusinesses.map(business => (
             <BusinessCard
               key={business.id}
-              {...business}
+              id={business.id}
+              name={business.name}
+              category={business.category}
+              hours={business.hours}
+              logo={business.logo ?? undefined}
+              distance={business.distance ?? undefined}
+              description={business.description ?? undefined}
+              isFavorited={favoriteBusinessIds.has(business.id)}
               onNavigate={() => console.log('Navigate to', business.name)}
               onChat={() => console.log('Chat with', business.name)}
             />

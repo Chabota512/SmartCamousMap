@@ -3,7 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Navigation, MessageCircle, Heart, MapPin, Clock } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { useLocation } from "wouter";
 
 export interface BusinessCardProps {
   id: string;
@@ -13,12 +17,48 @@ export interface BusinessCardProps {
   hours: string;
   distance?: string;
   description?: string;
+  isFavorited?: boolean;
   onNavigate?: () => void;
   onChat?: () => void;
 }
 
-export function BusinessCard({ id, name, category, logo, hours, distance, description, onNavigate, onChat }: BusinessCardProps) {
-  const [isLiked, setIsLiked] = useState(false);
+export function BusinessCard({ id, name, category, logo, hours, distance, description, isFavorited = false, onNavigate, onChat }: BusinessCardProps) {
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+
+  const toggleFavoriteMutation = useMutation({
+    mutationFn: async () => {
+      if (isFavorited) {
+        await apiRequest("DELETE", `/api/favorites/businesses/${id}`);
+      } else {
+        await apiRequest("POST", `/api/favorites/businesses/${id}`);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/favorites/businesses'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/businesses'] });
+      toast({
+        title: isFavorited ? "Removed from favorites" : "Added to favorites",
+        description: isFavorited ? `${name} has been removed from your favorites` : `${name} has been added to your favorites`,
+      });
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Authentication required",
+          description: "Please log in to save favorites",
+          variant: "destructive",
+        });
+        setLocation("/");
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to update favorites",
+          variant: "destructive",
+        });
+      }
+    },
+  });
 
   return (
     <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg" data-testid={`card-business-${id}`}>
@@ -40,10 +80,14 @@ export function BusinessCard({ id, name, category, logo, hours, distance, descri
               variant="ghost"
               size="icon"
               className="h-8 w-8 flex-shrink-0"
-              onClick={() => setIsLiked(!isLiked)}
-              data-testid={`button-like-${id}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleFavoriteMutation.mutate();
+              }}
+              disabled={toggleFavoriteMutation.isPending}
+              data-testid={`button-favorite-${id}`}
             >
-              <Heart className={`h-4 w-4 ${isLiked ? 'fill-destructive text-destructive' : ''}`} />
+              <Heart className={`h-4 w-4 ${isFavorited ? 'fill-destructive text-destructive' : ''}`} />
             </Button>
           </div>
           

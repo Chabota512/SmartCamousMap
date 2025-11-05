@@ -3,39 +3,79 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
-import { Star, Volume2, Users, Lightbulb, Wifi } from "lucide-react";
+import { Volume2, Users, Lightbulb } from "lucide-react";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { isUnauthorizedError } from "@/lib/authUtils";
 
 interface RoomRatingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  roomId: string;
   roomNumber: string;
   building: string;
-  onSubmit?: (ratings: any) => void;
 }
 
-export function RoomRatingDialog({ open, onOpenChange, roomNumber, building, onSubmit }: RoomRatingDialogProps) {
+export function RoomRatingDialog({ open, onOpenChange, roomId, roomNumber, building }: RoomRatingDialogProps) {
   const [quietness, setQuietness] = useState([7]);
   const [groupFriendly, setGroupFriendly] = useState([6]);
   const [lighting, setLighting] = useState([8]);
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const { toast } = useToast();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
-  const tags = ["Quiet", "Good WiFi", "Power Outlets", "Air Conditioned", "Spacious", "Clean"];
-
-  const toggleTag = (tag: string) => {
-    setSelectedTags(prev =>
-      prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
-    );
-  };
+  const submitRatingMutation = useMutation({
+    mutationFn: async (data: { quietness: number; groupFriendly: number; lighting: number }) => {
+      return await apiRequest("POST", `/api/rooms/${roomId}/ratings`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/rooms'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/rooms', roomId] });
+      toast({
+        title: "Rating submitted",
+        description: `Thank you for rating ${roomNumber}!`,
+      });
+      onOpenChange(false);
+      setQuietness([7]);
+      setGroupFriendly([6]);
+      setLighting([8]);
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Authentication required",
+          description: "Please log in to submit ratings",
+          variant: "destructive",
+        });
+        window.location.href = "/api/login";
+      } else {
+        toast({
+          title: "Error",
+          description: error.message || "Failed to submit rating",
+          variant: "destructive",
+        });
+      }
+    },
+  });
 
   const handleSubmit = () => {
-    onSubmit?.({
+    if (!isAuthenticated) {
+      toast({
+        title: "Authentication required",
+        description: "Please log in to submit ratings",
+        variant: "destructive",
+      });
+      window.location.href = "/api/login";
+      return;
+    }
+
+    submitRatingMutation.mutate({
       quietness: quietness[0],
       groupFriendly: groupFriendly[0],
       lighting: lighting[0],
-      tags: selectedTags
     });
-    onOpenChange(false);
   };
 
   return (
@@ -101,30 +141,24 @@ export function RoomRatingDialog({ open, onOpenChange, roomNumber, building, onS
             />
           </div>
 
-          <div className="space-y-3">
-            <Label>Tags (Optional)</Label>
-            <div className="flex flex-wrap gap-2">
-              {tags.map(tag => (
-                <Badge
-                  key={tag}
-                  variant={selectedTags.includes(tag) ? "default" : "outline"}
-                  className="cursor-pointer hover-elevate active-elevate-2"
-                  onClick={() => toggleTag(tag)}
-                  data-testid={`badge-tag-${tag.toLowerCase().replace(/\s+/g, '-')}`}
-                >
-                  {tag}
-                </Badge>
-              ))}
-            </div>
-          </div>
         </div>
+
+        {!authLoading && !isAuthenticated && (
+          <div className="bg-muted p-3 rounded-md text-sm text-muted-foreground" data-testid="text-auth-required">
+            Please log in to submit ratings
+          </div>
+        )}
 
         <div className="flex gap-2 justify-end">
           <Button variant="outline" onClick={() => onOpenChange(false)} data-testid="button-cancel-rating">
             Cancel
           </Button>
-          <Button onClick={handleSubmit} data-testid="button-submit-rating">
-            Submit Rating
+          <Button 
+            onClick={handleSubmit} 
+            disabled={!isAuthenticated || submitRatingMutation.isPending || authLoading}
+            data-testid="button-submit-rating"
+          >
+            {submitRatingMutation.isPending ? "Submitting..." : "Submit Rating"}
           </Button>
         </div>
       </DialogContent>

@@ -4,7 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BottomNav } from "@/components/BottomNav";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
 import LandingPage from "@/pages/LandingPage";
 import DashboardPage from "@/pages/DashboardPage";
 import MapPage from "@/pages/MapPage";
@@ -14,21 +15,11 @@ import EventsPage from "@/pages/EventsPage";
 import ProfilePage from "@/pages/ProfilePage";
 
 function Router() {
-  const [currentPage, setCurrentPage] = useState<'landing' | 'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile'>('landing');
-  const [hasSeenLanding, setHasSeenLanding] = useState(false);
-
-  useEffect(() => {
-    const seen = localStorage.getItem('hasSeenLanding');
-    if (seen === 'true') {
-      setHasSeenLanding(true);
-      setCurrentPage('dashboard');
-    }
-  }, []);
+  const { isAuthenticated, isLoading } = useAuth();
+  const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile'>('dashboard');
 
   const handleGetStarted = () => {
-    localStorage.setItem('hasSeenLanding', 'true');
-    setHasSeenLanding(true);
-    setCurrentPage('dashboard');
+    window.location.href = '/api/login';
   };
 
   const handleTabChange = (tab: string) => {
@@ -41,10 +32,6 @@ function Router() {
   };
 
   const renderPage = () => {
-    if (currentPage === 'landing') {
-      return <LandingPage onGetStarted={handleGetStarted} />;
-    }
-
     switch (currentPage) {
       case 'dashboard':
         return (
@@ -75,14 +62,15 @@ function Router() {
     }
   };
 
-  const showHeader = currentPage !== 'landing';
-  const showBottomNav = currentPage !== 'landing';
+  if (isLoading || !isAuthenticated) {
+    return <LandingPage onGetStarted={handleGetStarted} />;
+  }
+
   const activeTab = currentPage === 'dashboard' ? 'map' : currentPage;
 
   return (
     <div className="flex flex-col h-screen bg-background">
-      {showHeader && (
-        <header className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur-sm z-10 sticky top-0">
+      <header className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur-sm z-10 sticky top-0">
           <div 
             className="flex items-center gap-3 cursor-pointer hover-elevate active-elevate-2 p-2 -m-2 rounded-lg"
             onClick={() => setCurrentPage('dashboard')}
@@ -100,16 +88,13 @@ function Router() {
             </div>
           </div>
           <ThemeToggle />
-        </header>
-      )}
+      </header>
 
       <main className="flex-1 overflow-hidden">
         {renderPage()}
       </main>
 
-      {showBottomNav && (
-        <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
-      )}
+      <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
     </div>
   );
 }
