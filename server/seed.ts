@@ -4,56 +4,128 @@ import { rooms, businesses, events, locations } from "@shared/schema";
 async function seed() {
   console.log("🌱 Seeding database...");
 
+  // Clear existing data
+  console.log("Clearing existing data...");
+  await db.delete(rooms);
+  await db.delete(businesses);
+  await db.delete(events);
+  await db.delete(locations);
+
   // Seed rooms
+  console.log("Seeding rooms...");
   await db.insert(rooms).values([
     {
-      roomNumber: "SOS-G12",
-      building: "School of Science Building",
+      roomNumber: "A101",
+      building: "School of Engineering",
       status: "free",
-      distance: "85m away",
+      distance: "120m away",
       quietness: 8,
       groupFriendly: 6,
       lighting: 9
     },
     {
-      roomNumber: "LIB-201",
+      roomNumber: "A102",
+      building: "School of Engineering",
+      status: "occupied",
+      distance: "125m away",
+      quietness: 7,
+      groupFriendly: 8,
+      lighting: 8
+    },
+    {
+      roomNumber: "B201",
       building: "Main Library",
       status: "free",
-      distance: "120m away",
+      distance: "80m away",
+      quietness: 9,
+      groupFriendly: 4,
+      lighting: 9
+    },
+    {
+      roomNumber: "B202",
+      building: "Main Library",
+      status: "free",
+      distance: "85m away",
       quietness: 9,
       groupFriendly: 5,
       lighting: 8
     },
     {
-      roomNumber: "SOE-302",
-      building: "School of Engineering",
-      status: "occupied",
-      distance: "150m away",
+      roomNumber: "C301",
+      building: "School of Business",
+      status: "unknown",
+      distance: "200m away",
       quietness: 6,
-      groupFriendly: 8,
+      groupFriendly: 9,
       lighting: 7
     },
     {
-      roomNumber: "SOB-105",
+      roomNumber: "C302",
       building: "School of Business",
       status: "free",
-      distance: "200m away",
+      distance: "205m away",
+      quietness: 7,
+      groupFriendly: 8,
+      lighting: 8
+    },
+    {
+      roomNumber: "D101",
+      building: "Student Center",
+      status: "occupied",
+      distance: "150m away",
+      quietness: 5,
+      groupFriendly: 9,
+      lighting: 8
+    },
+    {
+      roomNumber: "D102",
+      building: "Student Center",
+      status: "free",
+      distance: "155m away",
+      quietness: 6,
+      groupFriendly: 9,
+      lighting: 7
+    },
+    {
+      roomNumber: "LIB-301",
+      building: "Main Library",
+      status: "free",
+      distance: "90m away",
+      quietness: 10,
+      groupFriendly: 3,
+      lighting: 9
+    },
+    {
+      roomNumber: "LIB-302",
+      building: "Main Library",
+      status: "free",
+      distance: "95m away",
+      quietness: 9,
+      groupFriendly: 4,
+      lighting: 9
+    },
+    {
+      roomNumber: "ENG-205",
+      building: "School of Engineering",
+      status: "free",
+      distance: "130m away",
       quietness: 7,
       groupFriendly: 7,
       lighting: 8
     },
     {
-      roomNumber: "LIB-305",
-      building: "Main Library",
-      status: "unknown",
-      distance: "125m away",
-      quietness: 8,
-      groupFriendly: 4,
+      roomNumber: "BUS-401",
+      building: "School of Business",
+      status: "occupied",
+      distance: "210m away",
+      quietness: 6,
+      groupFriendly: 8,
       lighting: 7
     }
   ]);
 
   // Seed businesses
+  console.log("Seeding businesses...");
   await db.insert(businesses).values([
     {
       name: "Campus Cafe",
@@ -96,15 +168,30 @@ async function seed() {
       hours: "8:00 AM - 6:00 PM",
       distance: "200m away",
       description: "Groceries, toiletries, and daily essentials"
+    },
+    {
+      name: "Tech Support Center",
+      category: "Services",
+      hours: "9:00 AM - 5:00 PM",
+      distance: "160m away",
+      description: "IT support, laptop repairs, and software help"
+    },
+    {
+      name: "Fitness Center",
+      category: "Health & Wellness",
+      hours: "6:00 AM - 9:00 PM",
+      distance: "250m away",
+      description: "Gym equipment, fitness classes, and wellness programs"
     }
   ]);
 
   // Seed events
+  console.log("Seeding events...");
   await db.insert(events).values([
     {
       title: "Engineering Expo 2025",
       organizer: "School of Engineering",
-      date: "Oct 20, 2025",
+      date: "2025-12-20",
       time: "2:00 PM",
       location: "SOE Main Hall",
       attendees: 245,
@@ -113,7 +200,7 @@ async function seed() {
     {
       title: "CBU Cultural Festival",
       organizer: "Student Union",
-      date: "Oct 25, 2025",
+      date: "2025-12-25",
       time: "10:00 AM",
       location: "Main Grounds",
       attendees: 850,
@@ -122,7 +209,7 @@ async function seed() {
     {
       title: "Mining Industry Career Fair",
       organizer: "Career Services",
-      date: "Oct 22, 2025",
+      date: "2025-12-15",
       time: "9:00 AM",
       location: "Student Center",
       attendees: 420,
@@ -131,7 +218,7 @@ async function seed() {
     {
       title: "Innovation & Entrepreneurship Summit",
       organizer: "Business Incubator",
-      date: "Oct 28, 2025",
+      date: "2025-12-28",
       time: "1:00 PM",
       location: "School of Business",
       attendees: 156,
@@ -140,7 +227,7 @@ async function seed() {
     {
       title: "Environmental Sustainability Week",
       organizer: "CBU Green Society",
-      date: "Nov 1, 2025",
+      date: "2025-12-01",
       time: "8:00 AM",
       location: "Campus-wide",
       attendees: 380,
@@ -149,15 +236,34 @@ async function seed() {
     {
       title: "Science & Technology Symposium",
       organizer: "School of Science",
-      date: "Nov 5, 2025",
+      date: "2025-12-05",
       time: "10:00 AM",
       location: "SOS Auditorium",
       attendees: 198,
       category: "Academic"
+    },
+    {
+      title: "Student Orientation 2026",
+      organizer: "Student Affairs",
+      date: "2026-01-10",
+      time: "8:00 AM",
+      location: "Main Auditorium",
+      attendees: 1200,
+      category: "Orientation"
+    },
+    {
+      title: "Coding Bootcamp",
+      organizer: "Computer Science Club",
+      date: "2025-12-18",
+      time: "2:00 PM",
+      location: "SOE Computer Lab",
+      attendees: 75,
+      category: "Workshop"
     }
   ]);
 
   // Seed locations
+  console.log("Seeding locations...");
   await db.insert(locations).values([
     {
       name: "School of Engineering (SOE)",
@@ -167,54 +273,11 @@ async function seed() {
       description: "Engineering complex with labs and lecture halls"
     },
     {
-      name: "SOE-G12",
-      type: "room",
-      latitude: "-12.8416",
-      longitude: "28.2303",
-      status: "free",
-      description: "Computer Lab",
-      details: "40 workstations, projector, AC"
-    },
-    {
-      name: "SOS-201",
-      type: "room",
-      latitude: "-12.8396",
-      longitude: "28.2283",
-      status: "occupied",
-      description: "Lecture Hall",
-      details: "100 seating capacity"
-    },
-    {
-      name: "Campus Cafe",
-      type: "business",
-      latitude: "-12.8396",
-      longitude: "28.2293",
-      description: "Coffee, snacks & light meals",
-      details: "Student discounts available"
-    },
-    {
       name: "Main Library",
       type: "building",
       latitude: "-12.8386",
       longitude: "28.2293",
       description: "CBU Main Library with study areas"
-    },
-    {
-      name: "LIB-201",
-      type: "room",
-      latitude: "-12.8389",
-      longitude: "28.2296",
-      status: "free",
-      description: "Group study room",
-      details: "Whiteboard, 10-person table"
-    },
-    {
-      name: "CBU Bookshop",
-      type: "business",
-      latitude: "-12.8409",
-      longitude: "28.2290",
-      description: "Textbooks & stationery",
-      details: "Open 8 AM - 5 PM"
     },
     {
       name: "School of Business (SOB)",
@@ -229,10 +292,87 @@ async function seed() {
       latitude: "-12.8403",
       longitude: "28.2288",
       description: "Student activities and services hub"
+    },
+    {
+      name: "Campus Cafe",
+      type: "business",
+      latitude: "-12.8396",
+      longitude: "28.2293",
+      description: "Coffee, snacks & light meals",
+      details: "Student discounts available"
+    },
+    {
+      name: "CBU Bookshop",
+      type: "business",
+      latitude: "-12.8409",
+      longitude: "28.2290",
+      description: "Textbooks & stationery",
+      details: "Open 8 AM - 5 PM"
+    },
+    {
+      name: "Student Cafeteria",
+      type: "business",
+      latitude: "-12.8401",
+      longitude: "28.2285",
+      description: "Affordable meals and snacks",
+      details: "Student meal plans accepted"
+    },
+    {
+      name: "Jambo Cafe",
+      type: "business",
+      latitude: "-12.8398",
+      longitude: "28.2300",
+      description: "Fast food and drinks",
+      details: "Free WiFi available"
+    },
+    {
+      name: "Room A101",
+      type: "room",
+      latitude: "-12.8408",
+      longitude: "28.2295",
+      status: "free",
+      description: "Engineering study room",
+      details: "Whiteboard, 12 seats"
+    },
+    {
+      name: "Room B201",
+      type: "room",
+      latitude: "-12.8387",
+      longitude: "28.2294",
+      status: "free",
+      description: "Library quiet study room",
+      details: "Individual desks, silent zone"
+    },
+    {
+      name: "Room C301",
+      type: "room",
+      latitude: "-12.8400",
+      longitude: "28.2306",
+      status: "unknown",
+      description: "Business classroom",
+      details: "Projector, group tables"
+    },
+    {
+      name: "Room LIB-301",
+      type: "room",
+      latitude: "-12.8385",
+      longitude: "28.2292",
+      status: "free",
+      description: "Silent study zone",
+      details: "Maximum capacity: 20"
     }
   ]);
 
   console.log("✅ Database seeded successfully!");
+  console.log(`   - 12 rooms`);
+  console.log(`   - 8 businesses`);
+  console.log(`   - 8 events`);
+  console.log(`   - 12 locations`);
+  
+  process.exit(0);
 }
 
-seed().catch(console.error);
+seed().catch((error) => {
+  console.error("❌ Error seeding database:", error);
+  process.exit(1);
+});
