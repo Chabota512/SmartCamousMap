@@ -2,11 +2,12 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, DoorOpen, Store, Calendar, Navigation, TrendingUp } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { StatsCardSkeleton } from "@/components/skeletons/StatsCardSkeleton";
 import { RoomCardSkeleton } from "@/components/skeletons/RoomCardSkeleton";
 import { BusinessCardSkeleton } from "@/components/skeletons/BusinessCardSkeleton";
 import { EventCardSkeleton } from "@/components/skeletons/EventCardSkeleton";
+import type { Room, Business, Event } from "@shared/schema";
 
 interface DashboardPageProps {
   onNavigateToMap: () => void;
@@ -15,21 +16,37 @@ interface DashboardPageProps {
   onNavigateToEvents: () => void;
 }
 
+interface DashboardStats {
+  availableRooms: number;
+  totalBusinesses: number;
+  upcomingEvents: number;
+}
+
 export default function DashboardPage({
   onNavigateToMap,
   onNavigateToRooms,
   onNavigateToBusinesses,
   onNavigateToEvents
 }: DashboardPageProps) {
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
+    queryKey: ['/api/dashboard/stats'],
+  });
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1500);
+  const { data: rooms = [], isLoading: roomsLoading } = useQuery<Room[]>({
+    queryKey: ['/api/rooms'],
+  });
 
-    return () => clearTimeout(timer);
-  }, []);
+  const { data: businesses = [], isLoading: businessesLoading } = useQuery<Business[]>({
+    queryKey: ['/api/businesses'],
+  });
+
+  const { data: events = [], isLoading: eventsLoading } = useQuery<Event[]>({
+    queryKey: ['/api/events'],
+  });
+
+  const freeRooms = rooms.filter(r => r.status === 'free').slice(0, 2);
+  const featuredBusinesses = businesses.slice(0, 3);
+  const upcomingEvents = events.slice(0, 3);
 
   return (
     <div className="flex flex-col h-full overflow-y-auto pb-20 lg:pb-4">
@@ -38,7 +55,7 @@ export default function DashboardPage({
         <h1 className="text-2xl font-serif font-bold mb-6">Welcome Back!</h1>
         
         <div className="grid grid-cols-3 gap-3">
-          {isLoading ? (
+          {statsLoading ? (
             <>
               <StatsCardSkeleton />
               <StatsCardSkeleton />
@@ -46,17 +63,17 @@ export default function DashboardPage({
             </>
           ) : (
             <>
-              <Card className="p-4 text-center shadow-sm">
-                <div className="text-3xl font-bold text-primary">12</div>
+              <Card className="p-4 text-center shadow-sm" data-testid="stat-available-rooms">
+                <div className="text-3xl font-bold text-primary">{stats?.availableRooms || 0}</div>
                 <div className="text-xs text-muted-foreground mt-1">Available Rooms</div>
               </Card>
-              <Card className="p-4 text-center shadow-sm">
-                <div className="text-3xl font-bold text-secondary">8</div>
+              <Card className="p-4 text-center shadow-sm" data-testid="stat-businesses">
+                <div className="text-3xl font-bold text-secondary">{stats?.totalBusinesses || 0}</div>
                 <div className="text-xs text-muted-foreground mt-1">Nearby Businesses</div>
               </Card>
-              <Card className="p-4 text-center shadow-sm">
-                <div className="text-3xl font-bold text-chart-3">5</div>
-                <div className="text-xs text-muted-foreground mt-1">Events Today</div>
+              <Card className="p-4 text-center shadow-sm" data-testid="stat-events">
+                <div className="text-3xl font-bold text-chart-3">{stats?.upcomingEvents || 0}</div>
+                <div className="text-xs text-muted-foreground mt-1">Upcoming Events</div>
               </Card>
             </>
           )}
@@ -118,50 +135,33 @@ export default function DashboardPage({
           </Button>
         </div>
         <div className="space-y-3">
-          {isLoading ? (
+          {roomsLoading ? (
             <>
               <RoomCardSkeleton />
               <RoomCardSkeleton />
             </>
           ) : (
             <>
-              <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-mono font-semibold">SOS-G12</h3>
-                      <Badge className="bg-primary/10 text-primary">
-                        <div className="w-2 h-2 rounded-full bg-primary mr-1" />
-                        Free
-                      </Badge>
+              {freeRooms.map(room => (
+                <Card key={room.id} className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg" data-testid={`room-card-${room.id}`}>
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="font-mono font-semibold">{room.roomNumber}</h3>
+                        <Badge className="bg-primary/10 text-primary">
+                          <div className="w-2 h-2 rounded-full bg-primary mr-1" />
+                          Free
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground">{room.building}</p>
+                      {room.distance && <p className="text-xs text-muted-foreground mt-1">{room.distance}</p>}
                     </div>
-                    <p className="text-sm text-muted-foreground">School of Science Building</p>
-                    <p className="text-xs text-muted-foreground mt-1">85m away</p>
+                    <Button size="icon" variant="ghost" onClick={onNavigateToMap} data-testid={`button-navigate-room-${room.id}`}>
+                      <Navigation className="h-4 w-4" />
+                    </Button>
                   </div>
-                  <Button size="icon" variant="ghost" onClick={onNavigateToMap}>
-                    <Navigation className="h-4 w-4" />
-                  </Button>
-                </div>
-              </Card>
-
-              <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-mono font-semibold">LIB-201</h3>
-                      <Badge className="bg-primary/10 text-primary">
-                        <div className="w-2 h-2 rounded-full bg-primary mr-1" />
-                        Free
-                      </Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground">Main Library</p>
-                    <p className="text-xs text-muted-foreground mt-1">120m away</p>
-                  </div>
-                  <Button size="icon" variant="ghost" onClick={onNavigateToMap}>
-                    <Navigation className="h-4 w-4" />
-                  </Button>
-                </div>
-              </Card>
+                </Card>
+              ))}
             </>
           )}
         </div>
@@ -176,42 +176,29 @@ export default function DashboardPage({
           </Button>
         </div>
         <div className="space-y-3">
-          {isLoading ? (
+          {businessesLoading ? (
             <>
               <BusinessCardSkeleton />
               <BusinessCardSkeleton />
             </>
           ) : (
             <>
-              <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
-                <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                    <Store className="h-6 w-6 text-primary" />
+              {featuredBusinesses.map((business, index) => (
+                <Card key={business.id} className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg" data-testid={`business-card-${business.id}`}>
+                  <div className="flex items-center gap-3">
+                    <div className={`h-12 w-12 rounded-lg ${index === 0 ? 'bg-primary/10' : 'bg-secondary/10'} flex items-center justify-center flex-shrink-0`}>
+                      <Store className={`h-6 w-6 ${index === 0 ? 'text-primary' : 'text-secondary'}`} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold truncate">{business.name}</h3>
+                      <p className="text-sm text-muted-foreground">{business.hours} • {business.distance}</p>
+                    </div>
+                    <Button size="sm" variant="outline" onClick={onNavigateToBusinesses} data-testid={`button-visit-${business.id}`}>
+                      Visit
+                    </Button>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold truncate">Campus Cafe</h3>
-                    <p className="text-sm text-muted-foreground">Open • 150m away</p>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={onNavigateToBusinesses}>
-                    Visit
-                  </Button>
-                </div>
-              </Card>
-
-              <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
-                <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-lg bg-secondary/10 flex items-center justify-center flex-shrink-0">
-                    <Store className="h-6 w-6 text-secondary" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold truncate">CBU Bookshop</h3>
-                    <p className="text-sm text-muted-foreground">Open • 280m away</p>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={onNavigateToBusinesses}>
-                    Visit
-                  </Button>
-                </div>
-              </Card>
+                </Card>
+              ))}
             </>
           )}
         </div>
@@ -225,23 +212,35 @@ export default function DashboardPage({
             View All
           </Button>
         </div>
-        {isLoading ? (
-          <EventCardSkeleton />
-        ) : (
-          <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg">
-            <div className="flex gap-3">
-              <div className="text-center flex-shrink-0">
-                <div className="text-2xl font-bold text-primary">20</div>
-                <div className="text-xs text-muted-foreground">OCT</div>
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-semibold truncate">Engineering Expo 2025</h3>
-                <p className="text-sm text-muted-foreground">School of Engineering • 2:00 PM</p>
-                <Badge variant="secondary" className="mt-2 text-xs">Workshop</Badge>
-              </div>
-            </div>
-          </Card>
-        )}
+        <div className="space-y-3">
+          {eventsLoading ? (
+            <EventCardSkeleton />
+          ) : (
+            <>
+              {upcomingEvents.map(event => {
+                const eventDate = new Date(event.date);
+                const day = eventDate.getDate();
+                const month = eventDate.toLocaleString('default', { month: 'short' }).toUpperCase();
+                
+                return (
+                  <Card key={event.id} className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg" data-testid={`event-card-${event.id}`}>
+                    <div className="flex gap-3">
+                      <div className="text-center flex-shrink-0">
+                        <div className="text-2xl font-bold text-primary">{day}</div>
+                        <div className="text-xs text-muted-foreground">{month}</div>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold truncate">{event.title}</h3>
+                        <p className="text-sm text-muted-foreground">{event.organizer} • {event.time}</p>
+                        <Badge variant="secondary" className="mt-2 text-xs">{event.category}</Badge>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
