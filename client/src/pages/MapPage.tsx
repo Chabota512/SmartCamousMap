@@ -28,47 +28,12 @@ export default function MapPage() {
     refetchInterval: 5000, // Poll every 5 seconds for real-time updates
   });
 
-  // Get user's real location on mount
+  // Set default map center without requesting location automatically
   useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
-          setUserLocation(coords);
-          setMapCenter(coords);
-          setIsGettingLocation(false);
-        },
-        (error) => {
-          console.error('Geolocation error:', error);
-          let fallback: [number, number];
-          
-          // Provide a better default location (e.g., Kigali, Rwanda - a common campus location)
-          // You can change this to your actual campus location
-          fallback = [-1.9441, 30.0619]; // Kigali coordinates
-          
-          if (error.code === error.PERMISSION_DENIED) {
-            console.warn('Location permission denied by user');
-          } else if (error.code === error.POSITION_UNAVAILABLE) {
-            console.warn('Location information unavailable');
-          } else if (error.code === error.TIMEOUT) {
-            console.warn('Location request timed out');
-          }
-          
-          setMapCenter(fallback);
-          setIsGettingLocation(false);
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 0
-        }
-      );
-    } else {
-      console.warn('Geolocation not supported');
-      const fallback: [number, number] = [-1.9441, 30.0619];
-      setMapCenter(fallback);
-      setIsGettingLocation(false);
-    }
+    // Default to Kigali, Rwanda (or change to your campus location)
+    const defaultCenter: [number, number] = [-1.9441, 30.0619];
+    setMapCenter(defaultCenter);
+    setIsGettingLocation(false);
   }, []);
 
   const mapLocations: MapLocation[] = locations.map(loc => ({

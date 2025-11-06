@@ -157,6 +157,9 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
 
       map.current.addControl(geolocate, 'top-right');
       
+      // Store geolocate control reference for manual triggering
+      (map.current as any)._geolocateControl = geolocate;
+      
       // Add event listeners for geolocate
       geolocate.on('geolocate', (e) => {
         console.log('User location acquired:', e.coords.latitude, e.coords.longitude);
@@ -165,19 +168,13 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
       geolocate.on('error', (e) => {
         console.error('Geolocate error:', e);
         toast({
-          title: 'Location Error',
-          description: 'Unable to access your location. Please enable location permissions.',
+          title: 'Location Permission Required',
+          description: 'Please enable location access to use this feature.',
           variant: 'destructive',
         });
       });
 
-      // Trigger geolocation on map load to get user's position
-      map.current.on('load', () => {
-        setTimeout(() => {
-          console.log('Requesting location permission...');
-          geolocate.trigger();
-        }, 1000);
-      });
+      // Don't auto-trigger location on load - wait for user action
 
       // Handle map clicks for admin mode
       map.current.on('click', (e) => {
@@ -349,28 +346,49 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
       },
       centerOnUser: () => {
         if (map.current) {
-          if (userLocation) {
-            map.current.flyTo({
-              center: [userLocation[1], userLocation[0]],
-              zoom: 18,
-              essential: true,
-            });
-          } else {
-            // Request user location
-            if (navigator.geolocation) {
-              navigator.geolocation.getCurrentPosition(
-                (position) => {
-                  map.current?.flyTo({
-                    center: [position.coords.longitude, position.coords.latitude],
-                    zoom: 18,
-                    essential: true,
-                  });
-                },
-                (error) => {
-                  console.error('Error getting location:', error);
+          // Always request fresh location permission and position
+          const geolocate = (map.current as any)._geolocateControl;
+          if (geolocate) {
+            // Trigger the geolocate control which will request permission
+            geolocate.trigger();
+          } else if (navigator.geolocation) {
+            // Fallback to manual geolocation request
+            navigator.geolocation.getCurrentPosition(
+              (position) => {
+                map.current?.flyTo({
+                  center: [position.coords.longitude, position.coords.latitude],
+                  zoom: 18,
+                  essential: true,
+                });
+                toast({
+                  title: 'Location Found',
+                  description: 'Centered on your current location',
+                });
+              },
+              (error) => {
+                console.error('Error getting location:', error);
+                let message = 'Unable to access your location';
+                
+                if (error.code === error.PERMISSION_DENIED) {
+                  message = 'Location permission denied. Please enable location access in your browser settings.';
+                } else if (error.code === error.POSITION_UNAVAILABLE) {
+                  message = 'Location information unavailable. Please check your device settings.';
+                } else if (error.code === error.TIMEOUT) {
+                  message = 'Location request timed out. Please try again.';
                 }
-              );
-            }
+                
+                toast({
+                  title: 'Location Error',
+                  description: message,
+                  variant: 'destructive',
+                });
+              },
+              {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+              }
+            );
           }
         }
       },
@@ -383,77 +401,141 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
       getDirections: async (from: [number, number], to: [number, number]) => {
         if (!map.current) return;
 
-        try {
-          const response = await fetch(
-            `https://api.mapbox.com/directions/v5/mapbox/walking/${from[1]},${from[0]};${to[1]},${to[0]}?geometries=geojson&access_token=${mapboxgl.accessToken}`
-          );
-          const data = await response.json();
+        // Request location permission first for real-time tracking
+        return new Promise((resolve, reject) => {
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+              async (position) => {
+                // Use actual current location as starting point
+                const actualFrom: [number, number] = [
+                  position.coords.latitude,
+                  position.coords.longitude
+                ];
+                
+                toast({
+                  title: 'Getting Directions',
+                  description: 'Calculating route from your current location...',
+                });
+
+                try {
+                  const response = await fetch(
+                    `https://api.mapbox.com/directions/v5/mapbox/walking/${actualFrom[1]},${actualFrom[0]};${to[1]},${to[0]}?geometries=geojson&access_token=${mapboxgl.accessToken}`
+                  );
+                  const data = await response.json();
 
           if (data.routes && data.routes.length > 0) {
-            const route = data.routes[0].geometry;
+                    const route = data.routes[0].geometry;
 
-            // Remove existing route if any
-            if (map.current.getLayer(`${directionsLayerId}-outline`)) {
-              map.current.removeLayer(`${directionsLayerId}-outline`);
-            }
-            if (map.current.getLayer(directionsLayerId)) {
-              map.current.removeLayer(directionsLayerId);
-            }
-            if (map.current.getSource(directionsLayerId)) {
-              map.current.removeSource(directionsLayerId);
-            }
+                    // Remove existing route if any
+                    if (map.current!.getLayer(`${directionsLayerId}-outline`)) {
+                      map.current!.removeLayer(`${directionsLayerId}-outline`);
+                    }
+                    if (map.current!.getLayer(directionsLayerId)) {
+                      map.current!.removeLayer(directionsLayerId);
+                    }
+                    if (map.current!.getSource(directionsLayerId)) {
+                      map.current!.removeSource(directionsLayerId);
+                    }
 
-            // Add new route
-            map.current.addSource(directionsLayerId, {
-              type: 'geojson',
-              data: {
-                type: 'Feature',
-                properties: {},
-                geometry: route,
+                    // Add new route
+                    map.current!.addSource(directionsLayerId, {
+                      type: 'geojson',
+                      data: {
+                        type: 'Feature',
+                        properties: {},
+                        geometry: route,
+                      },
+                    });
+
+                    map.current!.addLayer({
+                      id: directionsLayerId,
+                      type: 'line',
+                      source: directionsLayerId,
+                      layout: {
+                        'line-join': 'round',
+                        'line-cap': 'round',
+                      },
+                      paint: {
+                        'line-color': '#3b82f6',
+                        'line-width': 5,
+                        'line-opacity': 0.8,
+                      },
+                    });
+
+                    // Add a subtle outline for better visibility
+                    map.current!.addLayer({
+                      id: `${directionsLayerId}-outline`,
+                      type: 'line',
+                      source: directionsLayerId,
+                      layout: {
+                        'line-join': 'round',
+                        'line-cap': 'round',
+                      },
+                      paint: {
+                        'line-color': '#ffffff',
+                        'line-width': 7,
+                        'line-opacity': 0.4,
+                      },
+                    }, directionsLayerId);
+
+                    // Fit bounds to show entire route
+                    const bounds = new mapboxgl.LngLatBounds();
+                    route.coordinates.forEach((coord: number[]) => {
+                      bounds.extend(coord as [number, number]);
+                    });
+                    map.current!.fitBounds(bounds, { padding: 50 });
+                    
+                    toast({
+                      title: 'Route Ready',
+                      description: 'Directions calculated successfully',
+                    });
+                    
+                    resolve(data);
+                  }
+                } catch (error) {
+                  console.error('Error fetching directions:', error);
+                  toast({
+                    title: 'Directions Error',
+                    description: 'Unable to calculate route. Please try again.',
+                    variant: 'destructive',
+                  });
+                  reject(error);
+                }
               },
+              (error) => {
+                console.error('Location error for directions:', error);
+                let message = 'Location access required for directions';
+                
+                if (error.code === error.PERMISSION_DENIED) {
+                  message = 'Please enable location access to get directions from your current location.';
+                } else if (error.code === error.POSITION_UNAVAILABLE) {
+                  message = 'Unable to determine your location. Please check your device settings.';
+                } else if (error.code === error.TIMEOUT) {
+                  message = 'Location request timed out. Please try again.';
+                }
+                
+                toast({
+                  title: 'Location Permission Required',
+                  description: message,
+                  variant: 'destructive',
+                });
+                reject(error);
+              },
+              {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+              }
+            );
+          } else {
+            toast({
+              title: 'Location Not Supported',
+              description: 'Your browser does not support geolocation.',
+              variant: 'destructive',
             });
-
-            map.current.addLayer({
-              id: directionsLayerId,
-              type: 'line',
-              source: directionsLayerId,
-              layout: {
-                'line-join': 'round',
-                'line-cap': 'round',
-              },
-              paint: {
-                'line-color': '#3b82f6',
-                'line-width': 5,
-                'line-opacity': 0.8,
-              },
-            });
-
-            // Add a subtle outline for better visibility
-            map.current.addLayer({
-              id: `${directionsLayerId}-outline`,
-              type: 'line',
-              source: directionsLayerId,
-              layout: {
-                'line-join': 'round',
-                'line-cap': 'round',
-              },
-              paint: {
-                'line-color': '#ffffff',
-                'line-width': 7,
-                'line-opacity': 0.4,
-              },
-            }, directionsLayerId);
-
-            // Fit bounds to show entire route
-            const bounds = new mapboxgl.LngLatBounds();
-            route.coordinates.forEach((coord: number[]) => {
-              bounds.extend(coord as [number, number]);
-            });
-            map.current.fitBounds(bounds, { padding: 50 });
+            reject(new Error('Geolocation not supported'));
           }
-        } catch (error) {
-          console.error('Error fetching directions:', error);
-        }
+        });
       },
       addLocationByClick: (callback: (coordinates: [number, number]) => void) => {
         clickCallbackRef.current = callback;
