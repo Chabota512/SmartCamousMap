@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CampusMap, MapLocation } from "@/components/CampusMap";
+import { CampusMap, MapLocation, CampusMapHandle } from "@/components/CampusMap";
 import { SearchBar } from "@/components/SearchBar";
 import { MapControls } from "@/components/MapControls";
 import { LocationDetailSheet } from "@/components/LocationDetailSheet";
@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Location } from "@shared/schema";
 
 export default function MapPage() {
+  const mapRef = useRef<CampusMapHandle>(null);
   const [selectedLocation, setSelectedLocation] = useState<MapLocation | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
@@ -61,13 +62,14 @@ export default function MapPage() {
           </div>
 
           <MapControls
-            onZoomIn={() => console.log('Zoom in')}
-            onZoomOut={() => console.log('Zoom out')}
-            onLocate={() => console.log('Locate user')}
-            onLayerSwitch={() => console.log('Switch layer')}
+            onZoomIn={() => mapRef.current?.zoomIn()}
+            onZoomOut={() => mapRef.current?.zoomOut()}
+            onLocate={() => mapRef.current?.centerOnUser()}
+            onLayerSwitch={() => mapRef.current?.switchLayer()}
           />
 
           <CampusMap
+            ref={mapRef}
             locations={filteredLocations}
             center={[-12.8406, 28.2293]}
             userLocation={[-12.8406, 28.2293]}
