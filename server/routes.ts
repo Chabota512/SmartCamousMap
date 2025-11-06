@@ -469,6 +469,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!business) {
         return res.status(404).json({ message: "Business not found" });
       }
+      
+      // Send approval email
+      if (business.userId) {
+        const user = await storage.getUser(business.userId);
+        if (user) {
+          const { sendBusinessApprovedEmail } = await import("./email");
+          await sendBusinessApprovedEmail(user, business);
+        }
+      }
+      
       res.json(business);
     } catch (error) {
       console.error("Error approving business:", error);
@@ -482,6 +492,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!business) {
         return res.status(404).json({ message: "Business not found" });
       }
+      
+      // Send rejection email
+      if (business.userId) {
+        const user = await storage.getUser(business.userId);
+        if (user) {
+          const { sendBusinessRejectedEmail } = await import("./email");
+          await sendBusinessRejectedEmail(user, business);
+        }
+      }
+      
       res.json(business);
     } catch (error) {
       console.error("Error rejecting business:", error);
@@ -509,6 +529,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!event) {
         return res.status(404).json({ message: "Event not found" });
       }
+      
+      // Send approval email
+      if (event.userId) {
+        const user = await storage.getUser(event.userId);
+        if (user) {
+          const { sendEventApprovedEmail } = await import("./email");
+          await sendEventApprovedEmail(user, event);
+        }
+      }
+      
       res.json(event);
     } catch (error) {
       console.error("Error approving event:", error);
@@ -522,6 +552,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!event) {
         return res.status(404).json({ message: "Event not found" });
       }
+      
+      // Send rejection email
+      if (event.userId) {
+        const user = await storage.getUser(event.userId);
+        if (user) {
+          const { sendEventRejectedEmail } = await import("./email");
+          await sendEventRejectedEmail(user, event);
+        }
+      }
+      
       res.json(event);
     } catch (error) {
       console.error("Error rejecting event:", error);
