@@ -36,6 +36,7 @@ export interface IStorage {
   deleteBusiness(id: string): Promise<boolean>;
   searchBusinesses(query: string): Promise<Business[]>;
   getBusinessesByCategory(category: string): Promise<Business[]>;
+  getPendingBusinesses(): Promise<Business[]>;
 
   // Events
   getAllEvents(): Promise<Event[]>;
@@ -44,6 +45,7 @@ export interface IStorage {
   updateEvent(id: string, data: Partial<InsertEvent>): Promise<Event | null>;
   deleteEvent(id: string): Promise<boolean>;
   searchEvents(query: string): Promise<Event[]>;
+  getPendingEvents(): Promise<Event[]>;
 
   // Locations
   getAllLocations(): Promise<Location[]>;
@@ -211,6 +213,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(businesses).where(eq(businesses.category, category));
   }
 
+  async getPendingBusinesses(): Promise<Business[]> {
+    return await db.select().from(businesses).where(eq(businesses.status, 'pending')).orderBy(asc(businesses.createdAt));
+  }
+
   // Events
   async getAllEvents(): Promise<Event[]> {
     return await db.select().from(events).orderBy(desc(events.date));
@@ -245,6 +251,10 @@ export class DatabaseStorage implements IStorage {
         like(events.category, searchPattern)
       )
     );
+  }
+
+  async getPendingEvents(): Promise<Event[]> {
+    return await db.select().from(events).where(eq(events.status, 'pending')).orderBy(asc(events.createdAt));
   }
 
   // Locations
@@ -385,6 +395,7 @@ export class DatabaseStorage implements IStorage {
         description: businesses.description,
         distance: businesses.distance,
         logo: businesses.logo,
+        status: businesses.status,
         userId: businesses.userId,
         createdAt: businesses.createdAt,
       })
@@ -426,6 +437,7 @@ export class DatabaseStorage implements IStorage {
         attendees: events.attendees,
         category: events.category,
         image: events.image,
+        status: events.status,
         userId: events.userId,
         createdAt: events.createdAt,
       })
@@ -467,6 +479,7 @@ export class DatabaseStorage implements IStorage {
         attendees: events.attendees,
         category: events.category,
         image: events.image,
+        status: events.status,
         userId: events.userId,
         createdAt: events.createdAt,
       })

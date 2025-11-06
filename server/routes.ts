@@ -243,7 +243,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/businesses", async (req, res) => {
     try {
       const businesses = await storage.getAllBusinesses();
-      res.json(businesses);
+      const liveBusinesses = businesses.filter(b => b.status === 'live');
+      res.json(liveBusinesses);
     } catch (error) {
       console.error("Error fetching businesses:", error);
       res.status(500).json({ message: "Failed to fetch businesses" });
@@ -269,6 +270,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertBusinessSchema.parse({
         ...req.body,
         userId,
+        status: 'pending',
       });
       const business = await storage.createBusiness(validatedData);
       res.status(201).json(business);
@@ -296,6 +298,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       delete req.body.userId;
+      if (dbUser?.role !== 'admin') {
+        delete req.body.status;
+      }
       const validatedData = insertBusinessSchema.partial().parse(req.body);
       const business = await storage.updateBusiness(req.params.id, validatedData);
       res.json(business);
@@ -337,7 +342,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/events", async (req, res) => {
     try {
       const events = await storage.getAllEvents();
-      res.json(events);
+      const liveEvents = events.filter(e => e.status === 'live');
+      res.json(liveEvents);
     } catch (error) {
       console.error("Error fetching events:", error);
       res.status(500).json({ message: "Failed to fetch events" });
@@ -363,6 +369,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertEventSchema.parse({
         ...req.body,
         userId,
+        status: 'pending',
       });
       const event = await storage.createEvent(validatedData);
       res.status(201).json(event);
@@ -390,6 +397,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       delete req.body.userId;
+      if (dbUser?.role !== 'admin') {
+        delete req.body.status;
+      }
       const validatedData = insertEventSchema.partial().parse(req.body);
       const event = await storage.updateEvent(req.params.id, validatedData);
       res.json(event);
@@ -424,6 +434,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting event:", error);
       res.status(500).json({ message: "Failed to delete event" });
+    }
+  });
+
+  // Admin approval routes for businesses
+  app.patch("/api/businesses/:id/approve", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const business = await storage.updateBusiness(req.params.id, { status: 'live' });
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      res.json(business);
+    } catch (error) {
+      console.error("Error approving business:", error);
+      res.status(500).json({ message: "Failed to approve business" });
+    }
+  });
+
+  app.patch("/api/businesses/:id/reject", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const business = await storage.updateBusiness(req.params.id, { status: 'rejected' });
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      res.json(business);
+    } catch (error) {
+      console.error("Error rejecting business:", error);
+      res.status(500).json({ message: "Failed to reject business" });
+    }
+  });
+
+  app.patch("/api/businesses/:id/ban", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const business = await storage.updateBusiness(req.params.id, { status: 'banned' });
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      res.json(business);
+    } catch (error) {
+      console.error("Error banning business:", error);
+      res.status(500).json({ message: "Failed to ban business" });
+    }
+  });
+
+  // Admin approval routes for events
+  app.patch("/api/events/:id/approve", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const event = await storage.updateEvent(req.params.id, { status: 'live' });
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+      res.json(event);
+    } catch (error) {
+      console.error("Error approving event:", error);
+      res.status(500).json({ message: "Failed to approve event" });
+    }
+  });
+
+  app.patch("/api/events/:id/reject", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const event = await storage.updateEvent(req.params.id, { status: 'rejected' });
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+      res.json(event);
+    } catch (error) {
+      console.error("Error rejecting event:", error);
+      res.status(500).json({ message: "Failed to reject event" });
+    }
+  });
+
+  app.patch("/api/events/:id/cancel", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const event = await storage.updateEvent(req.params.id, { status: 'cancelled' });
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+      res.json(event);
+    } catch (error) {
+      console.error("Error cancelling event:", error);
+      res.status(500).json({ message: "Failed to cancel event" });
+    }
+  });
+
+  // Admin queue routes to get pending content
+  app.get("/api/admin/pending-businesses", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const businesses = await storage.getPendingBusinesses();
+      res.json(businesses);
+    } catch (error) {
+      console.error("Error fetching pending businesses:", error);
+      res.status(500).json({ message: "Failed to fetch pending businesses" });
+    }
+  });
+
+  app.get("/api/admin/pending-events", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const events = await storage.getPendingEvents();
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching pending events:", error);
+      res.status(500).json({ message: "Failed to fetch pending events" });
     }
   });
 
