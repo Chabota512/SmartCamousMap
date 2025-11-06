@@ -105,6 +105,7 @@ export default function DashboardPage({
         <div className="grid grid-cols-2 gap-3">
           <Button
             size="lg"
+            variant="outline"
             onClick={onNavigateToMap}
             className="h-24 flex-col gap-2"
             data-testid="button-quick-map"
