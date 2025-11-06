@@ -116,66 +116,6 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         fadeDuration: 300, // Smooth transitions
       });
 
-      // Add navigation controls
-      map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
-
-      // Add geocoder (search) - only if token is valid
-      if (MAPBOX_TOKEN && MAPBOX_TOKEN.startsWith('pk.')) {
-        const geocoder = new MapboxGeocoder({
-          accessToken: mapboxgl.accessToken,
-          mapboxgl: mapboxgl,
-          placeholder: 'Search locations near you...',
-          proximity: {
-            longitude: center[1],
-            latitude: center[0],
-          },
-          marker: false, // Don't add default marker
-          flyTo: {
-            speed: 1.5,
-            curve: 1.5,
-            easing: (t: number) => t,
-          },
-        });
-        
-        map.current.addControl(geocoder, 'top-left');
-      }
-
-      // Add geolocate control for automatic location tracking
-      const geolocate = new mapboxgl.GeolocateControl({
-        positionOptions: {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 0,
-        },
-        trackUserLocation: true,
-        showUserHeading: true,
-        showAccuracyCircle: true,
-        fitBoundsOptions: {
-          maxZoom: 18,
-        },
-      });
-
-      map.current.addControl(geolocate, 'top-right');
-      
-      // Store geolocate control reference for manual triggering
-      (map.current as any)._geolocateControl = geolocate;
-      
-      // Add event listeners for geolocate
-      geolocate.on('geolocate', (e) => {
-        console.log('User location acquired:', e.coords.latitude, e.coords.longitude);
-      });
-
-      geolocate.on('error', (e) => {
-        console.error('Geolocate error:', e);
-        toast({
-          title: 'Location Permission Required',
-          description: 'Please enable location access to use this feature.',
-          variant: 'destructive',
-        });
-      });
-
-      // Don't auto-trigger location on load - wait for user action
-
       // Handle map clicks for admin mode
       map.current.on('click', (e) => {
         const coordinates: [number, number] = [e.lngLat.lat, e.lngLat.lng];
@@ -345,51 +285,43 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         }
       },
       centerOnUser: () => {
-        if (map.current) {
-          // Always request fresh location permission and position
-          const geolocate = (map.current as any)._geolocateControl;
-          if (geolocate) {
-            // Trigger the geolocate control which will request permission
-            geolocate.trigger();
-          } else if (navigator.geolocation) {
-            // Fallback to manual geolocation request
-            navigator.geolocation.getCurrentPosition(
-              (position) => {
-                map.current?.flyTo({
-                  center: [position.coords.longitude, position.coords.latitude],
-                  zoom: 18,
-                  essential: true,
-                });
-                toast({
-                  title: 'Location Found',
-                  description: 'Centered on your current location',
-                });
-              },
-              (error) => {
-                console.error('Error getting location:', error);
-                let message = 'Unable to access your location';
-                
-                if (error.code === error.PERMISSION_DENIED) {
-                  message = 'Location permission denied. Please enable location access in your browser settings.';
-                } else if (error.code === error.POSITION_UNAVAILABLE) {
-                  message = 'Location information unavailable. Please check your device settings.';
-                } else if (error.code === error.TIMEOUT) {
-                  message = 'Location request timed out. Please try again.';
-                }
-                
-                toast({
-                  title: 'Location Error',
-                  description: message,
-                  variant: 'destructive',
-                });
-              },
-              {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 0
+        if (map.current && navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              map.current?.flyTo({
+                center: [position.coords.longitude, position.coords.latitude],
+                zoom: 18,
+                essential: true,
+              });
+              toast({
+                title: 'Location Found',
+                description: 'Centered on your current location',
+              });
+            },
+            (error) => {
+              console.error('Error getting location:', error);
+              let message = 'Unable to access your location';
+              
+              if (error.code === error.PERMISSION_DENIED) {
+                message = 'Location permission denied. Please enable location access in your browser settings.';
+              } else if (error.code === error.POSITION_UNAVAILABLE) {
+                message = 'Location information unavailable. Please check your device settings.';
+              } else if (error.code === error.TIMEOUT) {
+                message = 'Location request timed out. Please try again.';
               }
-            );
-          }
+              
+              toast({
+                title: 'Location Error',
+                description: message,
+                variant: 'destructive',
+              });
+            },
+            {
+              enableHighAccuracy: true,
+              timeout: 10000,
+              maximumAge: 0
+            }
+          );
         }
       },
       switchLayer: () => {
