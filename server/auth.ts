@@ -122,3 +122,42 @@ export const isBusinessOwner: RequestHandler = (req, res, next) => {
 
   next();
 };
+
+export const isEventOrganizer: RequestHandler = (req, res, next) => {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  const user = req.user as User;
+  if (user.role !== "event_organizer" && user.role !== "admin") {
+    return res.status(403).json({ message: "Forbidden: Event organizer access required" });
+  }
+
+  next();
+};
+
+export const canCreateBusiness: RequestHandler = (req, res, next) => {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  const user = req.user as User;
+  if (user.role !== "business_owner" && user.role !== "admin") {
+    return res.status(403).json({ message: "Forbidden: Only business owners can create businesses" });
+  }
+
+  next();
+};
+
+export const canCreateEvent: RequestHandler = (req, res, next) => {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  const user = req.user as User;
+  if (user.role !== "event_organizer" && user.role !== "admin") {
+    return res.status(403).json({ message: "Forbidden: Only event organizers can create events" });
+  }
+
+  next();
+};
