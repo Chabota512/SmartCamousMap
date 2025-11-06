@@ -879,39 +879,3 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   return httpServer;
 }
-
-
-
-// Business status update (Admin only)
-app.patch('/api/businesses/:id/status', requireAdmin, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { status } = req.body;
-    
-    if (!['draft', 'pending', 'live', 'rejected', 'banned'].includes(status)) {
-      return res.status(400).json({ message: 'Invalid status' });
-    }
-
-    await storage.updateBusinessStatus(id, status);
-    res.json({ message: 'Business status updated' });
-  } catch (error: any) {
-    res.status(500).json({ message: error.message });
-  }
-});
-
-// Event status update (Admin only)
-app.patch('/api/events/:id/status', requireAdmin, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { status } = req.body;
-    
-    if (!['draft', 'pending', 'live', 'rejected', 'cancelled'].includes(status)) {
-      return res.status(400).json({ message: 'Invalid status' });
-    }
-
-    await storage.updateEventStatus(id, status);
-    res.json({ message: 'Event status updated' });
-  } catch (error: any) {
-    res.status(500).json({ message: error.message });
-  }
-});
