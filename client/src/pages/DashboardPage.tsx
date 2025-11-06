@@ -162,7 +162,12 @@ export default function DashboardPage({
           ) : (
             <>
               {freeRooms.map(room => (
-                <Card key={room.id} className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg" data-testid={`room-card-${room.id}`}>
+                <Card 
+                  key={room.id} 
+                  className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg cursor-pointer" 
+                  data-testid={`room-card-${room.id}`}
+                  onClick={onNavigateToMap}
+                >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
@@ -175,7 +180,15 @@ export default function DashboardPage({
                       <p className="text-sm text-muted-foreground">{room.building}</p>
                       {room.distance && <p className="text-xs text-muted-foreground mt-1">{room.distance}</p>}
                     </div>
-                    <Button size="icon" variant="ghost" onClick={onNavigateToMap} data-testid={`button-navigate-room-${room.id}`}>
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onNavigateToMap();
+                      }} 
+                      data-testid={`button-navigate-room-${room.id}`}
+                    >
                       <Navigation className="h-4 w-4" />
                     </Button>
                   </div>
@@ -203,7 +216,12 @@ export default function DashboardPage({
           ) : (
             <>
               {featuredBusinesses.map((business, index) => (
-                <Card key={business.id} className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg" data-testid={`business-card-${business.id}`}>
+                <Card 
+                  key={business.id} 
+                  className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg cursor-pointer" 
+                  data-testid={`business-card-${business.id}`}
+                  onClick={onNavigateToBusinesses}
+                >
                   <div className="flex items-center gap-3">
                     <div className={`h-12 w-12 rounded-lg ${index === 0 ? 'bg-primary/10' : 'bg-secondary/10'} flex items-center justify-center flex-shrink-0`}>
                       <Store className={`h-6 w-6 ${index === 0 ? 'text-primary' : 'text-secondary'}`} />
@@ -212,7 +230,15 @@ export default function DashboardPage({
                       <h3 className="font-semibold truncate">{business.name}</h3>
                       <p className="text-sm text-muted-foreground">{business.hours} • {business.distance}</p>
                     </div>
-                    <Button size="sm" variant="outline" onClick={onNavigateToBusinesses} data-testid={`button-visit-${business.id}`}>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onNavigateToBusinesses();
+                      }} 
+                      data-testid={`button-visit-${business.id}`}
+                    >
                       Visit
                     </Button>
                   </div>
@@ -242,7 +268,12 @@ export default function DashboardPage({
                 const month = eventDate.toLocaleString('default', { month: 'short' }).toUpperCase();
                 
                 return (
-                  <Card key={event.id} className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg" data-testid={`event-card-${event.id}`}>
+                  <Card 
+                    key={event.id} 
+                    className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg cursor-pointer" 
+                    data-testid={`event-card-${event.id}`}
+                    onClick={onNavigateToEvents}
+                  >
                     <div className="flex gap-3">
                       <div className="text-center flex-shrink-0">
                         <div className="text-2xl font-bold text-primary">{day}</div>
