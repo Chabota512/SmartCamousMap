@@ -14,6 +14,8 @@ import { eq, and, sql, like, or, desc, asc } from "drizzle-orm";
 export interface IStorage {
   // Users
   getUser(id: string): Promise<User | null>;
+  getUserByEmail(email: string): Promise<any | null>;
+  createUser(user: UpsertUser): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
 
   // Rooms
@@ -93,7 +95,20 @@ export class DatabaseStorage implements IStorage {
   // Users
   async getUser(id: string): Promise<User | null> {
     const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    if (!result[0]) return null;
+    const { password: _, ...userWithoutPassword } = result[0];
+    return userWithoutPassword as User;
+  }
+
+  async getUserByEmail(email: string): Promise<any | null> {
+    const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
     return result[0] || null;
+  }
+
+  async createUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(userData).returning();
+    const { password: _, ...userWithoutPassword } = user;
+    return userWithoutPassword as User;
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
@@ -108,7 +123,8 @@ export class DatabaseStorage implements IStorage {
         },
       })
       .returning();
-    return user;
+    const { password: _, ...userWithoutPassword } = user;
+    return userWithoutPassword as User;
   }
 
   // Rooms
