@@ -39,9 +39,9 @@ export default function EventsPage() {
 
   return (
     <div className="flex flex-col h-full pb-20">
-      <div className="p-4 space-y-4 border-b bg-background">
+      <div className="p-3 space-y-2 border-b bg-background">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-serif font-bold">Events</h1>
+          <h1 className="text-xl font-serif font-bold">Events</h1>
         </div>
         <SearchBar 
           onSearch={setSearchQuery} 
@@ -49,15 +49,15 @@ export default function EventsPage() {
         />
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 pb-20 lg:pb-4">
+      <div className="flex-1 overflow-y-auto p-3 pb-20 lg:pb-3">
         {isLoading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[...Array(6)].map((_, i) => (
               <EventCardSkeleton key={i} />
             ))}
           </div>
         ) : filteredEvents.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {filteredEvents.map(event => (
               <EventCard
                 key={event.id}
