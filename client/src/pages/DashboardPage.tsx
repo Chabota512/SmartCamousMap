@@ -61,7 +61,7 @@ export default function DashboardPage({
       <div className="p-6 bg-gradient-to-br from-primary/10 via-background to-secondary/5">
         <h1 className="text-2xl font-serif font-bold mb-6">Welcome Back!</h1>
         
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2">
           {statsLoading ? (
             <>
               <StatsCardSkeleton />
@@ -71,28 +71,28 @@ export default function DashboardPage({
           ) : (
             <>
               <Card 
-                className="p-4 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
+                className="p-3 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
                 data-testid="stat-available-rooms"
                 onClick={() => scrollToSection('available-rooms-section')}
               >
-                <div className="text-3xl font-bold text-primary">{stats?.availableRooms || 0}</div>
-                <div className="text-xs text-muted-foreground mt-1">Available Rooms</div>
+                <div className="text-2xl font-bold text-primary">{stats?.availableRooms || 0}</div>
+                <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">Available Rooms</div>
               </Card>
               <Card 
-                className="p-4 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
+                className="p-3 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
                 data-testid="stat-businesses"
                 onClick={() => scrollToSection('featured-businesses-section')}
               >
-                <div className="text-3xl font-bold text-secondary">{stats?.totalBusinesses || 0}</div>
-                <div className="text-xs text-muted-foreground mt-1">Nearby Businesses</div>
+                <div className="text-2xl font-bold text-secondary">{stats?.totalBusinesses || 0}</div>
+                <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">Nearby Businesses</div>
               </Card>
               <Card 
-                className="p-4 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
+                className="p-3 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
                 data-testid="stat-events"
                 onClick={() => scrollToSection('upcoming-events-section')}
               >
-                <div className="text-3xl font-bold text-chart-3">{stats?.upcomingEvents || 0}</div>
-                <div className="text-xs text-muted-foreground mt-1">Upcoming Events</div>
+                <div className="text-2xl font-bold text-chart-3">{stats?.upcomingEvents || 0}</div>
+                <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">Upcoming Events</div>
               </Card>
             </>
           )}
