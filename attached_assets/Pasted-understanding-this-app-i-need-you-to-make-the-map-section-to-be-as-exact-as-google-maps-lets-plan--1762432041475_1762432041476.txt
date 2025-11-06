@@ -1,0 +1,61 @@
+understanding this app, i need you to make the map section to be as exact as google maps. lets plan, you can also do a research, Plan: Google Maps-like Experience
+Here's what we need to implement:
+
+1. Functional Map Controls
+Connect zoom in/out buttons to actual map zoom
+Implement locate button to center on user location
+Add layer switching (street view, satellite, terrain)
+Add smooth animations for all interactions
+2. Map State Management
+Use React refs to access the Leaflet map instance
+Expose map control methods from CampusMap component
+Handle map events properly
+3. Enhanced Features
+Add zoom level display
+Implement smooth pan/zoom animations
+Add compass/rotation control
+Improve marker clustering
+Better touch gestures on mobile; Looking at your codebase, I can see several issues:
+
+Current Problems
+Hardcoded Center Coordinates: Your map is centered on -12.8406, 28.2293 (appears to be Zambia coordinates), but this is hardcoded in MapPage.tsx
+
+Mock User Location: The user location is also hardcoded to the same coordinates instead of using real geolocation
+
+Database Locations Not Real-time: The locations are fetched from /api/locations but there's no real-time status updates or geolocation integration
+
+Missing Geolocation API: No browser geolocation API implementation to get actual user position
+
+No Real Campus Coordinates: The locations in your database likely have placeholder coordinates that don't reflect real campus buildings
+
+What We Need to Research & Discuss
+Before we fix this, let's clarify:
+
+Campus Location: Is this for Copperbelt University in Zambia? We need the actual campus coordinates and building locations.
+
+Real-time Updates: Do you want:
+
+Real-time room availability updates (requires backend polling/WebSockets)?
+Live user location tracking via GPS?
+Real campus building coordinates from a mapping service?
+Data Source Options:
+
+Manual Entry: You manually enter real building coordinates for your campus
+OpenStreetMap Integration: Query OSM for campus building data (if available)
+Google Maps API: Use Google Places/Geocoding (requires API key and billing)
+Mapbox API: Similar to Google Maps (requires API key)
+Geolocation:
+
+Should we implement browser Geolocation API to get real user position?
+This requires HTTPS in production (which Replit provides)
+Dependencies We Might Need
+Depending on your approach:
+
+socket.io + socket.io-client - for real-time room status updates
+@mapbox/mapbox-gl-geocoding - if using Mapbox geocoding
+No new dependencies needed if using browser Geolocation API + manual coordinate entry; Questions for You
+What's the actual campus you're mapping? Do you have real building coordinates? no i dont have, i am thinking of using the map in this app when i login as admin and when adding rooms i will use the pin functionality and pin out room locations and the business owners can do the sme for thir businesses. 
+Do you want to manually enter building locations or fetch them from a mapping service? fetch them from a map service
+Do you need real-time status updates for room availability, or is periodic fetching okay? - real-time status updates
+Should the map show the user's actual GPS location? yes when he clicks the center (+) icon and when he needs directions. like the way google maps will help you move ffrom one locations to another using your locations or other location you choose as base location.
+Once you answer these, I can propose the right solution. The good news is that your map infrastructure (Leaflet) is solid - we just need to connect it to real data sources. - but i want a better service and map view, are there better alternatives to leaflet?; 
