@@ -177,7 +177,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                           placeholder="John"
                           data-testid="input-firstname"
                           {...field}
-                          value={field.value ?? ""}
+                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -196,7 +196,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                           placeholder="Doe"
                           data-testid="input-lastname"
                           {...field}
-                          value={field.value ?? ""}
+                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -217,7 +217,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                         placeholder="you@example.com"
                         data-testid="input-signup-email"
                         {...field}
-                        value={field.value ?? ""}
+                        value={field.value || ""}
                       />
                     </FormControl>
                     <FormMessage />
@@ -237,7 +237,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                         placeholder="At least 6 characters"
                         data-testid="input-signup-password"
                         {...field}
-                        value={field.value ?? ""}
+                        value={field.value || ""}
                       />
                     </FormControl>
                     <FormMessage />
