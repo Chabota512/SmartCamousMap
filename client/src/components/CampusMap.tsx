@@ -130,16 +130,22 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
       const geolocate = new mapboxgl.GeolocateControl({
         positionOptions: {
           enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0,
         },
         trackUserLocation: true,
         showUserHeading: true,
+        showAccuracyCircle: true,
+        fitBoundsOptions: {
+          maxZoom: 18,
+        },
       });
 
-      map.current.addControl(geolocate);
+      map.current.addControl(geolocate, 'top-right');
       
       // Trigger geolocation on map load to get user's position
       map.current.on('load', () => {
-        geolocate.trigger();
+        setTimeout(() => geolocate.trigger(), 1000);
       });
 
       // Handle map clicks for admin mode
@@ -276,9 +282,14 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
               data: {
                 latitude: lngLat.lat.toString(),
                 longitude: lngLat.lng.toString(),
-              },
-              marker,
-              originalCoords,
+              }
+            } as any, {
+              onError: () => {
+                // Rollback marker to original position on error
+                if (originalCoords) {
+                  marker.setLngLat(originalCoords);
+                }
+              }
             });
           }
         });
@@ -351,8 +362,13 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
             const route = data.routes[0].geometry;
 
             // Remove existing route if any
+            if (map.current.getLayer(`${directionsLayerId}-outline`)) {
+              map.current.removeLayer(`${directionsLayerId}-outline`);
+            }
             if (map.current.getLayer(directionsLayerId)) {
               map.current.removeLayer(directionsLayerId);
+            }
+            if (map.current.getSource(directionsLayerId)) {
               map.current.removeSource(directionsLayerId);
             }
 
@@ -376,9 +392,26 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
               },
               paint: {
                 'line-color': '#3b82f6',
-                'line-width': 4,
+                'line-width': 5,
+                'line-opacity': 0.8,
               },
             });
+
+            // Add a subtle outline for better visibility
+            map.current.addLayer({
+              id: `${directionsLayerId}-outline`,
+              type: 'line',
+              source: directionsLayerId,
+              layout: {
+                'line-join': 'round',
+                'line-cap': 'round',
+              },
+              paint: {
+                'line-color': '#ffffff',
+                'line-width': 7,
+                'line-opacity': 0.4,
+              },
+            }, directionsLayerId);
 
             // Fit bounds to show entire route
             const bounds = new mapboxgl.LngLatBounds();

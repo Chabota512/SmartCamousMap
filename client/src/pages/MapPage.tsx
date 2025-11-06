@@ -25,6 +25,7 @@ export default function MapPage() {
 
   const { data: locations = [], isLoading } = useQuery<Location[]>({
     queryKey: ['/api/locations'],
+    refetchInterval: 5000, // Poll every 5 seconds for real-time updates
   });
 
   // Get user's real location on mount
