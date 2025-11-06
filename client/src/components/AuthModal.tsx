@@ -205,6 +205,25 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
 
               <FormField
                 control={signupForm.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="email"
+                        placeholder="you@example.com"
+                        data-testid="input-signup-email"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={signupForm.control}
                 name="password"
                 render={({ field }) => (
                   <FormItem>
