@@ -15,7 +15,11 @@ export const sessions = pgTable(
 );
 
 // User role enum
-export const userRoleEnum = pgEnum("user_role", ["admin", "business_owner", "user"]);
+export const userRoleEnum = pgEnum("user_role", ["admin", "business_owner", "event_organizer", "user"]);
+
+// Status enums for content moderation
+export const businessStatusEnum = pgEnum("business_status", ["draft", "pending", "live", "rejected", "banned"]);
+export const eventStatusEnum = pgEnum("event_status", ["draft", "pending", "live", "rejected", "cancelled"]);
 
 // User storage table
 export const users = pgTable("users", {
@@ -54,6 +58,7 @@ export const businesses = pgTable("businesses", {
   description: text("description"),
   distance: text("distance"),
   logo: text("logo"),
+  status: businessStatusEnum("status").notNull().default("pending"),
   userId: varchar("user_id").references(() => users.id), // Business owner
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -68,6 +73,7 @@ export const events = pgTable("events", {
   attendees: integer("attendees").notNull().default(0),
   category: text("category").notNull(),
   image: text("image"),
+  status: eventStatusEnum("status").notNull().default("pending"),
   userId: varchar("user_id").references(() => users.id), // Event organizer/creator
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
