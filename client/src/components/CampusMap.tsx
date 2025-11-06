@@ -9,7 +9,13 @@ import { useToast } from '@/hooks/use-toast';
 import type { InsertLocation } from '@shared/schema';
 
 // Get token from environment variable
-mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN || '';
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
+
+if (!MAPBOX_TOKEN) {
+  console.error('VITE_MAPBOX_TOKEN is not set in environment variables');
+}
+
+mapboxgl.accessToken = MAPBOX_TOKEN || '';
 
 export interface MapLocation {
   id: string;
