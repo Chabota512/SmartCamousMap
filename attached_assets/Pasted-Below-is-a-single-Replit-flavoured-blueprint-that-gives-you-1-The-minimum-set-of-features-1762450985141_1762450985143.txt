@@ -1,0 +1,132 @@
+Below is a **single Replit-flavoured blueprint** that gives you:
+
+1. The **minimum set of features** (no code, just names & purpose).  
+2. The **exact user-flow** for each actor (Admin, Business Owner, Customer).  
+3. The **logic/rules** that fire at each step (validation, auto-actions, notifications).  
+4. A **Replit-native checklist** (Secrets tab, Replit DB vs Mongo, Replit Auth, etc.).
+
+Copy the parts you need straight into your Replit README or task board.
+
+--------------------------------------------------
+A. FEATURE CATALOGUE (Replit-ready)
+--------------------------------------------------
+| ID | Feature | Actor(s) | Replit Tooling Needed |
+|----|---------|----------|-----------------------|
+| F1 | Replit-Auth login (Google / email) | All | “Auth” tab → enable |
+| F2 | Role writer (admin, owner, customer) | Admin | Replit DB key-value |
+| F3 | Business-onboarding wizard (4 screens) | Owner | Replit DB |
+| F4 | Auto-map-pin (lat/lng from address) | Owner | Google Maps API → Secrets |
+| F5 | Product CRUD (+ images) | Owner | Replit object storage or Cloudinary |
+| F6 | Public map view (read-only) | Customer | Leaflet CDN |
+| F7 | Public product feed (pagination) | Customer | Replit DB |
+| F8 | “Claim deal” button (leads to WhatsApp) | Customer | Twilio/WhatsApp → Secrets |
+| F9 | Owner dashboard analytics (views, claims) | Owner | Replit DB counters |
+| F10 | Admin approval queue (approve / reject / ban) | Admin | Replit DB flag |
+| F11 | Auto-delete orphaned images | Admin | Cron job → Replit “Always On” |
+| F12 | Flag/report product | Customer | Replit DB |
+| F13 | Send owner e-mail on first claim | Owner | Replit Email integration |
+
+--------------------------------------------------
+B. USER FLOW (step-by-step)
+--------------------------------------------------
+1. ADMIN (you)
+① Enable Replit Auth → grab REPL_ID & SECRET.  
+② In Secrets tab add:  
+   - GOOGLE_MAPS_KEY  
+   - CLOUDINARY_URL (optional)  
+   - TWILIO_SID / TOKEN / WHATSAPP_NUMBER (optional)  
+③ Create “seed” script → insert yourself in DB with role = admin.  
+④ Open /admin → see queue of pending businesses (F10).  
+⑤ Click Approve → set business.status = ‘live’ → auto-email owner (F13).  
+⑥ Browse reports → ban / unlist products or businesses.
+
+2. BUSINESS OWNER
+① Hit “List my business” → Replit Auth pop-up → callback with user object.  
+② Check DB: if no business record → start onboarding wizard (F3).  
+   Screen 1: name, category, description.  
+   Screen 2: address → call Google geocode → store lat/lng + human address.  
+   Screen 3: upload logo → save to Replit object storage or Cloudinary → store URL.  
+   Screen 4: contact phone + WhatsApp toggle → finish.  
+③ On finish → business.status = ‘pending’ → appears in admin queue (F10).  
+④ Once admin approves → e-mail & in-app toast “You are live”.  
+⑤ Dashboard landing:  
+   - Left nav: Products | Analytics | Settings.  
+   - CTA: “Add product” → form (name, price, images, description, inStock).  
+   - Every successful insert → increment business.stats.productCount.  
+⑥ Analytics screen (F9):  
+   - Total views of business profile (incremented when customer opens map popup).  
+   - Total “claim deal” clicks.  
+   - Top 5 products by views.  
+⑦ Edit or delete product → soft-delete (product.status = ‘deleted’) so map/feed hides it immediately but you keep referential integrity.
+
+3. CUSTOMER (public visitor – no login required)
+① Landing page:  
+   - Hero search bar (category + city).  
+   - “Browse map” button.  
+② Map view (F6):  
+   - Leaflet loads → AJAX GET /api/business?status=live → returns GeoJSON.  
+   - For each point: marker → popup shows logo, name, category, CTA “View products”.  
+③ Product feed (F7):  
+   - /api/products?businessId=XXX → cards with image, price, “Claim deal”.  
+④ “Claim deal” (F8):  
+   - Button opens WhatsApp API link:  
+     `https://wa.me/${business.whatsapp}?text=Hi, I found you on <your-site> and I want: ${product.name}`  
+   - Back-end increments product.clicks + business.stats.claims.  
+⑤ Report product (F12):  
+   - Three-dot menu → “Report” → POST /api/report {productId, reason} → admin queue.  
+⑥ Share product: pre-filled Twitter / Facebook meta tags (Replit hosting gives you https://{repl-name}.replit.app).
+
+--------------------------------------------------
+C. LOGIC TABLE (what happens when)
+--------------------------------------------------
+Event → Server-side rule → Front-end reaction
+1. Owner submits onboarding → server checks address is real via Google → if zero_results → 400 “Address not found”.  
+2. Admin approves → server sets business.status = ‘live’ → WebSocket (or SSE) pushes to owner dashboard → toast + green badge.  
+3. Customer clicks marker → server increments business.views by 1 (idempotent per IP per day).  
+4. Owner deletes product → server also deletes image from Cloudinary (keep DB clean).  
+5. Customer report count ≥ 3 → server auto-unlists product (status = ‘under-review’) → e-mail admin.  
+6. Replit 50 MB storage near full → cron job runs every 24 h → purge images linked to deleted products.
+
+--------------------------------------------------
+D. REPLIT-SPECIFIC CHECKLIST
+--------------------------------------------------
+[ ] Auth tab ON → copy “Authentication URL” → front-end button href.  
+[ ] Database choice:  
+   - Simple: Replit DB (key-value) → JSON.stringify objects.  
+   - Scale: still free – create MongoDB Atlas cluster → whitelist 0.0.0.0/0 → paste URI into Secrets.  
+[ ] Secrets (minimum set)  
+   - JWT_SECRET (any random string)  
+   - GOOGLE_MAPS_KEY (Geocoding + Maps JS)  
+   - CLOUDINARY_URL (optional but saves Replit storage)  
+[ ] Always-On toggle ON (keeps cron alive).  
+[ ] .replit file →  
+   run = "npm start"  
+   [deployment]  
+   deploymentTarget = "static"  
+   build = "npm run build"   (if React front-end in /client)  
+[ ] Environment switcher:  
+   if location.hostname includes ‘replit.app’ → use production endpoints, else localhost.  
+[ ] CORS: in server.js → app.use(cors({origin: ['https://*.replit.app', 'http://localhost:3000']})).  
+[ ] File upload size: Replit proxy limits ~10 MB; warn users in UI.  
+[ ] Custom domain (optional) → Replit → “Set custom domain” → CNAME → yourplatform.com.
+
+--------------------------------------------------
+E. MINIMUM VIABLE ADMIN PANEL (one HTML file)
+--------------------------------------------------
+Route: /admin (protect by simple middleware: if req.user.role !== 'admin' → 403).  
+Page shows:
+- Table: pending businesses (approve / reject buttons).  
+- Table: reported items (ban / dismiss).  
+- Stats cards: total live businesses, total products, storage used.  
+All data straight from Replit DB queries → no CSS framework needed for MVP.
+
+--------------------------------------------------
+F. NEXT 3 WEEK ROADMAP (if you want paid tiers later)
+--------------------------------------------------
+Week 1: finish owner onboarding + product CRUD + public map/feed.  
+Week 2: add “Promoted” flag + Stripe connect onboarding (save account id in business record).  
+Week 3: customer chat inside platform (Replit WebSocket example) → upsell owner “unlock messages” package.
+
+Use the tables above as Trello cards; each row is one deployable chunk.  
+When you tick every box you have a closed loop:  
+Admin keeps quality high → Owner adds products → Customer discovers & contacts → Owner gets sale → Platform grows.
