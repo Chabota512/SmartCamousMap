@@ -26,6 +26,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
       email: "",
       password: "",
     },
+    mode: "onChange",
   });
 
   const signupForm = useForm<SignupData>({
@@ -37,6 +38,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
       lastName: "",
       role: "user",
     },
+    mode: "onChange",
   });
 
   const loginMutation = useMutation({
@@ -116,6 +118,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                         placeholder="you@example.com"
                         data-testid="input-email"
                         {...field}
+                        value={field.value ?? ""}
                       />
                     </FormControl>
                     <FormMessage />
@@ -135,6 +138,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                         placeholder="Enter your password"
                         data-testid="input-password"
                         {...field}
+                        value={field.value ?? ""}
                       />
                     </FormControl>
                     <FormMessage />
@@ -177,6 +181,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                           placeholder="John"
                           data-testid="input-firstname"
                           {...field}
+                          value={field.value ?? ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -195,6 +200,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                           placeholder="Doe"
                           data-testid="input-lastname"
                           {...field}
+                          value={field.value ?? ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -215,6 +221,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                         placeholder="you@example.com"
                         data-testid="input-signup-email"
                         {...field}
+                        value={field.value ?? ""}
                       />
                     </FormControl>
                     <FormMessage />
@@ -234,6 +241,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                         placeholder="At least 6 characters"
                         data-testid="input-signup-password"
                         {...field}
+                        value={field.value ?? ""}
                       />
                     </FormControl>
                     <FormMessage />
