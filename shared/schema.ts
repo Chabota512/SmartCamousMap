@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, decimal, timestamp, pgEnum, index, uniqueIndex, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, decimal, timestamp, pgEnum, index, uniqueIndex, jsonb, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -21,6 +21,7 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  isAdmin: boolean("is_admin").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -37,6 +38,7 @@ export const rooms = pgTable("rooms", {
   quietness: integer("quietness").notNull().default(5),
   groupFriendly: integer("group_friendly").notNull().default(5),
   lighting: integer("lighting").notNull().default(5),
+  userId: varchar("user_id").references(() => users.id), // User who added this room
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -48,6 +50,7 @@ export const businesses = pgTable("businesses", {
   description: text("description"),
   distance: text("distance"),
   logo: text("logo"),
+  userId: varchar("user_id").references(() => users.id), // Business owner
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -61,6 +64,7 @@ export const events = pgTable("events", {
   attendees: integer("attendees").notNull().default(0),
   category: text("category").notNull(),
   image: text("image"),
+  userId: varchar("user_id").references(() => users.id), // Event organizer/creator
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -73,6 +77,7 @@ export const locations = pgTable("locations", {
   status: roomStatusEnum("status"),
   description: text("description"),
   details: text("details"),
+  userId: varchar("user_id").references(() => users.id), // User who pinned this location
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
