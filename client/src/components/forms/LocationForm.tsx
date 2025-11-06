@@ -2,6 +2,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertLocationSchema, type InsertLocation, type Location } from "@shared/schema";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { MapPin } from "lucide-react";
 import {
   Form,
   FormControl,
@@ -141,45 +143,51 @@ export function LocationForm({ location, onSuccess }: LocationFormProps) {
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="latitude"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Latitude</FormLabel>
-              <FormControl>
-                <Input 
-                  type="number"
-                  step="0.0000001"
-                  placeholder="33.7897333" 
-                  {...field} 
-                  data-testid="input-latitude"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="longitude"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Longitude</FormLabel>
-              <FormControl>
-                <Input 
-                  type="number"
-                  step="0.0000001"
-                  placeholder="-117.8531010" 
-                  {...field} 
-                  data-testid="input-longitude"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="space-y-2">
+          <FormLabel>Location Coordinates</FormLabel>
+          <div className="flex gap-2">
+            <FormField
+              control={form.control}
+              name="latitude"
+              render={({ field }) => (
+                <FormItem className="flex-1">
+                  <FormControl>
+                    <Input 
+                      type="number"
+                      step="0.0000001"
+                      placeholder="Latitude" 
+                      {...field} 
+                      data-testid="input-latitude"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="longitude"
+              render={({ field }) => (
+                <FormItem className="flex-1">
+                  <FormControl>
+                    <Input 
+                      type="number"
+                      step="0.0000001"
+                      placeholder="Longitude" 
+                      {...field} 
+                      data-testid="input-longitude"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <p className="text-sm text-muted-foreground flex items-center gap-1">
+            <MapPin className="h-3 w-3" />
+            Click on the map to select location, or enter coordinates manually
+          </p>
+        </div>
 
         <FormField
           control={form.control}

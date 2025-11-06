@@ -1,15 +1,11 @@
-import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { MapPin, Building2, Store } from 'lucide-react';
-import { ReactNode, useEffect, useState, useImperativeHandle, forwardRef } from 'react';
 
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-});
+import { useEffect, useRef, useImperativeHandle, forwardRef, useState } from 'react';
+import mapboxgl from 'mapbox-gl';
+import MapboxGeocoder from '@mapbox/mapbox-gl-geocoder';
+import { MapPin, Building2, Store } from 'lucide-react';
+
+// Get token from environment variable
+mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN || '';
 
 export interface MapLocation {
   id: string;
@@ -26,6 +22,8 @@ export interface CampusMapHandle {
   zoomOut: () => void;
   centerOnUser: () => void;
   switchLayer: () => void;
+  getDirections: (from: [number, number], to: [number, number]) => void;
+  addLocationByClick: (callback: (coordinates: [number, number]) => void) => void;
 }
 
 interface CampusMapProps {
@@ -34,182 +32,279 @@ interface CampusMapProps {
   zoom?: number;
   userLocation?: [number, number];
   onLocationClick?: (location: MapLocation) => void;
+  adminMode?: boolean;
+  onMapClick?: (coordinates: [number, number]) => void;
 }
 
-type LayerType = 'streets' | 'satellite' | 'terrain';
+type MapStyle = 'streets' | 'satellite' | 'outdoors';
 
-const TILE_LAYERS = {
-  streets: {
-    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  },
-  satellite: {
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: '&copy; Esri',
-  },
-  terrain: {
-    url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; <a href="https://opentopomap.org">OpenTopoMap</a>',
-  },
-};
-
-function MapController({ 
-  userLocation, 
-  onMapReady 
-}: { 
-  userLocation?: [number, number];
-  onMapReady: (map: L.Map) => void;
-}) {
-  const map = useMap();
-
-  useEffect(() => {
-    onMapReady(map);
-  }, [map, onMapReady]);
-
-  return null;
-}
-
-const createCustomIcon = (type: string, status?: string) => {
-  let color = '#10b981';
-  if (status === 'occupied') color = '#ef4444';
-  if (status === 'unknown') color = '#9ca3af';
-  if (type === 'business') color = '#a855f7';
-
-  return L.divIcon({
-    className: 'custom-icon',
-    html: `<div style="background-color: ${color}; width: 12px; height: 12px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>`,
-    iconSize: [18, 18],
-    iconAnchor: [9, 9],
-  });
+const MAP_STYLES: Record<MapStyle, string> = {
+  streets: 'mapbox://styles/mapbox/streets-v12',
+  satellite: 'mapbox://styles/mapbox/satellite-streets-v12',
+  outdoors: 'mapbox://styles/mapbox/outdoors-v12',
 };
 
 export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
-  ({ locations, center, zoom = 16, userLocation, onLocationClick }, ref) => {
-    const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
-    const [currentLayer, setCurrentLayer] = useState<LayerType>('streets');
+  ({ locations, center, zoom = 16, userLocation, onLocationClick, adminMode = false, onMapClick }, ref) => {
+    const mapContainer = useRef<HTMLDivElement>(null);
+    const map = useRef<mapboxgl.Map | null>(null);
+    const userMarker = useRef<mapboxgl.Marker | null>(null);
+    const [currentStyle, setCurrentStyle] = useState<MapStyle>('streets');
+    const markersRef = useRef<mapboxgl.Marker[]>([]);
+    const directionsLayerId = 'directions-route';
+    const clickCallbackRef = useRef<((coordinates: [number, number]) => void) | null>(null);
 
+    // Initialize map
+    useEffect(() => {
+      if (!mapContainer.current || map.current) return;
+
+      map.current = new mapboxgl.Map({
+        container: mapContainer.current,
+        style: MAP_STYLES[currentStyle],
+        center: [center[1], center[0]], // Mapbox uses [lng, lat]
+        zoom: zoom,
+        attributionControl: true,
+      });
+
+      // Add navigation controls
+      map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
+
+      // Add geocoder (search)
+      const geocoder = new MapboxGeocoder({
+        accessToken: mapboxgl.accessToken,
+        mapboxgl: mapboxgl,
+        placeholder: 'Search campus locations...',
+        proximity: {
+          longitude: center[1],
+          latitude: center[0],
+        },
+      });
+
+      // Add geolocate control
+      const geolocate = new mapboxgl.GeolocateControl({
+        positionOptions: {
+          enableHighAccuracy: true,
+        },
+        trackUserLocation: true,
+        showUserHeading: true,
+      });
+
+      map.current.addControl(geolocate);
+
+      // Handle map clicks for admin mode
+      map.current.on('click', (e) => {
+        const coordinates: [number, number] = [e.lngLat.lat, e.lngLat.lng];
+        
+        if (clickCallbackRef.current) {
+          clickCallbackRef.current(coordinates);
+          clickCallbackRef.current = null;
+        } else if (onMapClick) {
+          onMapClick(coordinates);
+        }
+      });
+
+      return () => {
+        map.current?.remove();
+        map.current = null;
+      };
+    }, []);
+
+    // Update map style
+    useEffect(() => {
+      if (map.current) {
+        map.current.setStyle(MAP_STYLES[currentStyle]);
+      }
+    }, [currentStyle]);
+
+    // Update user location
+    useEffect(() => {
+      if (!map.current || !userLocation) return;
+
+      if (userMarker.current) {
+        userMarker.current.setLngLat([userLocation[1], userLocation[0]]);
+      } else {
+        const el = document.createElement('div');
+        el.className = 'user-location-marker';
+        el.style.width = '20px';
+        el.style.height = '20px';
+        el.style.borderRadius = '50%';
+        el.style.backgroundColor = '#3b82f6';
+        el.style.border = '3px solid white';
+        el.style.boxShadow = '0 2px 4px rgba(0,0,0,0.3)';
+
+        userMarker.current = new mapboxgl.Marker({ element: el })
+          .setLngLat([userLocation[1], userLocation[0]])
+          .addTo(map.current);
+      }
+    }, [userLocation]);
+
+    // Update location markers
+    useEffect(() => {
+      if (!map.current) return;
+
+      // Remove existing markers
+      markersRef.current.forEach(marker => marker.remove());
+      markersRef.current = [];
+
+      // Add new markers
+      locations.forEach(location => {
+        const el = document.createElement('div');
+        el.className = 'location-marker';
+        
+        let color = '#10b981'; // free
+        if (location.status === 'occupied') color = '#ef4444';
+        if (location.status === 'unknown') color = '#9ca3af';
+        if (location.type === 'business') color = '#a855f7';
+
+        el.style.width = '30px';
+        el.style.height = '30px';
+        el.style.borderRadius = '50%';
+        el.style.backgroundColor = color;
+        el.style.border = '3px solid white';
+        el.style.boxShadow = '0 2px 4px rgba(0,0,0,0.3)';
+        el.style.cursor = 'pointer';
+        el.style.display = 'flex';
+        el.style.alignItems = 'center';
+        el.style.justifyContent = 'center';
+
+        const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(`
+          <div style="padding: 8px;">
+            <h3 style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">${location.name}</h3>
+            ${location.description ? `<p style="font-size: 12px; color: #666; margin-bottom: 8px;">${location.description}</p>` : ''}
+            ${location.status ? `
+              <span style="font-size: 11px; padding: 4px 8px; border-radius: 12px; background-color: ${
+                location.status === 'free' ? '#dcfce7' : location.status === 'occupied' ? '#fee2e2' : '#f3f4f6'
+              }; color: ${
+                location.status === 'free' ? '#166534' : location.status === 'occupied' ? '#991b1b' : '#4b5563'
+              };">
+                ${location.status === 'free' ? 'Free' : location.status === 'occupied' ? 'In Use' : 'Unknown'}
+              </span>
+            ` : ''}
+          </div>
+        `);
+
+        const marker = new mapboxgl.Marker({ element: el })
+          .setLngLat([location.coordinates[1], location.coordinates[0]])
+          .setPopup(popup)
+          .addTo(map.current!);
+
+        el.addEventListener('click', () => {
+          if (onLocationClick) {
+            onLocationClick(location);
+          }
+        });
+
+        markersRef.current.push(marker);
+      });
+    }, [locations, onLocationClick]);
+
+    // Expose methods via ref
     useImperativeHandle(ref, () => ({
       zoomIn: () => {
-        console.log('Zoom in called');
-        if (mapInstance) {
-          const currentZoom = mapInstance.getZoom();
-          mapInstance.setZoom(currentZoom + 1, { animate: true });
+        if (map.current) {
+          map.current.zoomIn();
         }
       },
       zoomOut: () => {
-        console.log('Zoom out called');
-        if (mapInstance) {
-          const currentZoom = mapInstance.getZoom();
-          mapInstance.setZoom(currentZoom - 1, { animate: true });
+        if (map.current) {
+          map.current.zoomOut();
         }
       },
       centerOnUser: () => {
-        console.log('Center on user called', userLocation);
-        if (mapInstance && userLocation) {
-          mapInstance.flyTo(userLocation, 18, {
-            animate: true,
-            duration: 1,
-          });
+        if (map.current) {
+          if (userLocation) {
+            map.current.flyTo({
+              center: [userLocation[1], userLocation[0]],
+              zoom: 18,
+              essential: true,
+            });
+          } else {
+            // Request user location
+            if (navigator.geolocation) {
+              navigator.geolocation.getCurrentPosition(
+                (position) => {
+                  map.current?.flyTo({
+                    center: [position.coords.longitude, position.coords.latitude],
+                    zoom: 18,
+                    essential: true,
+                  });
+                },
+                (error) => {
+                  console.error('Error getting location:', error);
+                }
+              );
+            }
+          }
         }
       },
       switchLayer: () => {
-        console.log('Switch layer called');
-        setCurrentLayer((prev) => {
-          const layers: LayerType[] = ['streets', 'satellite', 'terrain'];
-          const currentIndex = layers.indexOf(prev);
-          const newLayer = layers[(currentIndex + 1) % layers.length];
-          console.log('Switching from', prev, 'to', newLayer);
-          return newLayer;
-        });
+        const styles: MapStyle[] = ['streets', 'satellite', 'outdoors'];
+        const currentIndex = styles.indexOf(currentStyle);
+        const newStyle = styles[(currentIndex + 1) % styles.length];
+        setCurrentStyle(newStyle);
+      },
+      getDirections: async (from: [number, number], to: [number, number]) => {
+        if (!map.current) return;
+
+        try {
+          const response = await fetch(
+            `https://api.mapbox.com/directions/v5/mapbox/walking/${from[1]},${from[0]};${to[1]},${to[0]}?geometries=geojson&access_token=${mapboxgl.accessToken}`
+          );
+          const data = await response.json();
+
+          if (data.routes && data.routes.length > 0) {
+            const route = data.routes[0].geometry;
+
+            // Remove existing route if any
+            if (map.current.getLayer(directionsLayerId)) {
+              map.current.removeLayer(directionsLayerId);
+              map.current.removeSource(directionsLayerId);
+            }
+
+            // Add new route
+            map.current.addSource(directionsLayerId, {
+              type: 'geojson',
+              data: {
+                type: 'Feature',
+                properties: {},
+                geometry: route,
+              },
+            });
+
+            map.current.addLayer({
+              id: directionsLayerId,
+              type: 'line',
+              source: directionsLayerId,
+              layout: {
+                'line-join': 'round',
+                'line-cap': 'round',
+              },
+              paint: {
+                'line-color': '#3b82f6',
+                'line-width': 4,
+              },
+            });
+
+            // Fit bounds to show entire route
+            const bounds = new mapboxgl.LngLatBounds();
+            route.coordinates.forEach((coord: number[]) => {
+              bounds.extend(coord as [number, number]);
+            });
+            map.current.fitBounds(bounds, { padding: 50 });
+          }
+        } catch (error) {
+          console.error('Error fetching directions:', error);
+        }
+      },
+      addLocationByClick: (callback: (coordinates: [number, number]) => void) => {
+        clickCallbackRef.current = callback;
       },
     }));
 
-    const handleMapReady = (map: L.Map) => {
-      console.log('Map instance ready');
-      setMapInstance(map);
-      
-      // Enable double-click zoom like Google Maps
-      map.doubleClickZoom.enable();
-      
-      // Add smooth zoom animation
-      map.options.zoomAnimation = true;
-      map.options.zoomAnimationThreshold = 4;
-      
-      // Enable inertia (momentum scrolling)
-      map.options.inertia = true;
-      map.options.inertiaDeceleration = 3000;
-      map.options.inertiaMaxSpeed = 1500;
-    };
-
     return (
-      <div className="relative w-full h-full">
-        <MapContainer
-          center={center}
-          zoom={zoom}
-          className="w-full h-full"
-          zoomControl={false}
-          scrollWheelZoom={true}
-          doubleClickZoom={true}
-          touchZoom={true}
-          dragging={true}
-          tap={true}
-          tapTolerance={15}
-          zoomSnap={0.5}
-          zoomDelta={0.5}
-          wheelPxPerZoomLevel={60}
-        >
-          <MapController userLocation={userLocation} onMapReady={handleMapReady} />
-          
-          <TileLayer
-            key={currentLayer}
-            attribution={TILE_LAYERS[currentLayer].attribution}
-            url={TILE_LAYERS[currentLayer].url}
-            maxZoom={20}
-            minZoom={10}
-          />
-          
-          {userLocation && (
-            <Circle
-              center={userLocation}
-              radius={20}
-              pathOptions={{
-                color: '#3b82f6',
-                fillColor: '#3b82f6',
-                fillOpacity: 0.3,
-              }}
-            />
-          )}
-
-          {locations.map((location) => (
-            <Marker
-              key={location.id}
-              position={location.coordinates}
-              icon={createCustomIcon(location.type, location.status)}
-              eventHandlers={{
-                click: () => onLocationClick?.(location),
-              }}
-            >
-              <Popup>
-                <div className="p-2">
-                  <h3 className="font-semibold text-sm">{location.name}</h3>
-                  {location.description && (
-                    <p className="text-xs text-muted-foreground mt-1">{location.description}</p>
-                  )}
-                  {location.status && (
-                    <span className={`text-xs px-2 py-1 rounded-full inline-block mt-2 ${
-                      location.status === 'free' ? 'bg-primary/10 text-primary' :
-                      location.status === 'occupied' ? 'bg-destructive/10 text-destructive' :
-                      'bg-muted text-muted-foreground'
-                    }`}>
-                      {location.status === 'free' ? 'Free' : location.status === 'occupied' ? 'In Use' : 'Unknown'}
-                    </span>
-                  )}
-                </div>
-              </Popup>
-            </Marker>
-          ))}
-        </MapContainer>
-      </div>
+      <div ref={mapContainer} className="w-full h-full" />
     );
   }
 );
+
+CampusMap.displayName = 'CampusMap';

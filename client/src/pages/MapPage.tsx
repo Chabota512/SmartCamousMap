@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CampusMap, MapLocation, CampusMapHandle } from "@/components/CampusMap";
 import { SearchBar } from "@/components/SearchBar";
@@ -14,10 +14,29 @@ export default function MapPage() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [userLocation, setUserLocation] = useState<[number, number] | undefined>(undefined);
+  const [mapCenter, setMapCenter] = useState<[number, number]>([-12.8406, 28.2293]);
 
   const { data: locations = [], isLoading } = useQuery<Location[]>({
     queryKey: ['/api/locations'],
   });
+
+  // Get user's real location on mount
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
+          setUserLocation(coords);
+          setMapCenter(coords);
+        },
+        (error) => {
+          console.warn('Geolocation error:', error);
+          // Keep default center
+        }
+      );
+    }
+  }, []);
 
   const mapLocations: MapLocation[] = locations.map(loc => ({
     id: loc.id,
@@ -71,8 +90,8 @@ export default function MapPage() {
           <CampusMap
             ref={mapRef}
             locations={filteredLocations}
-            center={[-12.8406, 28.2293]}
-            userLocation={[-12.8406, 28.2293]}
+            center={mapCenter}
+            userLocation={userLocation}
             onLocationClick={handleLocationClick}
           />
         </>
