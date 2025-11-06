@@ -57,7 +57,7 @@ export default function MapPage() {
         </div>
       ) : (
         <>
-          <div className="absolute top-4 left-4 right-4 z-[1000]">
+          <div className="absolute top-4 left-4 right-20 z-[1000]">
             <SearchBar onSearch={setSearchQuery} />
           </div>
 

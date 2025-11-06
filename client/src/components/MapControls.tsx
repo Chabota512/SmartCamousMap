@@ -9,14 +9,34 @@ interface MapControlsProps {
 }
 
 export function MapControls({ onZoomIn, onZoomOut, onLocate, onLayerSwitch }: MapControlsProps) {
+  const handleZoomIn = () => {
+    console.log('Zoom in');
+    onZoomIn?.();
+  };
+
+  const handleZoomOut = () => {
+    console.log('Zoom out');
+    onZoomOut?.();
+  };
+
+  const handleLocate = () => {
+    console.log('Locate user');
+    onLocate?.();
+  };
+
+  const handleLayerSwitch = () => {
+    console.log('Switch layer');
+    onLayerSwitch?.();
+  };
+
   return (
-    <div className="absolute top-4 right-4 z-[1000] flex flex-col gap-2">
+    <div className="absolute top-20 right-4 z-[1000] flex flex-col gap-2">
       {onLayerSwitch && (
         <Button
           size="icon"
           variant="secondary"
-          className="rounded-full shadow-lg bg-background"
-          onClick={onLayerSwitch}
+          className="rounded-full shadow-lg bg-background hover:bg-background/90 active:scale-95 transition-transform"
+          onClick={handleLayerSwitch}
           data-testid="button-layer-switch"
         >
           <Layers className="h-5 w-5" />
@@ -27,17 +47,18 @@ export function MapControls({ onZoomIn, onZoomOut, onLocate, onLayerSwitch }: Ma
         <Button
           size="icon"
           variant="ghost"
-          className="rounded-full h-9 w-9"
-          onClick={onZoomIn}
+          className="rounded-full h-10 w-10 hover:bg-muted active:scale-95 transition-transform"
+          onClick={handleZoomIn}
           data-testid="button-zoom-in"
         >
           <Plus className="h-5 w-5" />
         </Button>
+        <div className="h-px bg-border mx-2" />
         <Button
           size="icon"
           variant="ghost"
-          className="rounded-full h-9 w-9"
-          onClick={onZoomOut}
+          className="rounded-full h-10 w-10 hover:bg-muted active:scale-95 transition-transform"
+          onClick={handleZoomOut}
           data-testid="button-zoom-out"
         >
           <Minus className="h-5 w-5" />
@@ -47,8 +68,8 @@ export function MapControls({ onZoomIn, onZoomOut, onLocate, onLayerSwitch }: Ma
       <Button
         size="icon"
         variant="secondary"
-        className="rounded-full shadow-lg bg-primary text-primary-foreground hover:bg-primary/90"
-        onClick={onLocate}
+        className="rounded-full shadow-lg bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 transition-transform"
+        onClick={handleLocate}
         data-testid="button-locate"
       >
         <Locate className="h-5 w-5" />

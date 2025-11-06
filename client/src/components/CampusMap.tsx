@@ -90,16 +90,21 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
 
     useImperativeHandle(ref, () => ({
       zoomIn: () => {
+        console.log('Zoom in called');
         if (mapInstance) {
-          mapInstance.zoomIn(1, { animate: true });
+          const currentZoom = mapInstance.getZoom();
+          mapInstance.setZoom(currentZoom + 1, { animate: true });
         }
       },
       zoomOut: () => {
+        console.log('Zoom out called');
         if (mapInstance) {
-          mapInstance.zoomOut(1, { animate: true });
+          const currentZoom = mapInstance.getZoom();
+          mapInstance.setZoom(currentZoom - 1, { animate: true });
         }
       },
       centerOnUser: () => {
+        console.log('Center on user called', userLocation);
         if (mapInstance && userLocation) {
           mapInstance.flyTo(userLocation, 18, {
             animate: true,
@@ -108,16 +113,32 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         }
       },
       switchLayer: () => {
+        console.log('Switch layer called');
         setCurrentLayer((prev) => {
           const layers: LayerType[] = ['streets', 'satellite', 'terrain'];
           const currentIndex = layers.indexOf(prev);
-          return layers[(currentIndex + 1) % layers.length];
+          const newLayer = layers[(currentIndex + 1) % layers.length];
+          console.log('Switching from', prev, 'to', newLayer);
+          return newLayer;
         });
       },
     }));
 
     const handleMapReady = (map: L.Map) => {
+      console.log('Map instance ready');
       setMapInstance(map);
+      
+      // Enable double-click zoom like Google Maps
+      map.doubleClickZoom.enable();
+      
+      // Add smooth zoom animation
+      map.options.zoomAnimation = true;
+      map.options.zoomAnimationThreshold = 4;
+      
+      // Enable inertia (momentum scrolling)
+      map.options.inertia = true;
+      map.options.inertiaDeceleration = 3000;
+      map.options.inertiaMaxSpeed = 1500;
     };
 
     return (
@@ -127,6 +148,15 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
           zoom={zoom}
           className="w-full h-full"
           zoomControl={false}
+          scrollWheelZoom={true}
+          doubleClickZoom={true}
+          touchZoom={true}
+          dragging={true}
+          tap={true}
+          tapTolerance={15}
+          zoomSnap={0.5}
+          zoomDelta={0.5}
+          wheelPxPerZoomLevel={60}
         >
           <MapController userLocation={userLocation} onMapReady={handleMapReady} />
           
@@ -134,6 +164,8 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
             key={currentLayer}
             attribution={TILE_LAYERS[currentLayer].attribution}
             url={TILE_LAYERS[currentLayer].url}
+            maxZoom={20}
+            minZoom={10}
           />
           
           {userLocation && (
