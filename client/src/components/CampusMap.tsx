@@ -3,6 +3,10 @@ import { useEffect, useRef, useImperativeHandle, forwardRef, useState } from 're
 import mapboxgl from 'mapbox-gl';
 import MapboxGeocoder from '@mapbox/mapbox-gl-geocoder';
 import { MapPin, Building2, Store } from 'lucide-react';
+import { useMutation } from '@tanstack/react-query';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
+import type { InsertLocation } from '@shared/schema';
 
 // Get token from environment variable
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN || '';
@@ -53,6 +57,42 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
     const markersRef = useRef<mapboxgl.Marker[]>([]);
     const directionsLayerId = 'directions-route';
     const clickCallbackRef = useRef<((coordinates: [number, number]) => void) | null>(null);
+    const { toast } = useToast();
+
+    // Mutation for updating location coordinates when marker is dragged
+    const updateLocationMutation = useMutation({
+      mutationFn: async ({ 
+        id, 
+        data 
+      }: { 
+        id: string; 
+        data: Partial<InsertLocation>;
+      }) => {
+        return await apiRequest('PATCH', `/api/locations/${id}`, data);
+      },
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['/api/locations'] });
+        toast({
+          title: 'Success',
+          description: 'Location updated successfully',
+        });
+      },
+      onError: (error: any, variables: any) => {
+        console.error('Error updating location:', error);
+        
+        // Rollback marker to original position on error
+        const { marker, originalCoords } = variables;
+        if (marker && originalCoords) {
+          marker.setLngLat(originalCoords);
+        }
+        
+        toast({
+          title: 'Error',
+          description: error.message || 'Failed to update location',
+          variant: 'destructive',
+        });
+      },
+    });
 
     // Initialize map
     useEffect(() => {
@@ -215,17 +255,31 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
 
         // Store location ID with marker for drag updates
         (marker as any)._locationId = location.id;
+        (marker as any)._originalCoords = null;
 
-        // Always attach dragend handler (it will only fire if draggable is true)
+        // Store original coordinates when drag starts
+        marker.on('dragstart', () => {
+          const lngLat = marker.getLngLat();
+          (marker as any)._originalCoords = [lngLat.lng, lngLat.lat];
+        });
+
+        // Update location when drag ends
         marker.on('dragend', () => {
           if (adminMode) {
             const lngLat = marker.getLngLat();
-            console.log('Marker dragged to:', { 
-              id: (marker as any)._locationId,
-              lat: lngLat.lat, 
-              lng: lngLat.lng 
+            const locationId = (marker as any)._locationId;
+            const originalCoords = (marker as any)._originalCoords;
+            
+            // Update location in database via API with proper typing
+            updateLocationMutation.mutate({
+              id: locationId,
+              data: {
+                latitude: lngLat.lat.toString(),
+                longitude: lngLat.lng.toString(),
+              },
+              marker,
+              originalCoords,
             });
-            // TODO: Update location in database via API
           }
         });
 

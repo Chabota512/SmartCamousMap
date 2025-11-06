@@ -59,17 +59,9 @@ export function LocationForm({ location, onSuccess }: LocationFormProps) {
   const mutation = useMutation({
     mutationFn: async (data: InsertLocation) => {
       if (location) {
-        return await apiRequest(`/api/locations/${location.id}`, {
-          method: "PATCH",
-          body: JSON.stringify(data),
-          headers: { "Content-Type": "application/json" },
-        });
+        return await apiRequest("PATCH", `/api/locations/${location.id}`, data);
       } else {
-        return await apiRequest("/api/locations", {
-          method: "POST",
-          body: JSON.stringify(data),
-          headers: { "Content-Type": "application/json" },
-        });
+        return await apiRequest("POST", "/api/locations", data);
       }
     },
     onSuccess: () => {
@@ -224,7 +216,8 @@ export function LocationForm({ location, onSuccess }: LocationFormProps) {
               <FormControl>
                 <Textarea 
                   placeholder="A description of this location" 
-                  {...field} 
+                  {...field}
+                  value={field.value || ""}
                   data-testid="input-location-description"
                 />
               </FormControl>
@@ -242,7 +235,8 @@ export function LocationForm({ location, onSuccess }: LocationFormProps) {
               <FormControl>
                 <Textarea 
                   placeholder="Additional details" 
-                  {...field} 
+                  {...field}
+                  value={field.value || ""}
                   data-testid="input-details"
                 />
               </FormControl>

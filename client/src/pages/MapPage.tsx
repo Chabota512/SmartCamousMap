@@ -5,14 +5,19 @@ import { SearchBar } from "@/components/SearchBar";
 import { MapControls } from "@/components/MapControls";
 import { LocationDetailSheet } from "@/components/LocationDetailSheet";
 import { RoomRatingDialog } from "@/components/RoomRatingDialog";
+import { AddLocationDialog } from "@/components/AddLocationDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Location } from "@shared/schema";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function MapPage() {
   const mapRef = useRef<CampusMapHandle>(null);
+  const { user } = useAuth();
   const [selectedLocation, setSelectedLocation] = useState<MapLocation | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
+  const [addLocationDialogOpen, setAddLocationDialogOpen] = useState(false);
+  const [clickedCoordinates, setClickedCoordinates] = useState<[number, number] | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [userLocation, setUserLocation] = useState<[number, number] | undefined>(undefined);
   const [mapCenter, setMapCenter] = useState<[number, number] | undefined>(undefined);
@@ -68,6 +73,13 @@ export default function MapPage() {
     setRatingDialogOpen(true);
   };
 
+  const handleMapClick = (coordinates: [number, number]) => {
+    if (user?.isAdmin) {
+      setClickedCoordinates(coordinates);
+      setAddLocationDialogOpen(true);
+    }
+  };
+
   const filteredLocations = searchQuery
     ? mapLocations.filter(loc => 
         loc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -105,6 +117,8 @@ export default function MapPage() {
             center={mapCenter}
             userLocation={userLocation}
             onLocationClick={handleLocationClick}
+            adminMode={user?.isAdmin || false}
+            onMapClick={handleMapClick}
           />
         </>
       )}
@@ -124,6 +138,14 @@ export default function MapPage() {
           roomId={selectedLocation.id}
           roomNumber={selectedLocation.name}
           building={selectedLocation.description || ''}
+        />
+      )}
+
+      {user?.isAdmin && (
+        <AddLocationDialog
+          open={addLocationDialogOpen}
+          onOpenChange={setAddLocationDialogOpen}
+          coordinates={clickedCoordinates}
         />
       )}
     </div>
