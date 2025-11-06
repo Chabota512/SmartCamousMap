@@ -81,11 +81,15 @@ export default function MapPage() {
     }
   };
 
-  const filteredLocations = searchQuery
-    ? mapLocations.filter(loc => 
-        loc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        loc.description?.toLowerCase().includes(searchQuery.toLowerCase())
-      )
+  const filteredLocations = searchQuery.trim()
+    ? mapLocations.filter(loc => {
+        const query = searchQuery.toLowerCase();
+        return (
+          loc.name.toLowerCase().includes(query) ||
+          loc.description?.toLowerCase().includes(query) ||
+          loc.type.toLowerCase().includes(query)
+        );
+      })
     : mapLocations;
 
   return (
@@ -101,8 +105,15 @@ export default function MapPage() {
         </div>
       ) : (
         <>
-          <div className="absolute top-4 left-4 right-20 z-[1000]">
+          <div className="absolute top-4 left-4 right-20 z-[1000] space-y-2">
             <SearchBar onSearch={setSearchQuery} />
+            {searchQuery && (
+              <div className="bg-background/95 backdrop-blur-sm rounded-lg border shadow-lg p-2 text-sm">
+                <span className="text-muted-foreground">
+                  Found {filteredLocations.length} location{filteredLocations.length !== 1 ? 's' : ''}
+                </span>
+              </div>
+            )}
           </div>
 
           <MapControls

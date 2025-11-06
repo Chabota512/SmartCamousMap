@@ -119,18 +119,26 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
       // Add navigation controls
       map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
 
-      // Add geocoder (search) - will update proximity when center changes
-      const geocoder = new MapboxGeocoder({
-        accessToken: mapboxgl.accessToken,
-        mapboxgl: mapboxgl,
-        placeholder: 'Search locations near you...',
-        proximity: {
-          longitude: center[1],
-          latitude: center[0],
-        },
-      });
-      
-      map.current.addControl(geocoder);
+      // Add geocoder (search) - only if token is valid
+      if (MAPBOX_TOKEN && MAPBOX_TOKEN.startsWith('pk.')) {
+        const geocoder = new MapboxGeocoder({
+          accessToken: mapboxgl.accessToken,
+          mapboxgl: mapboxgl,
+          placeholder: 'Search locations near you...',
+          proximity: {
+            longitude: center[1],
+            latitude: center[0],
+          },
+          marker: false, // Don't add default marker
+          flyTo: {
+            speed: 1.5,
+            curve: 1.5,
+            easing: (t: number) => t,
+          },
+        });
+        
+        map.current.addControl(geocoder, 'top-left');
+      }
 
       // Add geolocate control for automatic location tracking
       const geolocate = new mapboxgl.GeolocateControl({
