@@ -14,6 +14,9 @@ export default function EventsPage() {
     queryKey: ['/api/events'],
   });
 
+  // Filter to show only live events to regular users
+  const liveEvents = events.filter(e => e.status === 'live');
+
   const { data: favoriteEvents = [] } = useQuery<Event[]>({
     queryKey: ['/api/favorites/events'],
     retry: false,
@@ -27,7 +30,7 @@ export default function EventsPage() {
   const favoriteEventIds = useMemo(() => new Set(favoriteEvents.map(e => e.id)), [favoriteEvents]);
   const registeredEventIds = useMemo(() => new Set(registeredEvents.map(e => e.id)), [registeredEvents]);
 
-  const filteredEvents = events.filter(event =>
+  const filteredEvents = liveEvents.filter(event =>
     event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     event.organizer.toLowerCase().includes(searchQuery.toLowerCase()) ||
     event.category.toLowerCase().includes(searchQuery.toLowerCase())

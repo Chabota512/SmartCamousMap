@@ -34,6 +34,52 @@ export default function AdminPage() {
   const [editingItem, setEditingItem] = useState<any>(null);
   const { toast } = useToast();
 
+  const approveBusinessMutation = useMutation({
+    mutationFn: async (businessId: string) => {
+      await apiRequest("PATCH", `/api/businesses/${businessId}/status`, { status: 'live' });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/businesses'] });
+      toast({ title: "Business approved successfully" });
+    },
+  });
+
+  const rejectBusinessMutation = useMutation({
+    mutationFn: async (businessId: string) => {
+      await apiRequest("PATCH", `/api/businesses/${businessId}/status`, { status: 'rejected' });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/businesses'] });
+      toast({ title: "Business rejected" });
+    },
+  });
+
+  const approveEventMutation = useMutation({
+    mutationFn: async (eventId: string) => {
+      await apiRequest("PATCH", `/api/events/${eventId}/status`, { status: 'live' });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/events'] });
+      toast({ title: "Event approved successfully" });
+    },
+  });
+
+  const rejectEventMutation = useMutation({
+    mutationFn: async (eventId: string) => {
+      await apiRequest("PATCH", `/api/events/${eventId}/status`, { status: 'rejected' });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/events'] });
+      toast({ title: "Event rejected" });
+    },
+  });
+
+  const handleApproveBusiness = (id: string) => approveBusinessMutation.mutate(id);
+  const handleRejectBusiness = (id: string) => rejectBusinessMutation.mutate(id);
+  const handleApproveEvent = (id: string) => approveEventMutation.mutate(id);
+  const handleRejectEvent = (id: string) => rejectEventMutation.mutate(id);
+
+
   const { data: rooms = [] } = useQuery<Room[]>({
     queryKey: ["/api/rooms"],
   });
@@ -58,127 +104,7 @@ export default function AdminPage() {
     queryKey: ["/api/admin/pending-events"],
   });
 
-  const approveBusiness = useMutation({
-    mutationFn: async (id: string) => {
-      await apiRequest("PATCH", `/api/businesses/${id}/approve`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/pending-businesses"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/businesses"] });
-      toast({
-        title: "Business approved",
-        description: "The business has been approved and is now live.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to approve business. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const rejectBusiness = useMutation({
-    mutationFn: async (id: string) => {
-      await apiRequest("PATCH", `/api/businesses/${id}/reject`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/pending-businesses"] });
-      toast({
-        title: "Business rejected",
-        description: "The business has been rejected.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to reject business. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const banBusiness = useMutation({
-    mutationFn: async (id: string) => {
-      await apiRequest("PATCH", `/api/businesses/${id}/ban`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/pending-businesses"] });
-      toast({
-        title: "Business banned",
-        description: "The business has been banned.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to ban business. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const approveEvent = useMutation({
-    mutationFn: async (id: string) => {
-      await apiRequest("PATCH", `/api/events/${id}/approve`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/pending-events"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/events"] });
-      toast({
-        title: "Event approved",
-        description: "The event has been approved and is now live.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to approve event. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const rejectEvent = useMutation({
-    mutationFn: async (id: string) => {
-      await apiRequest("PATCH", `/api/events/${id}/reject`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/pending-events"] });
-      toast({
-        title: "Event rejected",
-        description: "The event has been rejected.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to reject event. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const cancelEvent = useMutation({
-    mutationFn: async (id: string) => {
-      await apiRequest("PATCH", `/api/events/${id}/cancel`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/pending-events"] });
-      toast({
-        title: "Event cancelled",
-        description: "The event has been cancelled.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to cancel event. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
+  // Removed individual approve/reject/ban mutations as they are replaced by status mutations
 
   const handleAdd = () => {
     setEditingItem(null);
@@ -277,8 +203,8 @@ export default function AdminPage() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => approveBusiness.mutate(business.id)}
-                                  disabled={approveBusiness.isPending}
+                                  onClick={() => handleApproveBusiness(business.id)}
+                                  disabled={approveBusinessMutation.isPending}
                                   data-testid={`button-approve-business-${business.id}`}
                                 >
                                   <CheckCircle2 className="h-4 w-4 mr-1" />
@@ -287,23 +213,14 @@ export default function AdminPage() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => rejectBusiness.mutate(business.id)}
-                                  disabled={rejectBusiness.isPending}
+                                  onClick={() => handleRejectBusiness(business.id)}
+                                  disabled={rejectBusinessMutation.isPending}
                                   data-testid={`button-reject-business-${business.id}`}
                                 >
                                   <XCircle className="h-4 w-4 mr-1" />
                                   Reject
                                 </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => banBusiness.mutate(business.id)}
-                                  disabled={banBusiness.isPending}
-                                  data-testid={`button-ban-business-${business.id}`}
-                                >
-                                  <Ban className="h-4 w-4 mr-1" />
-                                  Ban
-                                </Button>
+                                {/* Ban button is removed as status mutations handle it */}
                               </div>
                             </TableCell>
                           </TableRow>
@@ -329,76 +246,33 @@ export default function AdminPage() {
                     No pending events
                   </p>
                 ) : (
-                  <div className="border rounded-lg overflow-hidden">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Title</TableHead>
-                          <TableHead>Organizer</TableHead>
-                          <TableHead>Date & Time</TableHead>
-                          <TableHead>Location</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead>Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {pendingEvents.map((event) => (
-                          <TableRow key={event.id} data-testid={`row-pending-event-${event.id}`}>
-                            <TableCell className="font-medium" data-testid={`text-event-title-${event.id}`}>
-                              {event.title}
-                            </TableCell>
-                            <TableCell className="text-sm text-muted-foreground" data-testid={`text-event-organizer-${event.id}`}>
-                              {event.organizer}
-                            </TableCell>
-                            <TableCell className="text-sm" data-testid={`text-event-datetime-${event.id}`}>
-                              {event.date} at {event.time}
-                            </TableCell>
-                            <TableCell className="text-sm text-muted-foreground" data-testid={`text-event-location-${event.id}`}>
-                              {event.location}
-                            </TableCell>
-                            <TableCell>
-                              <Badge className="bg-yellow-500/10 text-yellow-700 dark:text-yellow-500" data-testid={`badge-status-${event.id}`}>
-                                pending
-                              </Badge>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex gap-1">
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => approveEvent.mutate(event.id)}
-                                  disabled={approveEvent.isPending}
-                                  data-testid={`button-approve-event-${event.id}`}
-                                >
-                                  <CheckCircle2 className="h-4 w-4 mr-1" />
-                                  Approve
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => rejectEvent.mutate(event.id)}
-                                  disabled={rejectEvent.isPending}
-                                  data-testid={`button-reject-event-${event.id}`}
-                                >
-                                  <XCircle className="h-4 w-4 mr-1" />
-                                  Reject
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => cancelEvent.mutate(event.id)}
-                                  disabled={cancelEvent.isPending}
-                                  data-testid={`button-cancel-event-${event.id}`}
-                                >
-                                  <Ban className="h-4 w-4 mr-1" />
-                                  Cancel
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
+                  <div className="space-y-2">
+                    {pendingEvents.map((event) => (
+                      <div key={event.id} className="border rounded-lg p-3 flex items-center justify-between">
+                        <div>
+                          <h3 className="font-medium">{event.title}</h3>
+                          <p className="text-xs text-muted-foreground">{event.organizer} • {event.date}</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="default"
+                            onClick={() => handleApproveEvent(event.id)}
+                            data-testid={`button-approve-event-${event.id}`}
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => handleRejectEvent(event.id)}
+                            data-testid={`button-reject-event-${event.id}`}
+                          >
+                            Reject
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
               </Card>

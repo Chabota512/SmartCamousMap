@@ -20,6 +20,9 @@ export default function BusinessesPage() {
     queryKey: ['/api/businesses'],
   });
 
+  // Filter to show only live businesses to regular users
+  const liveBusinesses = businesses.filter(b => b.status === 'live');
+
   const { data: favoriteBusinesses = [] } = useQuery<Business[]>({
     queryKey: ['/api/favorites/businesses'],
     retry: false,
@@ -27,7 +30,7 @@ export default function BusinessesPage() {
 
   const favoriteBusinessIds = useMemo(() => new Set(favoriteBusinesses.map(b => b.id)), [favoriteBusinesses]);
 
-  const filteredBusinesses = businesses.filter(business =>
+  const filteredBusinesses = liveBusinesses.filter(business =>
     business.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     business.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
     (business.description?.toLowerCase() || '').includes(searchQuery.toLowerCase())

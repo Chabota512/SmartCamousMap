@@ -533,3 +533,16 @@ export class DatabaseStorage implements IStorage {
 }
 
 export const storage = new DatabaseStorage();
+
+
+  async updateBusinessStatus(id: string, status: string) {
+    await this.db.update(businesses)
+      .set({ status: status as any })
+      .where(eq(businesses.id, id));
+  },
+
+  async updateEventStatus(id: string, status: string) {
+    await this.db.update(events)
+      .set({ status: status as any })
+      .where(eq(events.id, id));
+  },
