@@ -1,20 +1,42 @@
-import { Map, DoorOpen, Store, CalendarDays, User } from "lucide-react";
+import { Home, Map, DoorOpen, Store, Calendar, User, Settings, Briefcase, CalendarClock } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 interface BottomNavProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
 }
 
-const navItems = [
-  { id: 'dashboard', icon: Map, label: 'Dashboard' },
-  { id: 'rooms', icon: DoorOpen, label: 'Rooms' },
-  { id: 'businesses', icon: Store, label: 'Businesses' },
-  { id: 'events', icon: CalendarDays, label: 'Events' },
-  { id: 'profile', icon: User, label: 'Profile' },
-];
-
 export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
+  const { user } = useAuth();
+
+  const baseNavItems = [
+    { id: 'dashboard', label: 'Home', icon: Home },
+    { id: 'map', label: 'Map', icon: Map },
+    { id: 'rooms', label: 'Rooms', icon: DoorOpen },
+    { id: 'businesses', label: 'Shops', icon: Store },
+    { id: 'events', label: 'Events', icon: Calendar },
+  ];
+
+  const roleSpecificItems = [];
+
+  if (user?.role === 'admin') {
+    roleSpecificItems.push({ id: 'admin', label: 'Admin', icon: Settings });
+  }
+
+  if (user?.role === 'business_owner') {
+    roleSpecificItems.push({ id: 'my-business', label: 'My Biz', icon: Briefcase });
+  }
+
+  if (user?.role === 'event_organizer') {
+    roleSpecificItems.push({ id: 'my-events', label: 'My Events', icon: CalendarClock });
+  }
+
+  roleSpecificItems.push({ id: 'profile', label: 'Profile', icon: User });
+
+  const navItems = [...baseNavItems, ...roleSpecificItems];
+
   return (
     <nav className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50">
       <div className="flex items-center justify-around h-12 px-1">

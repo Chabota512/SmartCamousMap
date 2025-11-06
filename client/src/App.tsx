@@ -18,10 +18,11 @@ import EventsPage from "@/pages/EventsPage";
 import ProfilePage from "@/pages/ProfilePage";
 import AdminPage from "@/pages/AdminPage";
 import MyBusinessPage from "@/pages/MyBusinessPage";
+import MyEventsPage from "@/pages/MyEventsPage";
 
 function Router() {
   const { user, isAuthenticated } = useAuth();
-  const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile' | 'admin' | 'my-business'>('dashboard');
+  const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile' | 'admin' | 'my-business' | 'my-events'>('dashboard');
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const { toast } = useToast();
 
@@ -44,6 +45,7 @@ function Router() {
     else if (tab === 'profile') setCurrentPage('profile');
     else if (tab === 'admin') setCurrentPage('admin');
     else if (tab === 'my-business') setCurrentPage('my-business');
+    else if (tab === 'my-events') setCurrentPage('my-events');
     else setCurrentPage('dashboard');
   };
 
@@ -72,6 +74,8 @@ function Router() {
         return <AdminPage />;
       case 'my-business':
         return <MyBusinessPage />;
+      case 'my-events':
+        return <MyEventsPage />;
       default:
         return <DashboardPage
           onNavigateToMap={() => setCurrentPage('map')}

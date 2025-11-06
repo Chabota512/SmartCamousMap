@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { 
+import {
   users, rooms, businesses, events, locations, roomRatings,
   favoriteRooms, favoriteBusinesses, favoriteEvents, eventAttendees,
   type UpsertUser, type User,
@@ -47,6 +47,7 @@ export interface IStorage {
   deleteEvent(id: string): Promise<boolean>;
   searchEvents(query: string): Promise<Event[]>;
   getPendingEvents(): Promise<Event[]>;
+  getEventsByUserId(userId: string): Promise<Event[]>;
 
   // Locations
   getAllLocations(): Promise<Location[]>;
@@ -261,6 +262,14 @@ export class DatabaseStorage implements IStorage {
 
   async getPendingEvents(): Promise<Event[]> {
     return await db.select().from(events).where(eq(events.status, 'pending')).orderBy(asc(events.createdAt));
+  }
+
+  async getEventsByUserId(userId: string): Promise<Event[]> {
+    return await db
+      .select()
+      .from(events)
+      .where(eq(events.userId, userId))
+      .orderBy(events.createdAt);
   }
 
   // Locations

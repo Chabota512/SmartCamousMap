@@ -265,6 +265,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/my-events", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as User).id;
+      const events = await storage.getEventsByUserId(userId);
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching user events:", error);
+      res.status(500).json({ message: "Failed to fetch events" });
+    }
+  });
+
   app.get("/api/businesses/:id", async (req, res) => {
     try {
       const business = await storage.getBusinessById(req.params.id);
