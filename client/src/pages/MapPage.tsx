@@ -15,7 +15,8 @@ export default function MapPage() {
   const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [userLocation, setUserLocation] = useState<[number, number] | undefined>(undefined);
-  const [mapCenter, setMapCenter] = useState<[number, number]>([-12.8406, 28.2293]);
+  const [mapCenter, setMapCenter] = useState<[number, number] | undefined>(undefined);
+  const [isGettingLocation, setIsGettingLocation] = useState(true);
 
   const { data: locations = [], isLoading } = useQuery<Location[]>({
     queryKey: ['/api/locations'],
@@ -29,12 +30,21 @@ export default function MapPage() {
           const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
           setUserLocation(coords);
           setMapCenter(coords);
+          setIsGettingLocation(false);
         },
         (error) => {
-          console.warn('Geolocation error:', error);
-          // Keep default center
+          console.error('Geolocation error:', error);
+          // Default to a neutral location (center of world map) if geolocation fails
+          const fallback: [number, number] = [0, 0];
+          setMapCenter(fallback);
+          setIsGettingLocation(false);
         }
       );
+    } else {
+      console.warn('Geolocation not supported');
+      const fallback: [number, number] = [0, 0];
+      setMapCenter(fallback);
+      setIsGettingLocation(false);
     }
   }, []);
 
@@ -67,11 +77,13 @@ export default function MapPage() {
 
   return (
     <div className="h-full w-full relative pb-20">
-      {isLoading ? (
+      {isLoading || isGettingLocation || !mapCenter ? (
         <div className="h-full w-full flex items-center justify-center bg-muted/20">
           <div className="text-center space-y-4">
             <Skeleton className="h-16 w-16 rounded-full mx-auto" data-testid="skeleton-map-loader" />
-            <p className="text-sm text-muted-foreground">Loading map...</p>
+            <p className="text-sm text-muted-foreground">
+              {isGettingLocation ? 'Getting your location...' : 'Loading map...'}
+            </p>
           </div>
         </div>
       ) : (

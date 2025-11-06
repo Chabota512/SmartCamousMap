@@ -69,18 +69,20 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
       // Add navigation controls
       map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
 
-      // Add geocoder (search)
+      // Add geocoder (search) - will update proximity when center changes
       const geocoder = new MapboxGeocoder({
         accessToken: mapboxgl.accessToken,
         mapboxgl: mapboxgl,
-        placeholder: 'Search campus locations...',
+        placeholder: 'Search locations near you...',
         proximity: {
           longitude: center[1],
           latitude: center[0],
         },
       });
+      
+      map.current.addControl(geocoder);
 
-      // Add geolocate control
+      // Add geolocate control for automatic location tracking
       const geolocate = new mapboxgl.GeolocateControl({
         positionOptions: {
           enableHighAccuracy: true,
@@ -90,6 +92,11 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
       });
 
       map.current.addControl(geolocate);
+      
+      // Trigger geolocation on map load to get user's position
+      map.current.on('load', () => {
+        geolocate.trigger();
+      });
 
       // Handle map clicks for admin mode
       map.current.on('click', (e) => {
