@@ -177,7 +177,6 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                           placeholder="John"
                           data-testid="input-firstname"
                           {...field}
-                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -196,7 +195,6 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                           placeholder="Doe"
                           data-testid="input-lastname"
                           {...field}
-                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
