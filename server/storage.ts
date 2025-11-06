@@ -31,6 +31,7 @@ export interface IStorage {
   // Businesses
   getAllBusinesses(): Promise<Business[]>;
   getBusinessById(id: string): Promise<Business | null>;
+  getBusinessByUserId(userId: string): Promise<Business | null>;
   createBusiness(business: InsertBusiness): Promise<Business>;
   updateBusiness(id: string, data: Partial<InsertBusiness>): Promise<Business | null>;
   deleteBusiness(id: string): Promise<boolean>;
@@ -180,6 +181,11 @@ export class DatabaseStorage implements IStorage {
 
   async getBusinessById(id: string): Promise<Business | null> {
     const result = await db.select().from(businesses).where(eq(businesses.id, id)).limit(1);
+    return result[0] || null;
+  }
+
+  async getBusinessByUserId(userId: string): Promise<Business | null> {
+    const result = await db.select().from(businesses).where(eq(businesses.userId, userId)).limit(1);
     return result[0] || null;
   }
 

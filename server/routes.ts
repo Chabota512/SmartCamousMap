@@ -251,6 +251,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/my-business", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as User).id;
+      const business = await storage.getBusinessByUserId(userId);
+      if (!business) {
+        return res.status(404).json({ message: "No business found for this user" });
+      }
+      res.json(business);
+    } catch (error) {
+      console.error("Error fetching user business:", error);
+      res.status(500).json({ message: "Failed to fetch business" });
+    }
+  });
+
   app.get("/api/businesses/:id", async (req, res) => {
     try {
       const business = await storage.getBusinessById(req.params.id);

@@ -264,6 +264,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                       <SelectContent>
                         <SelectItem value="user" data-testid="option-role-user">Regular User</SelectItem>
                         <SelectItem value="business_owner" data-testid="option-role-business">Business Owner / Activity Logger</SelectItem>
+                        <SelectItem value="event_organizer" data-testid="option-role-organizer">Event Organizer</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
