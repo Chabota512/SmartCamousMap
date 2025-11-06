@@ -110,19 +110,18 @@ export function EventCard({ id, title, organizer, date, time, location, attendee
   return (
     <Card className="overflow-hidden shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg" data-testid={`card-event-${id}`}>
       {image && (
-        <div className="h-32 w-full bg-muted overflow-hidden">
+        <div className="h-24 w-full bg-muted overflow-hidden">
           <img src={image} alt={title} className="w-full h-full object-cover" />
         </div>
       )}
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <h3 className="font-semibold line-clamp-1" data-testid={`text-event-title-${id}`}>{title}</h3>
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <Badge variant="secondary" className="text-xs">{category}</Badge>
+      <div className="p-3">
+        <div className="flex items-start justify-between gap-1 mb-1">
+          <h3 className="font-semibold line-clamp-1 text-sm" data-testid={`text-event-title-${id}`}>{title}</h3>
+          <div className="flex items-center gap-1 flex-shrink-0">
+            <Badge variant="secondary" className="text-[11px]">{category}</Badge>
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8"
               onClick={(e) => {
                 e.stopPropagation();
                 toggleFavoriteMutation.mutate();
@@ -130,29 +129,29 @@ export function EventCard({ id, title, organizer, date, time, location, attendee
               disabled={toggleFavoriteMutation.isPending}
               data-testid={`button-favorite-${id}`}
             >
-              <Heart className={`h-4 w-4 ${isFavorited ? 'fill-destructive text-destructive' : ''}`} />
+              <Heart className={`h-3.5 w-3.5 ${isFavorited ? 'fill-destructive text-destructive' : ''}`} />
             </Button>
           </div>
         </div>
         
-        <p className="text-sm text-muted-foreground mb-3">by {organizer}</p>
+        <p className="text-xs text-muted-foreground mb-2">by {organizer}</p>
         
-        <div className="space-y-2 mb-4">
-          <div className="flex items-center gap-2 text-sm">
-            <Calendar className="h-4 w-4 text-muted-foreground" />
+        <div className="space-y-1 mb-2">
+          <div className="flex items-center gap-1.5 text-xs">
+            <Calendar className="h-3 w-3 text-muted-foreground" />
             <span>{date} • {time}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            <MapPin className="h-4 w-4 text-muted-foreground" />
+          <div className="flex items-center gap-1.5 text-xs">
+            <MapPin className="h-3 w-3 text-muted-foreground" />
             <span>{location}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            <Users className="h-4 w-4 text-muted-foreground" />
+          <div className="flex items-center gap-1.5 text-xs">
+            <Users className="h-3 w-3 text-muted-foreground" />
             <span data-testid={`text-attendee-count-${id}`}>{attendeeCount} attending</span>
           </div>
         </div>
         
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           {onViewDetails && (
             <Button
               size="sm"
@@ -181,12 +180,12 @@ export function EventCard({ id, title, organizer, date, time, location, attendee
               <>
                 {isRegistered ? (
                   <>
-                    <UserMinus className="h-4 w-4 mr-2" />
+                    <UserMinus className="h-3.5 w-3.5 mr-1.5" />
                     Unregister
                   </>
                 ) : (
                   <>
-                    <UserPlus className="h-4 w-4 mr-2" />
+                    <UserPlus className="h-3.5 w-3.5 mr-1.5" />
                     Register
                   </>
                 )}

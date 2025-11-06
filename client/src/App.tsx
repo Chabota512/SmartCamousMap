@@ -83,43 +83,43 @@ function Router() {
   return (
     <>
       <div className="flex flex-col h-screen bg-background">
-        <header className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur-sm z-10 sticky top-0">
+        <header className="flex items-center justify-between px-3 py-2 border-b bg-background/95 backdrop-blur-sm z-10 sticky top-0">
             <div 
-              className="flex items-center gap-3 cursor-pointer hover-elevate active-elevate-2 p-2 -m-2 rounded-lg"
+              className="flex items-center gap-2 cursor-pointer hover-elevate active-elevate-2 p-1.5 -m-1.5 rounded-lg"
               onClick={() => setCurrentPage('dashboard')}
               data-testid="button-home"
             >
-              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-md">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-white">
+              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-white">
                   <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
                   <circle cx="12" cy="10" r="3"/>
                 </svg>
               </div>
               <div>
-                <h1 className="text-lg font-serif font-bold leading-none">CampusMap</h1>
-                <p className="text-xs text-muted-foreground">CBU Navigator</p>
+                <h1 className="text-base font-serif font-bold leading-none">CampusMap</h1>
+                <p className="text-[11px] text-muted-foreground">CBU Navigator</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               {isAuthenticated && user ? (
                 <>
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted text-sm" data-testid="user-info">
-                    <User className="h-4 w-4" />
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-muted text-xs" data-testid="user-info">
+                    <User className="h-3.5 w-3.5" />
                     <span data-testid="text-username">{user.firstName || user.email}</span>
                     {user.role === 'admin' && (
-                      <span className="px-1.5 py-0.5 text-xs rounded bg-primary text-primary-foreground" data-testid="badge-admin">
+                      <span className="px-1.5 py-0.5 text-[11px] rounded bg-primary text-primary-foreground" data-testid="badge-admin">
                         Admin
                       </span>
                     )}
                     {user.role === 'business_owner' && (
-                      <span className="px-1.5 py-0.5 text-xs rounded bg-secondary text-secondary-foreground" data-testid="badge-business">
+                      <span className="px-1.5 py-0.5 text-[11px] rounded bg-secondary text-secondary-foreground" data-testid="badge-business">
                         Business
                       </span>
                     )}
                   </div>
                   <Button
-                    size="sm"
-                    variant="outline"
+                    size="icon"
+                    variant="ghost"
                     onClick={() => logoutMutation.mutate()}
                     disabled={logoutMutation.isPending}
                     data-testid="button-logout"
@@ -130,7 +130,7 @@ function Router() {
               ) : (
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant="ghost"
                   onClick={() => setAuthModalOpen(true)}
                   data-testid="button-login"
                 >

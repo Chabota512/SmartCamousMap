@@ -61,25 +61,24 @@ export function BusinessCard({ id, name, category, logo, hours, distance, descri
   });
 
   return (
-    <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg" data-testid={`card-business-${id}`}>
-      <div className="flex gap-4">
-        <Avatar className="h-16 w-16 rounded-lg">
+    <Card className="p-3 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg" data-testid={`card-business-${id}`}>
+      <div className="flex gap-2">
+        <Avatar className="h-12 w-12 rounded-lg">
           <AvatarImage src={logo} alt={name} />
-          <AvatarFallback className="rounded-lg bg-primary text-primary-foreground">
+          <AvatarFallback className="rounded-lg bg-primary text-primary-foreground text-xs">
             {name.substring(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>
         
         <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2 mb-1">
+          <div className="flex items-start justify-between gap-1 mb-1">
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold truncate" data-testid={`text-business-name-${id}`}>{name}</h3>
-              <Badge variant="secondary" className="text-xs mt-1">{category}</Badge>
+              <h3 className="font-semibold truncate text-sm" data-testid={`text-business-name-${id}`}>{name}</h3>
+              <Badge variant="secondary" className="text-[11px] mt-0.5">{category}</Badge>
             </div>
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 flex-shrink-0"
               onClick={(e) => {
                 e.stopPropagation();
                 toggleFavoriteMutation.mutate();
@@ -87,28 +86,28 @@ export function BusinessCard({ id, name, category, logo, hours, distance, descri
               disabled={toggleFavoriteMutation.isPending}
               data-testid={`button-favorite-${id}`}
             >
-              <Heart className={`h-4 w-4 ${isFavorited ? 'fill-destructive text-destructive' : ''}`} />
+              <Heart className={`h-3.5 w-3.5 ${isFavorited ? 'fill-destructive text-destructive' : ''}`} />
             </Button>
           </div>
           
           {description && (
-            <p className="text-sm text-muted-foreground line-clamp-2 mb-2">{description}</p>
+            <p className="text-xs text-muted-foreground line-clamp-2 mb-1.5">{description}</p>
           )}
           
-          <div className="flex items-center gap-3 text-xs text-muted-foreground mb-3">
-            <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground mb-2">
+            <div className="flex items-center gap-0.5">
               <Clock className="h-3 w-3" />
               <span>{hours}</span>
             </div>
             {distance && (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-0.5">
                 <MapPin className="h-3 w-3" />
                 <span>{distance}</span>
               </div>
             )}
           </div>
           
-          <div className="flex gap-2">
+          <div className="flex gap-1.5">
             <Button
               size="sm"
               variant="outline"
@@ -116,7 +115,7 @@ export function BusinessCard({ id, name, category, logo, hours, distance, descri
               className="flex-1"
               data-testid={`button-chat-${id}`}
             >
-              <MessageCircle className="h-4 w-4 mr-2" />
+              <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
               Chat
             </Button>
             <Button
@@ -125,7 +124,7 @@ export function BusinessCard({ id, name, category, logo, hours, distance, descri
               className="flex-1"
               data-testid={`button-navigate-business-${id}`}
             >
-              <Navigation className="h-4 w-4 mr-2" />
+              <Navigation className="h-3.5 w-3.5 mr-1.5" />
               Navigate
             </Button>
           </div>

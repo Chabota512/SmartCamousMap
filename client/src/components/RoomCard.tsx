@@ -74,13 +74,13 @@ export function RoomCard({ id, roomNumber, building, status, ratings, distance, 
   };
 
   return (
-    <Card className="p-4 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg cursor-pointer" data-testid={`card-room-${roomNumber}`}>
-      <div className="flex items-start justify-between gap-4">
+    <Card className="p-3 shadow-sm hover-elevate active-elevate-2 transition-shadow shadow-hover-md shadow-active-lg cursor-pointer" data-testid={`card-room-${roomNumber}`}>
+      <div className="flex items-start justify-between gap-2">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="text-lg font-mono font-semibold" data-testid={`text-room-number-${roomNumber}`}>{roomNumber}</h3>
-            <Badge className={`rounded-full ${statusColors[status]}`} data-testid={`badge-status-${roomNumber}`}>
-              <div className={`w-2 h-2 rounded-full mr-1 ${
+            <h3 className="text-sm font-mono font-semibold" data-testid={`text-room-number-${roomNumber}`}>{roomNumber}</h3>
+            <Badge className={`rounded-full text-[11px] ${statusColors[status]}`} data-testid={`badge-status-${roomNumber}`}>
+              <div className={`w-1.5 h-1.5 rounded-full mr-1 ${
                 status === 'free' ? 'bg-primary' :
                 status === 'occupied' ? 'bg-destructive' :
                 'bg-muted-foreground'
@@ -88,31 +88,31 @@ export function RoomCard({ id, roomNumber, building, status, ratings, distance, 
               {statusText[status]}
             </Badge>
           </div>
-          <p className="text-sm text-muted-foreground">{building}</p>
+          <p className="text-xs text-muted-foreground">{building}</p>
           
           {ratings && (
-            <div className="flex items-center gap-3 mt-3">
-              <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2 mt-1.5">
+              <div className="flex items-center gap-0.5">
                 <Volume2 className="h-3 w-3 text-muted-foreground" />
-                <span className="text-xs">{ratings.quietness}/10</span>
+                <span className="text-[11px]">{ratings.quietness}/10</span>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-0.5">
                 <Users className="h-3 w-3 text-muted-foreground" />
-                <span className="text-xs">{ratings.groupFriendly}/10</span>
+                <span className="text-[11px]">{ratings.groupFriendly}/10</span>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-0.5">
                 <Lightbulb className="h-3 w-3 text-muted-foreground" />
-                <span className="text-xs">{ratings.lighting}/10</span>
+                <span className="text-[11px]">{ratings.lighting}/10</span>
               </div>
             </div>
           )}
           
           {distance && (
-            <p className="text-xs text-muted-foreground mt-2">{distance}</p>
+            <p className="text-[11px] text-muted-foreground mt-1">{distance}</p>
           )}
         </div>
         
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1">
           <Button
             size="icon"
             variant="ghost"
@@ -123,7 +123,7 @@ export function RoomCard({ id, roomNumber, building, status, ratings, distance, 
             disabled={toggleFavoriteMutation.isPending}
             data-testid={`button-favorite-${id}`}
           >
-            <Heart className={`h-4 w-4 ${isFavorited ? 'fill-destructive text-destructive' : ''}`} />
+            <Heart className={`h-3.5 w-3.5 ${isFavorited ? 'fill-destructive text-destructive' : ''}`} />
           </Button>
           {onRate && (
             <Button
@@ -135,7 +135,7 @@ export function RoomCard({ id, roomNumber, building, status, ratings, distance, 
               }}
               data-testid={`button-rate-${id}`}
             >
-              <Star className="h-4 w-4" />
+              <Star className="h-3.5 w-3.5" />
             </Button>
           )}
           <Button
@@ -144,7 +144,7 @@ export function RoomCard({ id, roomNumber, building, status, ratings, distance, 
             onClick={onNavigate}
             data-testid={`button-navigate-${roomNumber}`}
           >
-            <Navigation className="h-4 w-4" />
+            <Navigation className="h-3.5 w-3.5" />
           </Button>
         </div>
       </div>

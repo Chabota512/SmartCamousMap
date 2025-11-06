@@ -63,20 +63,20 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="flex flex-col h-full pb-20 lg:pb-4">
-      <div className="p-4 border-b bg-background">
-        <div className="flex items-center gap-3 mb-2">
-          <Settings className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-serif font-bold">Admin Dashboard</h1>
+    <div className="flex flex-col h-full pb-16 lg:pb-4">
+      <div className="p-3 border-b bg-background">
+        <div className="flex items-center gap-2 mb-1">
+          <Settings className="h-5 w-5 text-primary" />
+          <h1 className="text-xl font-serif font-bold">Admin Dashboard</h1>
         </div>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Manage rooms, businesses, events, and locations
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex-1 overflow-y-auto p-3">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-4 mb-6">
+          <TabsList className="grid w-full grid-cols-4 mb-3">
             <TabsTrigger value="rooms" data-testid="tab-rooms">
               Rooms
             </TabsTrigger>
@@ -92,11 +92,11 @@ export default function AdminPage() {
           </TabsList>
 
           <TabsContent value="rooms">
-            <Card className="p-6">
-              <div className="flex items-center justify-between mb-6">
+            <Card className="p-3">
+              <div className="flex items-center justify-between mb-3">
                 <div>
-                  <h2 className="text-xl font-semibold">Rooms</h2>
-                  <p className="text-sm text-muted-foreground">
+                  <h2 className="text-base font-semibold">Rooms</h2>
+                  <p className="text-xs text-muted-foreground">
                     {rooms.length} total rooms
                   </p>
                 </div>
@@ -160,11 +160,11 @@ export default function AdminPage() {
           </TabsContent>
 
           <TabsContent value="businesses">
-            <Card className="p-6">
-              <div className="flex items-center justify-between mb-6">
+            <Card className="p-3">
+              <div className="flex items-center justify-between mb-3">
                 <div>
-                  <h2 className="text-xl font-semibold">Businesses</h2>
-                  <p className="text-sm text-muted-foreground">
+                  <h2 className="text-base font-semibold">Businesses</h2>
+                  <p className="text-xs text-muted-foreground">
                     {businesses.length} total businesses
                   </p>
                 </div>
@@ -215,11 +215,11 @@ export default function AdminPage() {
           </TabsContent>
 
           <TabsContent value="events">
-            <Card className="p-6">
-              <div className="flex items-center justify-between mb-6">
+            <Card className="p-3">
+              <div className="flex items-center justify-between mb-3">
                 <div>
-                  <h2 className="text-xl font-semibold">Events</h2>
-                  <p className="text-sm text-muted-foreground">
+                  <h2 className="text-base font-semibold">Events</h2>
+                  <p className="text-xs text-muted-foreground">
                     {events.length} total events
                   </p>
                 </div>
@@ -274,11 +274,11 @@ export default function AdminPage() {
           </TabsContent>
 
           <TabsContent value="locations">
-            <Card className="p-6">
-              <div className="flex items-center justify-between mb-6">
+            <Card className="p-3">
+              <div className="flex items-center justify-between mb-3">
                 <div>
-                  <h2 className="text-xl font-semibold">Locations</h2>
-                  <p className="text-sm text-muted-foreground">
+                  <h2 className="text-base font-semibold">Locations</h2>
+                  <p className="text-xs text-muted-foreground">
                     {locations.length} total locations
                   </p>
                 </div>
