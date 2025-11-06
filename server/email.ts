@@ -1,25 +1,11 @@
 
-import nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 import type { User, Business, Event } from '@shared/schema';
 
-// Email configuration from environment variables
-const EMAIL_HOST = process.env.EMAIL_HOST || 'smtp.gmail.com';
-const EMAIL_PORT = parseInt(process.env.EMAIL_PORT || '587');
-const EMAIL_USER = process.env.EMAIL_USER || '';
-const EMAIL_PASSWORD = process.env.EMAIL_PASSWORD || '';
-const EMAIL_FROM = process.env.EMAIL_FROM || EMAIL_USER;
-const APP_URL = process.env.APP_URL || 'http://localhost:5000';
+// Initialize Resend with API key from environment
+const resend = new Resend(process.env.RESEND_API_KEY || '');
 
-// Create reusable transporter
-const transporter = nodemailer.createTransport({
-  host: EMAIL_HOST,
-  port: EMAIL_PORT,
-  secure: EMAIL_PORT === 465,
-  auth: EMAIL_USER && EMAIL_PASSWORD ? {
-    user: EMAIL_USER,
-    pass: EMAIL_PASSWORD,
-  } : undefined,
-});
+const APP_URL = process.env.APP_URL || 'http://localhost:5000';
 
 interface EmailOptions {
   to: string;
@@ -28,17 +14,17 @@ interface EmailOptions {
 }
 
 async function sendEmail({ to, subject, html }: EmailOptions): Promise<boolean> {
-  // Skip sending if email is not configured
-  if (!EMAIL_USER || !EMAIL_PASSWORD) {
-    console.log('[Email] Skipping email send - not configured');
+  // Skip sending if Resend API key is not configured
+  if (!process.env.RESEND_API_KEY) {
+    console.log('[Email] Skipping email send - RESEND_API_KEY not configured');
     console.log(`[Email] Would send to: ${to}`);
     console.log(`[Email] Subject: ${subject}`);
     return false;
   }
 
   try {
-    await transporter.sendMail({
-      from: `"Campus Platform" <${EMAIL_FROM}>`,
+    await resend.emails.send({
+      from: 'Campus Platform <onboarding@resend.dev>', // Change this to your verified domain
       to,
       subject,
       html,
