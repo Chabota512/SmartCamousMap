@@ -530,19 +530,18 @@ export class DatabaseStorage implements IStorage {
       .where(eq(eventAttendees.eventId, eventId));
     return Number(result?.count || 0);
   }
+
+  async updateBusinessStatus(id: string, status: string): Promise<void> {
+    await db.update(businesses)
+      .set({ status: status as any })
+      .where(eq(businesses.id, id));
+  }
+
+  async updateEventStatus(id: string, status: string): Promise<void> {
+    await db.update(events)
+      .set({ status: status as any })
+      .where(eq(events.id, id));
+  }
 }
 
 export const storage = new DatabaseStorage();
-
-
-  async updateBusinessStatus(id: string, status: string) {
-    await this.db.update(businesses)
-      .set({ status: status as any })
-      .where(eq(businesses.id, id));
-  },
-
-  async updateEventStatus(id: string, status: string) {
-    await this.db.update(events)
-      .set({ status: status as any })
-      .where(eq(events.id, id));
-  },
