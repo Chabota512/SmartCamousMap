@@ -80,8 +80,7 @@ export async function setupAuth(app: Express) {
     try {
       const user = await storage.getUser(id);
       if (user) {
-        const { password: _, ...userWithoutPassword } = user;
-        done(null, userWithoutPassword);
+        done(null, user);
       } else {
         done(null, false);
       }

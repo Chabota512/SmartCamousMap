@@ -33,6 +33,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.createUser({
         ...validatedData,
         password: hashedPassword,
+        role: validatedData.role === 'business_owner' ? 'business_owner' : 'user',
       });
 
       req.login(user, (err) => {
@@ -117,7 +118,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/rooms", isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const validatedData = insertRoomSchema.parse({
         ...req.body,
         userId,
@@ -135,7 +136,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/rooms/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const dbUser = await storage.getUser(userId);
       const existingRoom = await storage.getRoomById(req.params.id);
       
@@ -143,7 +144,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Room not found" });
       }
       
-      if (!dbUser?.isAdmin && existingRoom.userId !== userId) {
+      if (dbUser?.role !== 'admin' && existingRoom.userId !== userId) {
         return res.status(403).json({ message: "Forbidden: You can only update your own rooms" });
       }
       
@@ -162,7 +163,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/rooms/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const dbUser = await storage.getUser(userId);
       const existingRoom = await storage.getRoomById(req.params.id);
       
@@ -170,7 +171,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Room not found" });
       }
       
-      if (!dbUser?.isAdmin && existingRoom.userId !== userId) {
+      if (dbUser?.role !== 'admin' && existingRoom.userId !== userId) {
         return res.status(403).json({ message: "Forbidden: You can only delete your own rooms" });
       }
       
@@ -204,7 +205,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/rooms/:id/ratings", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const ratingSchema = insertRoomRatingSchema.extend({
         quietness: z.number().int().min(1, "Quietness must be at least 1").max(10, "Quietness must be at most 10"),
         groupFriendly: z.number().int().min(1, "Group-friendly must be at least 1").max(10, "Group-friendly must be at most 10"),
@@ -263,7 +264,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/businesses", isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const validatedData = insertBusinessSchema.parse({
         ...req.body,
         userId,
@@ -281,7 +282,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/businesses/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const dbUser = await storage.getUser(userId);
       const existingBusiness = await storage.getBusinessById(req.params.id);
       
@@ -289,7 +290,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Business not found" });
       }
       
-      if (!dbUser?.isAdmin && existingBusiness.userId !== userId) {
+      if (dbUser?.role !== 'admin' && existingBusiness.userId !== userId) {
         return res.status(403).json({ message: "Forbidden: You can only update your own businesses" });
       }
       
@@ -308,7 +309,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/businesses/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const dbUser = await storage.getUser(userId);
       const existingBusiness = await storage.getBusinessById(req.params.id);
       
@@ -316,7 +317,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Business not found" });
       }
       
-      if (!dbUser?.isAdmin && existingBusiness.userId !== userId) {
+      if (dbUser?.role !== 'admin' && existingBusiness.userId !== userId) {
         return res.status(403).json({ message: "Forbidden: You can only delete your own businesses" });
       }
       
@@ -357,7 +358,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/events", isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const validatedData = insertEventSchema.parse({
         ...req.body,
         userId,
@@ -375,7 +376,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/events/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const dbUser = await storage.getUser(userId);
       const existingEvent = await storage.getEventById(req.params.id);
       
@@ -383,7 +384,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Event not found" });
       }
       
-      if (!dbUser?.isAdmin && existingEvent.userId !== userId) {
+      if (dbUser?.role !== 'admin' && existingEvent.userId !== userId) {
         return res.status(403).json({ message: "Forbidden: You can only update your own events" });
       }
       
@@ -402,7 +403,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/events/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const dbUser = await storage.getUser(userId);
       const existingEvent = await storage.getEventById(req.params.id);
       
@@ -410,7 +411,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Event not found" });
       }
       
-      if (!dbUser?.isAdmin && existingEvent.userId !== userId) {
+      if (dbUser?.role !== 'admin' && existingEvent.userId !== userId) {
         return res.status(403).json({ message: "Forbidden: You can only delete your own events" });
       }
       
@@ -451,7 +452,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/locations", isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const validatedData = insertLocationSchema.parse({
         ...req.body,
         userId,
@@ -469,7 +470,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/locations/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const dbUser = await storage.getUser(userId);
       const existingLocation = await storage.getLocationById(req.params.id);
       
@@ -477,7 +478,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Location not found" });
       }
       
-      if (!dbUser?.isAdmin && existingLocation.userId !== userId) {
+      if (dbUser?.role !== 'admin' && existingLocation.userId !== userId) {
         return res.status(403).json({ message: "Forbidden: You can only update your own locations" });
       }
       
@@ -496,7 +497,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/locations/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const dbUser = await storage.getUser(userId);
       const existingLocation = await storage.getLocationById(req.params.id);
       
@@ -504,7 +505,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Location not found" });
       }
       
-      if (!dbUser?.isAdmin && existingLocation.userId !== userId) {
+      if (dbUser?.role !== 'admin' && existingLocation.userId !== userId) {
         return res.status(403).json({ message: "Forbidden: You can only delete your own locations" });
       }
       
@@ -533,7 +534,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Favorite Rooms routes
   app.get("/api/favorites/rooms", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const favoriteRooms = await storage.getUserFavoriteRooms(userId);
       res.json(favoriteRooms);
     } catch (error) {
@@ -544,7 +545,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/favorites/rooms/:roomId", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const { roomId } = req.params;
       await storage.addFavoriteRoom(userId, roomId);
       res.status(201).json({ message: "Room added to favorites" });
@@ -556,7 +557,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/favorites/rooms/:roomId", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const { roomId } = req.params;
       await storage.removeFavoriteRoom(userId, roomId);
       res.status(204).send();
@@ -569,7 +570,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Favorite Businesses routes
   app.get("/api/favorites/businesses", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const favoriteBusinesses = await storage.getUserFavoriteBusinesses(userId);
       res.json(favoriteBusinesses);
     } catch (error) {
@@ -580,7 +581,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/favorites/businesses/:businessId", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const { businessId } = req.params;
       await storage.addFavoriteBusiness(userId, businessId);
       res.status(201).json({ message: "Business added to favorites" });
@@ -592,7 +593,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/favorites/businesses/:businessId", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const { businessId } = req.params;
       await storage.removeFavoriteBusiness(userId, businessId);
       res.status(204).send();
@@ -605,7 +606,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Favorite Events routes
   app.get("/api/favorites/events", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const favoriteEvents = await storage.getUserFavoriteEvents(userId);
       res.json(favoriteEvents);
     } catch (error) {
@@ -616,7 +617,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/favorites/events/:eventId", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const { eventId } = req.params;
       await storage.addFavoriteEvent(userId, eventId);
       res.status(201).json({ message: "Event added to favorites" });
@@ -628,7 +629,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/favorites/events/:eventId", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const { eventId } = req.params;
       await storage.removeFavoriteEvent(userId, eventId);
       res.status(204).send();
@@ -652,7 +653,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/events/registered", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const registeredEvents = await storage.getUserRegisteredEvents(userId);
       res.json(registeredEvents);
     } catch (error) {
@@ -663,7 +664,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/events/:eventId/register", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const { eventId } = req.params;
       await storage.registerForEvent(userId, eventId);
       res.status(201).json({ message: "Successfully registered for event" });
@@ -675,7 +676,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/events/:eventId/register", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const { eventId } = req.params;
       await storage.unregisterFromEvent(userId, eventId);
       res.status(204).send();
@@ -687,7 +688,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/events/:eventId/is-registered", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as User).id;
       const { eventId } = req.params;
       const isRegistered = await storage.isRegisteredForEvent(userId, eventId);
       res.json({ isRegistered });
