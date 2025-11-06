@@ -59,7 +59,7 @@ export default function DashboardPage({
     <div className="flex flex-col h-full overflow-y-auto pb-16 lg:pb-4">
       {/* Header Stats */}
       <div className="p-3 bg-gradient-to-br from-primary/10 via-background to-secondary/5">
-        <h1 className="text-xl font-serif font-bold mb-3">Welcome Back!</h1>
+        <h1 className="text-lg font-serif font-bold mb-2">Welcome Back!</h1>
         
         <div className="grid grid-cols-3 gap-2">
           {statsLoading ? (

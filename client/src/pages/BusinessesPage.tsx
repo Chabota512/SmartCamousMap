@@ -52,17 +52,19 @@ export default function BusinessesPage() {
 
   return (
     <div className="flex flex-col h-full pb-20">
-      <div className="p-4 space-y-4 border-b bg-background">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-serif font-bold">Businesses</h1>
+      <div className="p-3 border-b bg-background">
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl font-serif font-bold whitespace-nowrap">Businesses</h1>
+          <div className="flex-1 min-w-0">
+            <SearchBar
+              onSearch={setSearchQuery}
+              placeholder="Search businesses..."
+            />
+          </div>
         </div>
-        <SearchBar
-          onSearch={setSearchQuery}
-          placeholder="Search businesses..."
-        />
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 pb-20 lg:pb-4">
+      <div className="flex-1 overflow-y-auto p-3 space-y-2 pb-20 lg:pb-3">
         {isLoading ? (
           <>
             {[...Array(6)].map((_, i) => (

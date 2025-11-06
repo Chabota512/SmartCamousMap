@@ -60,26 +60,28 @@ export default function RoomsPage() {
 
   return (
     <div className="h-full flex flex-col pb-20">
-      <div className="p-4 space-y-4 border-b bg-background">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-serif font-bold">Find Rooms</h1>
+      <div className="p-3 space-y-2 border-b bg-background">
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl font-serif font-bold whitespace-nowrap">Rooms</h1>
+          <div className="flex-1 min-w-0">
+            <SearchBar
+              onSearch={setSearchQuery}
+              placeholder="Search rooms..."
+            />
+          </div>
         </div>
-        <SearchBar
-          onSearch={setSearchQuery}
-          placeholder="Search rooms or buildings..."
-        />
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="w-full">
-            <TabsTrigger value="all" className="flex-1" data-testid="tab-all-rooms">All</TabsTrigger>
-            <TabsTrigger value="free" className="flex-1" data-testid="tab-free-rooms">Free</TabsTrigger>
-            <TabsTrigger value="occupied" className="flex-1" data-testid="tab-occupied-rooms">Occupied</TabsTrigger>
-            <TabsTrigger value="unknown" className="flex-1" data-testid="tab-unknown-rooms">Unknown</TabsTrigger>
+          <TabsList className="w-full h-8">
+            <TabsTrigger value="all" className="flex-1 text-xs py-1" data-testid="tab-all-rooms">All</TabsTrigger>
+            <TabsTrigger value="free" className="flex-1 text-xs py-1" data-testid="tab-free-rooms">Free</TabsTrigger>
+            <TabsTrigger value="occupied" className="flex-1 text-xs py-1" data-testid="tab-occupied-rooms">Occupied</TabsTrigger>
+            <TabsTrigger value="unknown" className="flex-1 text-xs py-1" data-testid="tab-unknown-rooms">Unknown</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 pb-20 lg:pb-4">
+      <div className="flex-1 overflow-y-auto p-3 space-y-2 pb-20 lg:pb-3">
         {isLoading ? (
           <>
             {[...Array(6)].map((_, i) => (

@@ -23,14 +23,14 @@ export function SearchBar({ onSearch, placeholder = "Search for rooms, buildings
 
   return (
     <div className="relative w-full">
-      <div className="relative flex items-center gap-2 bg-background/95 backdrop-blur-sm rounded-full border shadow-lg p-2">
-        <Search className="h-5 w-5 text-muted-foreground ml-2" />
+      <div className="relative flex items-center gap-1 bg-background/95 backdrop-blur-sm rounded-full border shadow-sm p-1">
+        <Search className="h-4 w-4 text-muted-foreground ml-1.5" />
         <Input
           type="search"
           value={query}
           onChange={(e) => handleSearch(e.target.value)}
           placeholder={placeholder}
-          className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+          className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-sm h-7"
           data-testid="input-search"
         />
         {query && (
@@ -38,19 +38,19 @@ export function SearchBar({ onSearch, placeholder = "Search for rooms, buildings
             variant="ghost"
             size="icon"
             onClick={handleClear}
-            className="rounded-full h-8 w-8"
+            className="rounded-full h-6 w-6"
             data-testid="button-clear-search"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3 w-3" />
           </Button>
         )}
         <Button
           variant="ghost"
           size="icon"
-          className="rounded-full h-8 w-8"
+          className="rounded-full h-6 w-6"
           data-testid="button-voice-search"
         >
-          <Mic className="h-4 w-4" />
+          <Mic className="h-3 w-3" />
         </Button>
       </div>
     </div>
