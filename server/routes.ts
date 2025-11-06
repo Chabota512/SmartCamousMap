@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated, isAdmin, isBusinessOwner, hashPassword } from "./auth";
+import { setupAuth, isAuthenticated, isAdmin, isBusinessOwner, isEventOrganizer, canCreateBusiness, canCreateEvent, hashPassword } from "./auth";
 import passport from "passport";
 import { 
   insertRoomSchema, 
@@ -33,7 +33,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.createUser({
         ...validatedData,
         password: hashedPassword,
-        role: validatedData.role === 'business_owner' ? 'business_owner' : 'user',
+        role: validatedData.role === 'business_owner' ? 'business_owner' : 
+              validatedData.role === 'event_organizer' ? 'event_organizer' : 'user',
       });
 
       req.login(user, (err) => {
@@ -262,7 +263,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/businesses", isAuthenticated, isAdmin, async (req: any, res) => {
+  app.post("/api/businesses", isAuthenticated, canCreateBusiness, async (req: any, res) => {
     try {
       const userId = (req.user as User).id;
       const validatedData = insertBusinessSchema.parse({
@@ -356,7 +357,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/events", isAuthenticated, isAdmin, async (req: any, res) => {
+  app.post("/api/events", isAuthenticated, canCreateEvent, async (req: any, res) => {
     try {
       const userId = (req.user as User).id;
       const validatedData = insertEventSchema.parse({
