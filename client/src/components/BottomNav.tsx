@@ -7,7 +7,7 @@ interface BottomNavProps {
 }
 
 const navItems = [
-  { id: 'map', icon: Map, label: 'Map' },
+  { id: 'dashboard', icon: Map, label: 'Dashboard' },
   { id: 'rooms', icon: DoorOpen, label: 'Rooms' },
   { id: 'businesses', icon: Store, label: 'Businesses' },
   { id: 'events', icon: CalendarDays, label: 'Events' },
@@ -16,7 +16,7 @@ const navItems = [
 
 export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 lg:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50">
       <div className="flex items-center justify-around h-16 px-2">
         {navItems.map(({ id, icon: Icon, label }) => (
           <Button

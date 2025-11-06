@@ -71,7 +71,7 @@ function Router() {
     return <LandingPage onGetStarted={handleGetStarted} />;
   }
 
-  const activeTab = currentPage === 'dashboard' ? 'map' : currentPage;
+  const activeTab = currentPage;
 
   return (
     <div className="flex flex-col h-screen bg-background">

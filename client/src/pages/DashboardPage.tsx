@@ -106,7 +106,7 @@ export default function DashboardPage({
           <Button
             size="lg"
             onClick={onNavigateToMap}
-            className="h-24 flex-col gap-2 hover-elevate active-elevate-2"
+            className="h-24 flex-col gap-2"
             data-testid="button-quick-map"
           >
             <MapPin className="h-6 w-6" />
