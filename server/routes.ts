@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated, isAdmin } from "./replitAuth";
 import { 
   insertRoomSchema, 
   insertBusinessSchema, 
@@ -51,9 +51,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/rooms", async (req, res) => {
+  app.post("/api/rooms", isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const validatedData = insertRoomSchema.parse(req.body);
+      const userId = req.user.claims.sub;
+      const validatedData = insertRoomSchema.parse({
+        ...req.body,
+        userId,
+      });
       const room = await storage.createRoom(validatedData);
       res.status(201).json(room);
     } catch (error) {
@@ -65,13 +69,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/rooms/:id", async (req, res) => {
+  app.patch("/api/rooms/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const validatedData = insertRoomSchema.partial().parse(req.body);
-      const room = await storage.updateRoom(req.params.id, validatedData);
-      if (!room) {
+      const userId = req.user.claims.sub;
+      const dbUser = await storage.getUser(userId);
+      const existingRoom = await storage.getRoomById(req.params.id);
+      
+      if (!existingRoom) {
         return res.status(404).json({ message: "Room not found" });
       }
+      
+      if (!dbUser?.isAdmin && existingRoom.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden: You can only update your own rooms" });
+      }
+      
+      delete req.body.userId;
+      const validatedData = insertRoomSchema.partial().parse(req.body);
+      const room = await storage.updateRoom(req.params.id, validatedData);
       res.json(room);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -82,8 +96,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/rooms/:id", async (req, res) => {
+  app.delete("/api/rooms/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
+      const dbUser = await storage.getUser(userId);
+      const existingRoom = await storage.getRoomById(req.params.id);
+      
+      if (!existingRoom) {
+        return res.status(404).json({ message: "Room not found" });
+      }
+      
+      if (!dbUser?.isAdmin && existingRoom.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden: You can only delete your own rooms" });
+      }
+      
       const deleted = await storage.deleteRoom(req.params.id);
       if (!deleted) {
         return res.status(404).json({ message: "Room not found" });
@@ -171,9 +197,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/businesses", async (req, res) => {
+  app.post("/api/businesses", isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const validatedData = insertBusinessSchema.parse(req.body);
+      const userId = req.user.claims.sub;
+      const validatedData = insertBusinessSchema.parse({
+        ...req.body,
+        userId,
+      });
       const business = await storage.createBusiness(validatedData);
       res.status(201).json(business);
     } catch (error) {
@@ -185,13 +215,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/businesses/:id", async (req, res) => {
+  app.patch("/api/businesses/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const validatedData = insertBusinessSchema.partial().parse(req.body);
-      const business = await storage.updateBusiness(req.params.id, validatedData);
-      if (!business) {
+      const userId = req.user.claims.sub;
+      const dbUser = await storage.getUser(userId);
+      const existingBusiness = await storage.getBusinessById(req.params.id);
+      
+      if (!existingBusiness) {
         return res.status(404).json({ message: "Business not found" });
       }
+      
+      if (!dbUser?.isAdmin && existingBusiness.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden: You can only update your own businesses" });
+      }
+      
+      delete req.body.userId;
+      const validatedData = insertBusinessSchema.partial().parse(req.body);
+      const business = await storage.updateBusiness(req.params.id, validatedData);
       res.json(business);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -202,8 +242,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/businesses/:id", async (req, res) => {
+  app.delete("/api/businesses/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
+      const dbUser = await storage.getUser(userId);
+      const existingBusiness = await storage.getBusinessById(req.params.id);
+      
+      if (!existingBusiness) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      
+      if (!dbUser?.isAdmin && existingBusiness.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden: You can only delete your own businesses" });
+      }
+      
       const deleted = await storage.deleteBusiness(req.params.id);
       if (!deleted) {
         return res.status(404).json({ message: "Business not found" });
@@ -239,9 +291,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/events", async (req, res) => {
+  app.post("/api/events", isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const validatedData = insertEventSchema.parse(req.body);
+      const userId = req.user.claims.sub;
+      const validatedData = insertEventSchema.parse({
+        ...req.body,
+        userId,
+      });
       const event = await storage.createEvent(validatedData);
       res.status(201).json(event);
     } catch (error) {
@@ -253,13 +309,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/events/:id", async (req, res) => {
+  app.patch("/api/events/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const validatedData = insertEventSchema.partial().parse(req.body);
-      const event = await storage.updateEvent(req.params.id, validatedData);
-      if (!event) {
+      const userId = req.user.claims.sub;
+      const dbUser = await storage.getUser(userId);
+      const existingEvent = await storage.getEventById(req.params.id);
+      
+      if (!existingEvent) {
         return res.status(404).json({ message: "Event not found" });
       }
+      
+      if (!dbUser?.isAdmin && existingEvent.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden: You can only update your own events" });
+      }
+      
+      delete req.body.userId;
+      const validatedData = insertEventSchema.partial().parse(req.body);
+      const event = await storage.updateEvent(req.params.id, validatedData);
       res.json(event);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -270,8 +336,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/events/:id", async (req, res) => {
+  app.delete("/api/events/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
+      const dbUser = await storage.getUser(userId);
+      const existingEvent = await storage.getEventById(req.params.id);
+      
+      if (!existingEvent) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+      
+      if (!dbUser?.isAdmin && existingEvent.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden: You can only delete your own events" });
+      }
+      
       const deleted = await storage.deleteEvent(req.params.id);
       if (!deleted) {
         return res.status(404).json({ message: "Event not found" });
@@ -307,9 +385,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/locations", async (req, res) => {
+  app.post("/api/locations", isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const validatedData = insertLocationSchema.parse(req.body);
+      const userId = req.user.claims.sub;
+      const validatedData = insertLocationSchema.parse({
+        ...req.body,
+        userId,
+      });
       const location = await storage.createLocation(validatedData);
       res.status(201).json(location);
     } catch (error) {
@@ -321,13 +403,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/locations/:id", async (req, res) => {
+  app.patch("/api/locations/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const validatedData = insertLocationSchema.partial().parse(req.body);
-      const location = await storage.updateLocation(req.params.id, validatedData);
-      if (!location) {
+      const userId = req.user.claims.sub;
+      const dbUser = await storage.getUser(userId);
+      const existingLocation = await storage.getLocationById(req.params.id);
+      
+      if (!existingLocation) {
         return res.status(404).json({ message: "Location not found" });
       }
+      
+      if (!dbUser?.isAdmin && existingLocation.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden: You can only update your own locations" });
+      }
+      
+      delete req.body.userId;
+      const validatedData = insertLocationSchema.partial().parse(req.body);
+      const location = await storage.updateLocation(req.params.id, validatedData);
       res.json(location);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -338,8 +430,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/locations/:id", async (req, res) => {
+  app.delete("/api/locations/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
+      const dbUser = await storage.getUser(userId);
+      const existingLocation = await storage.getLocationById(req.params.id);
+      
+      if (!existingLocation) {
+        return res.status(404).json({ message: "Location not found" });
+      }
+      
+      if (!dbUser?.isAdmin && existingLocation.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden: You can only delete your own locations" });
+      }
+      
       const deleted = await storage.deleteLocation(req.params.id);
       if (!deleted) {
         return res.status(404).json({ message: "Location not found" });

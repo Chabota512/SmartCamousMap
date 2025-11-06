@@ -330,6 +330,7 @@ export class DatabaseStorage implements IStorage {
         quietness: rooms.quietness,
         groupFriendly: rooms.groupFriendly,
         lighting: rooms.lighting,
+        userId: rooms.userId,
         createdAt: rooms.createdAt,
       })
       .from(favoriteRooms)
@@ -368,6 +369,7 @@ export class DatabaseStorage implements IStorage {
         description: businesses.description,
         distance: businesses.distance,
         logo: businesses.logo,
+        userId: businesses.userId,
         createdAt: businesses.createdAt,
       })
       .from(favoriteBusinesses)
@@ -408,6 +410,7 @@ export class DatabaseStorage implements IStorage {
         attendees: events.attendees,
         category: events.category,
         image: events.image,
+        userId: events.userId,
         createdAt: events.createdAt,
       })
       .from(favoriteEvents)
@@ -448,6 +451,7 @@ export class DatabaseStorage implements IStorage {
         attendees: events.attendees,
         category: events.category,
         image: events.image,
+        userId: events.userId,
         createdAt: events.createdAt,
       })
       .from(eventAttendees)
