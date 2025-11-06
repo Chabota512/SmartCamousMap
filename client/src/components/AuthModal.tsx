@@ -95,8 +95,8 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
             {mode === 'login' ? 'Login' : 'Create Account'}
           </DialogTitle>
           <DialogDescription data-testid="text-auth-description">
-            {mode === 'login' 
-              ? 'Login to manage events, businesses, and more' 
+            {mode === 'login'
+              ? 'Login to manage events, businesses, and more'
               : 'Sign up to contribute to the campus community'}
           </DialogDescription>
         </DialogHeader>
