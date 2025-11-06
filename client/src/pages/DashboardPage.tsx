@@ -48,6 +48,13 @@ export default function DashboardPage({
   const featuredBusinesses = businesses.slice(0, 3);
   const upcomingEvents = events.slice(0, 3);
 
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <div className="flex flex-col h-full overflow-y-auto pb-20 lg:pb-4">
       {/* Header Stats */}
@@ -63,15 +70,27 @@ export default function DashboardPage({
             </>
           ) : (
             <>
-              <Card className="p-4 text-center shadow-sm" data-testid="stat-available-rooms">
+              <Card 
+                className="p-4 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
+                data-testid="stat-available-rooms"
+                onClick={() => scrollToSection('available-rooms-section')}
+              >
                 <div className="text-3xl font-bold text-primary">{stats?.availableRooms || 0}</div>
                 <div className="text-xs text-muted-foreground mt-1">Available Rooms</div>
               </Card>
-              <Card className="p-4 text-center shadow-sm" data-testid="stat-businesses">
+              <Card 
+                className="p-4 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
+                data-testid="stat-businesses"
+                onClick={() => scrollToSection('featured-businesses-section')}
+              >
                 <div className="text-3xl font-bold text-secondary">{stats?.totalBusinesses || 0}</div>
                 <div className="text-xs text-muted-foreground mt-1">Nearby Businesses</div>
               </Card>
-              <Card className="p-4 text-center shadow-sm" data-testid="stat-events">
+              <Card 
+                className="p-4 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
+                data-testid="stat-events"
+                onClick={() => scrollToSection('upcoming-events-section')}
+              >
                 <div className="text-3xl font-bold text-chart-3">{stats?.upcomingEvents || 0}</div>
                 <div className="text-xs text-muted-foreground mt-1">Upcoming Events</div>
               </Card>
@@ -127,7 +146,7 @@ export default function DashboardPage({
       </div>
 
       {/* Nearby Available Rooms */}
-      <div className="px-6 pb-6">
+      <div id="available-rooms-section" className="px-6 pb-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">Available Rooms Nearby</h2>
           <Button variant="ghost" size="sm" onClick={onNavigateToRooms} data-testid="button-view-all-rooms">
@@ -168,7 +187,7 @@ export default function DashboardPage({
       </div>
 
       {/* Featured Businesses */}
-      <div className="px-6 pb-6">
+      <div id="featured-businesses-section" className="px-6 pb-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">Featured Businesses</h2>
           <Button variant="ghost" size="sm" onClick={onNavigateToBusinesses} data-testid="button-view-all-businesses">
@@ -205,7 +224,7 @@ export default function DashboardPage({
       </div>
 
       {/* Upcoming Events */}
-      <div className="px-6 pb-6">
+      <div id="upcoming-events-section" className="px-6 pb-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">Upcoming Events</h2>
           <Button variant="ghost" size="sm" onClick={onNavigateToEvents} data-testid="button-view-all-events">
