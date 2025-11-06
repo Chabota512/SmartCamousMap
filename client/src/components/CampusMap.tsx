@@ -64,6 +64,10 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         center: [center[1], center[0]], // Mapbox uses [lng, lat]
         zoom: zoom,
         attributionControl: true,
+        maxZoom: 22, // Allow very close zoom for precise pinning
+        minZoom: 2,
+        antialias: true, // Smoother rendering
+        fadeDuration: 300, // Smooth transitions
       });
 
       // Add navigation controls
@@ -163,16 +167,27 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         if (location.status === 'unknown') color = '#9ca3af';
         if (location.type === 'business') color = '#a855f7';
 
-        el.style.width = '30px';
-        el.style.height = '30px';
+        el.style.width = '32px';
+        el.style.height = '32px';
         el.style.borderRadius = '50%';
         el.style.backgroundColor = color;
         el.style.border = '3px solid white';
-        el.style.boxShadow = '0 2px 4px rgba(0,0,0,0.3)';
-        el.style.cursor = 'pointer';
+        el.style.boxShadow = '0 3px 8px rgba(0,0,0,0.35)';
+        el.style.cursor = adminMode ? 'move' : 'pointer';
         el.style.display = 'flex';
         el.style.alignItems = 'center';
         el.style.justifyContent = 'center';
+        el.style.transition = 'transform 0.2s ease, box-shadow 0.2s ease';
+
+        // Add hover effect
+        el.addEventListener('mouseenter', () => {
+          el.style.transform = 'scale(1.15)';
+          el.style.boxShadow = '0 4px 12px rgba(0,0,0,0.45)';
+        });
+        el.addEventListener('mouseleave', () => {
+          el.style.transform = 'scale(1)';
+          el.style.boxShadow = '0 3px 8px rgba(0,0,0,0.35)';
+        });
 
         const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(`
           <div style="padding: 8px;">
@@ -190,10 +205,29 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
           </div>
         `);
 
-        const marker = new mapboxgl.Marker({ element: el })
+        const marker = new mapboxgl.Marker({ 
+          element: el,
+          draggable: adminMode // Enable dragging in admin mode
+        })
           .setLngLat([location.coordinates[1], location.coordinates[0]])
           .setPopup(popup)
           .addTo(map.current!);
+
+        // Store location ID with marker for drag updates
+        (marker as any)._locationId = location.id;
+
+        // Always attach dragend handler (it will only fire if draggable is true)
+        marker.on('dragend', () => {
+          if (adminMode) {
+            const lngLat = marker.getLngLat();
+            console.log('Marker dragged to:', { 
+              id: (marker as any)._locationId,
+              lat: lngLat.lat, 
+              lng: lngLat.lng 
+            });
+            // TODO: Update location in database via API
+          }
+        });
 
         el.addEventListener('click', () => {
           if (onLocationClick) {
@@ -203,7 +237,7 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
 
         markersRef.current.push(marker);
       });
-    }, [locations, onLocationClick]);
+    }, [locations, onLocationClick, adminMode]);
 
     // Expose methods via ref
     useImperativeHandle(ref, () => ({
