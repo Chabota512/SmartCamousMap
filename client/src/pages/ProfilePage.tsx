@@ -13,11 +13,16 @@ import { RoomCardSkeleton } from "@/components/skeletons/RoomCardSkeleton";
 import { BusinessCardSkeleton } from "@/components/skeletons/BusinessCardSkeleton";
 import { EventCardSkeleton } from "@/components/skeletons/EventCardSkeleton";
 import { EmptyState } from "@/components/EmptyState";
-import type { Room, Business, Event } from "@shared/schema";
+import type { Room, Business, Event, User as UserType } from "@shared/schema";
 import { useEffect, useMemo } from "react";
 
 export default function ProfilePage() {
   const [, setLocation] = useLocation();
+
+  const { data: user } = useQuery<UserType>({
+    queryKey: ['/api/auth/user'],
+    retry: false,
+  });
 
   const { data: favoriteRooms = [], isLoading: loadingRooms, error: roomsError } = useQuery<Room[]>({
     queryKey: ['/api/favorites/rooms'],
@@ -78,14 +83,28 @@ export default function ProfilePage() {
           <Card className="p-6">
             <div className="flex items-center gap-4">
               <Avatar className="h-20 w-20">
+                {user?.profileImageUrl && (
+                  <AvatarImage src={user.profileImageUrl} alt={user.firstName || 'User'} />
+                )}
                 <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
-                  JD
+                  {user?.firstName?.[0]}{user?.lastName?.[0]}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1">
-                <h2 className="text-xl font-semibold" data-testid="text-username">John Doe</h2>
-                <p className="text-sm text-muted-foreground">Student</p>
-                <Badge variant="secondary" className="mt-2">Engineering</Badge>
+                <h2 className="text-xl font-semibold" data-testid="text-username">
+                  {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : 'CBU Student'}
+                </h2>
+                <p className="text-sm text-muted-foreground">{user?.email || 'student@cbu.ac.zm'}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  onClick={() => window.location.href = '/api/logout'}
+                  data-testid="button-logout"
+                >
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Log Out
+                </Button>
               </div>
             </div>
           </Card>

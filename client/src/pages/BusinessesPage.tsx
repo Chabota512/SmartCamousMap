@@ -1,5 +1,7 @@
 import { BusinessCard } from "@/components/BusinessCard";
 import { SearchBar } from "@/components/SearchBar";
+import { BusinessContactDialog } from "@/components/BusinessContactDialog";
+import { DirectionsPanel } from "@/components/DirectionsPanel";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BusinessCardSkeleton } from "@/components/skeletons/BusinessCardSkeleton";
@@ -9,6 +11,10 @@ import type { Business } from "@shared/schema";
 
 export default function BusinessesPage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null);
+  const [contactDialogOpen, setContactDialogOpen] = useState(false);
+  const [directionsOpen, setDirectionsOpen] = useState(false);
+  const [navigationDestination, setNavigationDestination] = useState<{ name: string; type: string } | null>(null);
   
   const { data: businesses = [], isLoading } = useQuery<Business[]>({
     queryKey: ['/api/businesses'],
@@ -29,6 +35,19 @@ export default function BusinessesPage() {
 
   const handleClearSearch = () => {
     setSearchQuery("");
+  };
+
+  const handleChat = (business: Business) => {
+    setSelectedBusiness(business);
+    setContactDialogOpen(true);
+  };
+
+  const handleNavigate = (business: Business) => {
+    setNavigationDestination({
+      name: business.name,
+      type: "business",
+    });
+    setDirectionsOpen(true);
   };
 
   return (
@@ -62,8 +81,8 @@ export default function BusinessesPage() {
               distance={business.distance ?? undefined}
               description={business.description ?? undefined}
               isFavorited={favoriteBusinessIds.has(business.id)}
-              onNavigate={() => console.log('Navigate to', business.name)}
-              onChat={() => console.log('Chat with', business.name)}
+              onNavigate={() => handleNavigate(business)}
+              onChat={() => handleChat(business)}
             />
           ))
         ) : (
@@ -78,6 +97,18 @@ export default function BusinessesPage() {
           />
         )}
       </div>
+
+      <BusinessContactDialog
+        business={selectedBusiness}
+        open={contactDialogOpen}
+        onOpenChange={setContactDialogOpen}
+      />
+
+      <DirectionsPanel
+        open={directionsOpen}
+        onOpenChange={setDirectionsOpen}
+        destination={navigationDestination}
+      />
     </div>
   );
 }

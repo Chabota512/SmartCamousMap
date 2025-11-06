@@ -2,6 +2,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BottomNav } from "@/components/BottomNav";
 import { useState } from "react";
@@ -13,10 +14,11 @@ import RoomsPage from "@/pages/RoomsPage";
 import BusinessesPage from "@/pages/BusinessesPage";
 import EventsPage from "@/pages/EventsPage";
 import ProfilePage from "@/pages/ProfilePage";
+import AdminPage from "@/pages/AdminPage";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
-  const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile'>('dashboard');
+  const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile' | 'admin'>('dashboard');
 
   const handleGetStarted = () => {
     window.location.href = '/api/login';
@@ -28,6 +30,7 @@ function Router() {
     else if (tab === 'businesses') setCurrentPage('businesses');
     else if (tab === 'events') setCurrentPage('events');
     else if (tab === 'profile') setCurrentPage('profile');
+    else if (tab === 'admin') setCurrentPage('admin');
     else setCurrentPage('dashboard');
   };
 
@@ -52,6 +55,8 @@ function Router() {
         return <EventsPage />;
       case 'profile':
         return <ProfilePage />;
+      case 'admin':
+        return <AdminPage />;
       default:
         return <DashboardPage
           onNavigateToMap={() => setCurrentPage('map')}
@@ -87,7 +92,17 @@ function Router() {
               <p className="text-xs text-muted-foreground">CBU Navigator</p>
             </div>
           </div>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setCurrentPage('admin')}
+              data-testid="button-admin"
+            >
+              Admin
+            </Button>
+            <ThemeToggle />
+          </div>
       </header>
 
       <main className="flex-1 overflow-hidden">

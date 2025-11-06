@@ -1,6 +1,7 @@
 import { RoomCard } from "@/components/RoomCard";
 import { SearchBar } from "@/components/SearchBar";
 import { RoomRatingDialog } from "@/components/RoomRatingDialog";
+import { DirectionsPanel } from "@/components/DirectionsPanel";
 import { useState, useMemo } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RoomCardSkeleton } from "@/components/skeletons/RoomCardSkeleton";
@@ -13,7 +14,9 @@ export default function RoomsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("all");
   const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
+  const [directionsOpen, setDirectionsOpen] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<{ id: string; roomNumber: string; building: string } | null>(null);
+  const [navigationDestination, setNavigationDestination] = useState<{ name: string; type: string } | null>(null);
 
   const { data: rooms = [], isLoading } = useQuery<Room[]>({
     queryKey: ['/api/rooms'],
@@ -45,6 +48,14 @@ export default function RoomsPage() {
       building: room.building,
     });
     setRatingDialogOpen(true);
+  };
+
+  const handleNavigate = (room: Room) => {
+    setNavigationDestination({
+      name: `${room.roomNumber} - ${room.building}`,
+      type: "room",
+    });
+    setDirectionsOpen(true);
   };
 
   return (
@@ -86,7 +97,7 @@ export default function RoomsPage() {
               ratings={{ quietness: room.quietness, groupFriendly: room.groupFriendly, lighting: room.lighting }}
               distance={room.distance || undefined}
               isFavorited={favoriteRoomIds.has(room.id)}
-              onNavigate={() => console.log('Navigate to', room.roomNumber)}
+              onNavigate={() => handleNavigate(room)}
               onRate={() => handleRateRoom(room)}
             />
           ))
@@ -112,6 +123,12 @@ export default function RoomsPage() {
           building={selectedRoom.building}
         />
       )}
+
+      <DirectionsPanel
+        open={directionsOpen}
+        onOpenChange={setDirectionsOpen}
+        destination={navigationDestination}
+      />
     </div>
   );
 }
