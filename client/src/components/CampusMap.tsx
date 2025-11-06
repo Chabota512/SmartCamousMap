@@ -157,9 +157,26 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
 
       map.current.addControl(geolocate, 'top-right');
       
+      // Add event listeners for geolocate
+      geolocate.on('geolocate', (e) => {
+        console.log('User location acquired:', e.coords.latitude, e.coords.longitude);
+      });
+
+      geolocate.on('error', (e) => {
+        console.error('Geolocate error:', e);
+        toast({
+          title: 'Location Error',
+          description: 'Unable to access your location. Please enable location permissions.',
+          variant: 'destructive',
+        });
+      });
+
       // Trigger geolocation on map load to get user's position
       map.current.on('load', () => {
-        setTimeout(() => geolocate.trigger(), 1000);
+        setTimeout(() => {
+          console.log('Requesting location permission...');
+          geolocate.trigger();
+        }, 1000);
       });
 
       // Handle map clicks for admin mode

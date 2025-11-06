@@ -40,15 +40,32 @@ export default function MapPage() {
         },
         (error) => {
           console.error('Geolocation error:', error);
-          // Default to a neutral location (center of world map) if geolocation fails
-          const fallback: [number, number] = [0, 0];
+          let fallback: [number, number];
+          
+          // Provide a better default location (e.g., Kigali, Rwanda - a common campus location)
+          // You can change this to your actual campus location
+          fallback = [-1.9441, 30.0619]; // Kigali coordinates
+          
+          if (error.code === error.PERMISSION_DENIED) {
+            console.warn('Location permission denied by user');
+          } else if (error.code === error.POSITION_UNAVAILABLE) {
+            console.warn('Location information unavailable');
+          } else if (error.code === error.TIMEOUT) {
+            console.warn('Location request timed out');
+          }
+          
           setMapCenter(fallback);
           setIsGettingLocation(false);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
         }
       );
     } else {
       console.warn('Geolocation not supported');
-      const fallback: [number, number] = [0, 0];
+      const fallback: [number, number] = [-1.9441, 30.0619];
       setMapCenter(fallback);
       setIsGettingLocation(false);
     }
@@ -107,11 +124,33 @@ export default function MapPage() {
         <>
           <div className="absolute top-4 left-4 right-20 z-[1000] space-y-2">
             <SearchBar onSearch={setSearchQuery} />
-            {searchQuery && (
-              <div className="bg-background/95 backdrop-blur-sm rounded-lg border shadow-lg p-2 text-sm">
-                <span className="text-muted-foreground">
+            {searchQuery && filteredLocations.length > 0 && (
+              <div className="bg-background/95 backdrop-blur-sm rounded-lg border shadow-lg p-3 text-sm">
+                <p className="text-muted-foreground font-medium">
                   Found {filteredLocations.length} location{filteredLocations.length !== 1 ? 's' : ''}
-                </span>
+                </p>
+                <div className="mt-2 space-y-1 max-h-40 overflow-y-auto">
+                  {filteredLocations.slice(0, 5).map((loc) => (
+                    <button
+                      key={loc.id}
+                      onClick={() => handleLocationClick(loc)}
+                      className="w-full text-left p-2 rounded hover:bg-muted/50 transition-colors"
+                    >
+                      <p className="font-medium text-sm">{loc.name}</p>
+                      <p className="text-xs text-muted-foreground">{loc.description}</p>
+                    </button>
+                  ))}
+                  {filteredLocations.length > 5 && (
+                    <p className="text-xs text-muted-foreground text-center pt-1">
+                      and {filteredLocations.length - 5} more...
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+            {searchQuery && filteredLocations.length === 0 && (
+              <div className="bg-background/95 backdrop-blur-sm rounded-lg border shadow-lg p-3 text-sm">
+                <p className="text-muted-foreground">No locations found</p>
               </div>
             )}
           </div>
