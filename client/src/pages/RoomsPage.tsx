@@ -59,16 +59,16 @@ export default function RoomsPage() {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="h-full flex flex-col pb-20">
       <div className="p-4 space-y-4 border-b bg-background">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-serif font-bold">Find Rooms</h1>
         </div>
-        <SearchBar 
-          onSearch={setSearchQuery} 
+        <SearchBar
+          onSearch={setSearchQuery}
           placeholder="Search rooms or buildings..."
         />
-        
+
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="w-full">
             <TabsTrigger value="all" className="flex-1" data-testid="tab-all-rooms">All</TabsTrigger>

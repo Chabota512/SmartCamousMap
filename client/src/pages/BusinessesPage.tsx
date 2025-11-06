@@ -15,7 +15,7 @@ export default function BusinessesPage() {
   const [contactDialogOpen, setContactDialogOpen] = useState(false);
   const [directionsOpen, setDirectionsOpen] = useState(false);
   const [navigationDestination, setNavigationDestination] = useState<{ name: string; type: string } | null>(null);
-  
+
   const { data: businesses = [], isLoading } = useQuery<Business[]>({
     queryKey: ['/api/businesses'],
   });
@@ -51,13 +51,13 @@ export default function BusinessesPage() {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full pb-20">
       <div className="p-4 space-y-4 border-b bg-background">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-serif font-bold">Businesses</h1>
         </div>
-        <SearchBar 
-          onSearch={setSearchQuery} 
+        <SearchBar
+          onSearch={setSearchQuery}
           placeholder="Search businesses..."
         />
       </div>

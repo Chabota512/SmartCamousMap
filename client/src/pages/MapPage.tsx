@@ -46,7 +46,7 @@ export default function MapPage() {
     : mapLocations;
 
   return (
-    <div className="relative h-full">
+    <div className="h-full w-full relative pb-20">
       {isLoading ? (
         <div className="h-full w-full flex items-center justify-center bg-muted/20">
           <div className="text-center space-y-4">

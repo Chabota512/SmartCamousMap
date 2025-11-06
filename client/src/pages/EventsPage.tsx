@@ -9,7 +9,7 @@ import type { Event } from "@shared/schema";
 
 export default function EventsPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  
+
   const { data: events = [], isLoading } = useQuery<Event[]>({
     queryKey: ['/api/events'],
   });
@@ -38,7 +38,7 @@ export default function EventsPage() {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full pb-20">
       <div className="p-4 space-y-4 border-b bg-background">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-serif font-bold">Events</h1>

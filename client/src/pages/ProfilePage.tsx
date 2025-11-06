@@ -73,7 +73,7 @@ export default function ProfilePage() {
     }
   }, [registeredEventsError, setLocation]);
   return (
-    <div className="flex flex-col h-full pb-20 lg:pb-4">
+    <div className="flex flex-col h-full overflow-y-auto pb-20">
       <div className="p-4 border-b bg-background">
         <h1 className="text-2xl font-serif font-bold">Profile</h1>
       </div>
