@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -52,7 +53,6 @@ export function DirectionsPanel({
 
   const speak = (text: string) => {
     if ('speechSynthesis' in window && !isMuted) {
-      // Cancel any ongoing speech
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       window.speechSynthesis.speak(utterance);
@@ -66,63 +66,76 @@ export function DirectionsPanel({
   const steps = routeData?.steps || [];
 
   return (
-    <div 
-      className={`fixed bottom-24 left-4 right-4 z-[1000] transition-all duration-500 ease-in-out transform ${
-        open ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-12 opacity-0 scale-95 pointer-events-none'
-      }`}
+    <motion.div 
+      drag
+      dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
+      dragElastic={0.1}
+      initial={false}
+      animate={{ 
+        y: open ? 0 : 100,
+        opacity: open ? 1 : 0,
+        scale: open ? 1 : 0.9,
+      }}
+      className="fixed bottom-24 right-4 z-[1000] w-64 pointer-events-auto cursor-grab active:cursor-grabbing"
       data-testid="directions-overlay"
     >
-      <Card className="p-4 bg-background/95 backdrop-blur-md border-primary/20 shadow-2xl rounded-3xl overflow-hidden ring-1 ring-black/5 dark:ring-white/5">
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-primary/10 flex items-center justify-center">
-                <Navigation className="h-5 w-5 text-primary animate-pulse" />
+      <Card className="p-3 bg-background/95 backdrop-blur-md border-primary/20 shadow-xl rounded-2xl overflow-hidden ring-1 ring-black/5 dark:ring-white/5">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <Navigation className="h-4 w-4 text-primary animate-pulse" />
               </div>
-              <div>
-                <h2 className="text-lg font-bold tracking-tight leading-none">
+              <div className="min-w-0">
+                <h2 className="text-sm font-bold truncate leading-none">
                   {estimatedTime}
                 </h2>
-                <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-tighter mt-1">
-                  {totalDistance} • Arriving {new Date(Date.now() + (routeData?.duration || 0) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-tighter mt-0.5 truncate">
+                  {totalDistance} • {new Date(Date.now() + (routeData?.duration || 0) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5 flex-shrink-0">
               <Button
                 size="icon"
                 variant="ghost"
-                className="rounded-full h-8 w-8 hover:bg-primary/5"
-                onClick={() => {
+                className="rounded-full h-7 w-7 hover:bg-primary/5"
+                onClick={(e) => {
+                  e.stopPropagation();
                   const newMuted = !isMuted;
                   setIsMuted(newMuted);
                   if (newMuted) window.speechSynthesis.cancel();
                 }}
               >
-                {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-primary" />}
+                {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5 text-primary" />}
               </Button>
               <Button
                 size="icon"
                 variant="ghost"
-                onClick={() => onOpenChange(false)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenChange(false);
+                }}
                 data-testid="button-close-directions"
-                className="h-8 w-8 hover:bg-destructive/5 hover:text-destructive"
+                className="h-7 w-7 hover:bg-destructive/5 hover:text-destructive"
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5" />
               </Button>
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-primary transition-all duration-700 ease-in-out"
-                style={{ width: `${((currentStepIndex + 1) / (steps.length || 1)) * 100}%` }}
+          <div className="space-y-1">
+            <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
+              <motion.div 
+                className="h-full bg-primary"
+                initial={{ width: 0 }}
+                animate={{ width: `${((currentStepIndex + 1) / (steps.length || 1)) * 100}%` }}
+                transition={{ duration: 0.5 }}
               />
             </div>
-            <div className="flex items-start gap-2 pt-1">
-              <MapPin className="h-3 w-3 text-primary mt-0.5 flex-shrink-0" />
-              <p className="text-xs font-semibold leading-tight text-foreground/90 line-clamp-2">
+            <div className="flex items-start gap-1.5 pt-0.5">
+              <MapPin className="h-2.5 w-2.5 text-primary mt-0.5 flex-shrink-0" />
+              <p className="text-[10px] font-semibold leading-tight text-foreground/90 line-clamp-2">
                 {steps[currentStepIndex]?.instruction || "Arriving soon..."}
               </p>
             </div>
@@ -130,20 +143,22 @@ export function DirectionsPanel({
 
           <Button 
             size="sm" 
-            className="w-full h-10 text-xs font-bold shadow-md rounded-xl active-elevate-2 transition-all" 
+            className="w-full h-8 text-[10px] font-bold shadow-sm rounded-lg active-elevate-2" 
             data-testid="button-start-navigation"
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               if (steps.length > 0) {
                 setCurrentStepIndex(0);
                 speak(steps[0].instruction);
               }
             }}
           >
-            <Navigation className="h-3 w-3 mr-2 fill-current" />
-            START NAVIGATING
+            <Navigation className="h-2.5 w-2.5 mr-1.5 fill-current" />
+            NAVIGATE
           </Button>
         </div>
       </Card>
-    </div>
+    </motion.div>
   );
 }
+
