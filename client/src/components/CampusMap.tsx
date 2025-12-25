@@ -59,6 +59,7 @@ interface CampusMapProps {
   center: [number, number];
   zoom?: number;
   userLocation?: [number, number];
+  onLocationUpdate?: (location: [number, number]) => void;
   onLocationClick?: (location: MapLocation) => void;
   adminMode?: boolean;
   onMapClick?: (coordinates: [number, number]) => void;
@@ -73,7 +74,7 @@ const MAP_STYLES: Record<MapStyle, string> = {
 };
 
 export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
-  ({ locations, center, zoom = 16, userLocation, onLocationClick, adminMode = false, onMapClick }, ref) => {
+  ({ locations, center, zoom = 16, userLocation, onLocationUpdate, onLocationClick, adminMode = false, onMapClick }, ref) => {
     const mapContainer = useRef<HTMLDivElement>(null);
     const map = useRef<mapboxgl.Map | null>(null);
     const userMarker = useRef<mapboxgl.Marker | null>(null);
@@ -118,7 +119,7 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
       },
     });
 
-    // Initialize map
+    // Initialize map and start location tracking loop
     useEffect(() => {
       if (!mapContainer.current || map.current) return;
 
@@ -146,7 +147,30 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         }
       });
 
+      // Tracking loop - update every 3 seconds
+      const updateLocation = () => {
+        if (!navigator.geolocation) return;
+        
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            const newCoords: [number, number] = [latitude, longitude];
+            // Call the callback if provided to update the parent state
+            if (onLocationUpdate) {
+              onLocationUpdate(newCoords);
+            }
+          },
+          (error) => {
+            console.error('Location error:', error);
+          },
+          { enableHighAccuracy: true }
+        );
+      };
+
+      const locationInterval = setInterval(updateLocation, 3000);
+
       return () => {
+        clearInterval(locationInterval);
         map.current?.remove();
         map.current = null;
       };
@@ -331,10 +355,6 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
                 center: [userLng, userLat],
                 zoom: 18,
                 essential: true,
-              });
-              toast({
-                title: 'Location Found',
-                description: 'Centered on your current location',
               });
             },
             (error) => {

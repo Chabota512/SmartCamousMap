@@ -381,6 +381,7 @@ export default function MapPage() {
             locations={filteredLocations}
             center={mapCenter}
             userLocation={userLocation}
+            onLocationUpdate={setUserLocation}
             onLocationClick={handleLocationClick}
             adminMode={user?.role === 'admin' || false}
             onMapClick={handleMapClick}
