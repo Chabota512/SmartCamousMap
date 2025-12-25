@@ -12,7 +12,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 interface DirectionsPanelProps {
   open: boolean;
@@ -24,6 +24,7 @@ interface DirectionsPanelProps {
   routeData?: {
     distance: number;
     duration: number;
+    geometry?: any;
     steps: Array<{
       instruction: string;
       distance: number;
@@ -49,6 +50,9 @@ export function DirectionsPanel({
 }: DirectionsPanelProps) {
   const [isMuted, setIsMuted] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [isNavigating, setIsNavigating] = useState(false);
+  const cumulativeDistanceRef = useRef<number>(0);
+  const previousLocationRef = useRef<[number, number] | undefined>();
 
   useEffect(() => {
     if (open && routeData?.steps && routeData.steps.length > 0 && !isMuted) {
@@ -57,6 +61,40 @@ export function DirectionsPanel({
     }
   }, [open, routeData]);
 
+  // Auto-advance steps based on user movement
+  useEffect(() => {
+    if (!isNavigating || !userLocation || !routeData?.steps) return;
+
+    const calculateDist = (coord1: [number, number], coord2: [number, number]) => {
+      const [lat1, lon1] = coord1;
+      const [lat2, lon2] = coord2;
+      const R = 6371000;
+      const φ1 = (lat1 * Math.PI) / 180;
+      const φ2 = (lat2 * Math.PI) / 180;
+      const Δφ = ((lat2 - lat1) * Math.PI) / 180;
+      const Δλ = ((lon2 - lon1) * Math.PI) / 180;
+      const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    };
+
+    if (previousLocationRef.current) {
+      const distanceMoved = calculateDist(previousLocationRef.current, userLocation);
+      cumulativeDistanceRef.current += distanceMoved;
+    }
+    previousLocationRef.current = userLocation;
+
+    // Auto-advance if user has covered enough distance for current step
+    if (routeData.steps[currentStepIndex] && cumulativeDistanceRef.current >= routeData.steps[currentStepIndex].distance * 0.8) {
+      if (currentStepIndex < routeData.steps.length - 1) {
+        const nextIndex = currentStepIndex + 1;
+        setCurrentStepIndex(nextIndex);
+        cumulativeDistanceRef.current = 0;
+        speak(routeData.steps[nextIndex].instruction);
+      }
+    }
+  }, [isNavigating, userLocation, routeData, currentStepIndex]);
+
   const speak = (text: string) => {
     if ('speechSynthesis' in window && !isMuted) {
       window.speechSynthesis.cancel();
@@ -64,8 +102,6 @@ export function DirectionsPanel({
       window.speechSynthesis.speak(utterance);
     }
   };
-
-  const [isNavigating, setIsNavigating] = useState(false);
 
   if (!destination) return null;
 
@@ -193,34 +229,21 @@ export function DirectionsPanel({
               NAVIGATE
             </Button>
           ) : (
-            <div className="flex gap-1">
-              <Button 
-                size="sm" 
-                variant="outline"
-                className="flex-1 h-8 text-[9px] font-bold rounded-lg"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const nextIndex = Math.min(currentStepIndex + 1, steps.length - 1);
-                  setCurrentStepIndex(nextIndex);
-                  speak(steps[nextIndex].instruction);
-                }}
-              >
-                NEXT
-              </Button>
-              <Button 
-                size="sm" 
-                variant="destructive"
-                className="h-8 px-3 text-[9px] font-bold rounded-lg"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsNavigating(false);
-                  onNavigatingChange?.(false);
-                  window.speechSynthesis.cancel();
-                }}
-              >
-                STOP
-              </Button>
-            </div>
+            <Button 
+              size="sm" 
+              variant="destructive"
+              className="w-full h-8 text-[10px] font-bold rounded-lg"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsNavigating(false);
+                onNavigatingChange?.(false);
+                cumulativeDistanceRef.current = 0;
+                previousLocationRef.current = undefined;
+                window.speechSynthesis.cancel();
+              }}
+            >
+              STOP NAVIGATION
+            </Button>
           )}
         </div>
       </Card>
