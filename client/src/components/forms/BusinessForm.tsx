@@ -87,19 +87,12 @@ export function BusinessForm({ business, onSuccess }: BusinessFormProps) {
 
   const mutation = useMutation({
     mutationFn: async (data: InsertBusiness) => {
-      if (business) {
-        return await apiRequest(`/api/businesses/${business.id}`, {
-          method: "PATCH",
-          body: JSON.stringify(data),
-          headers: { "Content-Type": "application/json" },
-        });
-      } else {
-        return await apiRequest("/api/businesses", {
-          method: "POST",
-          body: JSON.stringify(data),
-          headers: { "Content-Type": "application/json" },
-        });
-      }
+      const url = business ? `/api/businesses/${business.id}` : "/api/businesses";
+      return await apiRequest(url, {
+        method: business ? "PATCH" : "POST",
+        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json" },
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/businesses"] });
@@ -257,6 +250,7 @@ export function BusinessForm({ business, onSuccess }: BusinessFormProps) {
                 <Textarea 
                   placeholder="A cozy coffee shop with great atmosphere" 
                   {...field} 
+                  value={field.value ?? ""}
                   data-testid="input-description"
                 />
               </FormControl>
@@ -275,6 +269,7 @@ export function BusinessForm({ business, onSuccess }: BusinessFormProps) {
                 <Input 
                   placeholder="2 min walk" 
                   {...field} 
+                  value={field.value ?? ""}
                   data-testid="input-business-distance"
                 />
               </FormControl>
@@ -293,6 +288,7 @@ export function BusinessForm({ business, onSuccess }: BusinessFormProps) {
                 <Input 
                   placeholder="https://example.com/logo.png" 
                   {...field} 
+                  value={field.value ?? ""}
                   data-testid="input-logo"
                 />
               </FormControl>
