@@ -57,9 +57,23 @@ export default function MapPage() {
 
   // Set default map center and request user location
   useEffect(() => {
-    // Default to Kigali, Rwanda (or change to your campus location)
-    const defaultCenter: [number, number] = [-1.9441, 30.0619];
-    setMapCenter(defaultCenter);
+    // Try to load last saved map center from localStorage
+    const savedCenter = localStorage.getItem('mapCenter');
+    let center: [number, number];
+    
+    if (savedCenter) {
+      try {
+        center = JSON.parse(savedCenter);
+      } catch {
+        // Fallback to default if localStorage data is corrupted
+        center = [-1.9441, 30.0619];
+      }
+    } else {
+      // Default to Kigali, Rwanda (or change to your campus location)
+      center = [-1.9441, 30.0619];
+    }
+    
+    setMapCenter(center);
 
     // Request user's geolocation automatically (triggers browser permission prompt)
     if (navigator.geolocation) {
@@ -93,6 +107,13 @@ export default function MapPage() {
       mapRef.current.centerOnUser();
     }
   }, [userLocation]);
+
+  // Save map center to localStorage whenever it changes
+  useEffect(() => {
+    if (mapCenter) {
+      localStorage.setItem('mapCenter', JSON.stringify(mapCenter));
+    }
+  }, [mapCenter]);
 
   const mapLocations: MapLocation[] = locations.map(loc => ({
     id: loc.id,
