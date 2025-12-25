@@ -33,6 +33,7 @@ interface DirectionsPanelProps {
       };
     }>;
   };
+  onNavigatingChange?: (isNavigating: boolean) => void;
 }
 
 export function DirectionsPanel({
@@ -40,6 +41,7 @@ export function DirectionsPanel({
   onOpenChange,
   destination,
   routeData,
+  onNavigatingChange,
 }: DirectionsPanelProps) {
   const [isMuted, setIsMuted] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -118,6 +120,7 @@ export function DirectionsPanel({
                   e.stopPropagation();
                   onOpenChange(false);
                   setIsNavigating(false);
+                  onNavigatingChange?.(false);
                 }}
                 data-testid="button-close-directions"
                 className="h-7 w-7 hover:bg-destructive/5 hover:text-destructive"
@@ -154,6 +157,7 @@ export function DirectionsPanel({
                 if (steps.length > 0) {
                   setIsNavigating(true);
                   setCurrentStepIndex(0);
+                  onNavigatingChange?.(true);
                   speak(steps[0].instruction);
                 }
               }}
@@ -183,6 +187,7 @@ export function DirectionsPanel({
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsNavigating(false);
+                  onNavigatingChange?.(false);
                   window.speechSynthesis.cancel();
                 }}
               >

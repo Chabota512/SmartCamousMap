@@ -58,6 +58,8 @@ export default function MapPage() {
   );
   const [showDirections, setShowDirections] = useState(false);
   const [routeData, setRouteData] = useState<RouteData | null>(null);
+  const [isNavigating, setIsNavigating] = useState(false);
+  const navigationIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const { data: locations = [], isLoading } = useQuery<Location[]>({
     queryKey: ['/api/locations'],
@@ -128,6 +130,82 @@ export default function MapPage() {
       localStorage.setItem('mapCenter', JSON.stringify(mapCenter));
     }
   }, [mapCenter]);
+
+  // Helper function to calculate distance between two coordinates in meters
+  const calculateDistance = (coord1: [number, number], coord2: [number, number]) => {
+    const [lat1, lon1] = coord1;
+    const [lat2, lon2] = coord2;
+    const R = 6371000; // Earth's radius in meters
+    const φ1 = (lat1 * Math.PI) / 180;
+    const φ2 = (lat2 * Math.PI) / 180;
+    const Δφ = ((lat2 - lat1) * Math.PI) / 180;
+    const Δλ = ((lon2 - lon1) * Math.PI) / 180;
+    const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
+
+  // Handle real-time navigation tracking
+  useEffect(() => {
+    if (!isNavigating || !selectedLocation || !navigator.geolocation) return;
+
+    const startTracking = () => {
+      navigationIntervalRef.current = setInterval(() => {
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            const currentPos: [number, number] = [
+              position.coords.latitude,
+              position.coords.longitude,
+            ];
+            setUserLocation(currentPos);
+
+            // Check if user deviated from route (more than 50 meters)
+            if (routeData) {
+              const routeGeometry = routeData.geometry.coordinates;
+              let minDistance = Infinity;
+              
+              for (const coord of routeGeometry) {
+                const distance = calculateDistance(currentPos, [coord[1], coord[0]]);
+                minDistance = Math.min(minDistance, distance);
+              }
+
+              // If user is more than 50 meters off route, recalculate
+              if (minDistance > 50) {
+                // Auto-recalculate route from current position
+                const newRoute = await (mapRef.current?.getDirections(
+                  currentPos,
+                  selectedLocation.coordinates
+                ) as any);
+                
+                if (newRoute) {
+                  setRouteData(newRoute);
+                  const { toast } = await import('@/hooks/use-toast').then(m => ({ toast: m.useToast }));
+                  // Toast notification would go here, but we avoid it during active navigation
+                }
+              }
+            }
+          },
+          () => {
+            // Silently fail - don't show toast during active navigation
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 5000,
+            maximumAge: 0,
+          }
+        );
+      }, 5000); // Check location every 5 seconds during navigation
+    };
+
+    startTracking();
+
+    return () => {
+      if (navigationIntervalRef.current) {
+        clearInterval(navigationIntervalRef.current);
+        navigationIntervalRef.current = null;
+      }
+    };
+  }, [isNavigating, selectedLocation, routeData]);
 
   const mapLocations: MapLocation[] = locations.map(loc => ({
     id: loc.id,
@@ -416,11 +494,13 @@ export default function MapPage() {
           setShowDirections(open);
           if (!open) {
             setRouteData(null);
+            setIsNavigating(false);
             mapRef.current?.clearDirections();
           }
         }}
         destination={selectedLocation}
         routeData={routeData || undefined}
+        onNavigatingChange={setIsNavigating}
       />
 
       {selectedLocation?.type === 'room' && (
