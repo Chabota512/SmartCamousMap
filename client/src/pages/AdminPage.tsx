@@ -31,6 +31,9 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState("rooms");
   const [approvalFilter, setApprovalFilter] = useState<'pending' | 'live' | 'rejected' | 'banned'>('pending');
+  const [roomFilter, setRoomFilter] = useState<'free' | 'occupied' | 'unknown' | 'all'>('all');
+  const [businessFilter, setBusinessFilter] = useState<'active' | 'dormant' | 'closed' | 'burned' | 'all'>('all');
+  const [eventFilter, setEventFilter] = useState<'active' | 'coming_soon' | 'passed' | 'canceled' | 'all'>('all');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const { toast } = useToast();
@@ -346,17 +349,54 @@ export default function AdminPage() {
 
           <TabsContent value="rooms">
             <Card className="p-3">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <h2 className="text-base font-semibold">Rooms</h2>
-                  <p className="text-xs text-muted-foreground">
-                    {rooms.length} total rooms
-                  </p>
+              <div className="flex flex-col gap-4 mb-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-base font-semibold">Rooms</h2>
+                    <p className="text-xs text-muted-foreground">
+                      {rooms.length} total rooms
+                    </p>
+                  </div>
+                  <Button onClick={handleAdd} data-testid="button-add-room">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Room
+                  </Button>
                 </div>
-                <Button onClick={handleAdd} data-testid="button-add-room">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Room
-                </Button>
+
+                <div className="flex gap-2">
+                  <Button 
+                    variant={roomFilter === 'all' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setRoomFilter('all')}
+                  >
+                    All
+                  </Button>
+                  <Button 
+                    variant={roomFilter === 'free' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setRoomFilter('free')}
+                  >
+                    Free
+                  </Button>
+                  <Button 
+                    variant={roomFilter === 'occupied' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setRoomFilter('occupied')}
+                  >
+                    Occupied
+                  </Button>
+                  <Button 
+                    variant={roomFilter === 'unknown' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setRoomFilter('unknown')}
+                  >
+                    Unknown
+                  </Button>
+                </div>
               </div>
 
               <div className="border rounded-lg overflow-hidden">
@@ -365,30 +405,32 @@ export default function AdminPage() {
                     <TableRow>
                       <TableHead>Room Number</TableHead>
                       <TableHead>Building</TableHead>
-                      <TableHead>Status</TableHead>
+                      <TableHead>Statistics</TableHead>
                       <TableHead>Ratings</TableHead>
                       <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {rooms.map((room) => (
+                    {rooms.filter(r => roomFilter === 'all' || r.status === roomFilter).map((room) => (
                       <TableRow key={room.id}>
                         <TableCell className="font-mono font-medium">
                           {room.roomNumber}
                         </TableCell>
                         <TableCell>{room.building}</TableCell>
                         <TableCell>
-                          <Badge
-                            className={
-                              room.status === "free"
-                                ? "bg-primary/10 text-primary"
-                                : room.status === "occupied"
-                                  ? "bg-destructive/10 text-destructive"
-                                  : "bg-muted text-muted-foreground"
-                            }
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="text-primary hover:text-primary/80"
+                            onClick={() => {
+                              toast({
+                                title: `Statistics for Room ${room.roomNumber}`,
+                                description: "Classroom availability heatmaps and peak time usage data visualization would appear here.",
+                              });
+                            }}
                           >
-                            {room.status}
-                          </Badge>
+                            View Stats
+                          </Button>
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground">
                           Q: {room.quietness} | G: {room.groupFriendly} | L:{" "}
@@ -414,17 +456,62 @@ export default function AdminPage() {
 
           <TabsContent value="businesses">
             <Card className="p-3">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <h2 className="text-base font-semibold">Businesses</h2>
-                  <p className="text-xs text-muted-foreground">
-                    {businesses.length} total businesses
-                  </p>
+              <div className="flex flex-col gap-4 mb-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-base font-semibold">Businesses</h2>
+                    <p className="text-xs text-muted-foreground">
+                      {businesses.length} total businesses
+                    </p>
+                  </div>
+                  <Button onClick={handleAdd} data-testid="button-add-business">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Business
+                  </Button>
                 </div>
-                <Button onClick={handleAdd} data-testid="button-add-business">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Business
-                </Button>
+
+                <div className="flex gap-2">
+                  <Button 
+                    variant={businessFilter === 'all' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setBusinessFilter('all')}
+                  >
+                    All
+                  </Button>
+                  <Button 
+                    variant={businessFilter === 'active' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setBusinessFilter('active')}
+                  >
+                    Active
+                  </Button>
+                  <Button 
+                    variant={businessFilter === 'dormant' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setBusinessFilter('dormant')}
+                  >
+                    Dormant
+                  </Button>
+                  <Button 
+                    variant={businessFilter === 'closed' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setBusinessFilter('closed')}
+                  >
+                    Closed
+                  </Button>
+                  <Button 
+                    variant={businessFilter === 'burned' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setBusinessFilter('burned')}
+                  >
+                    Burned
+                  </Button>
+                </div>
               </div>
 
               <div className="border rounded-lg overflow-hidden">
@@ -438,7 +525,7 @@ export default function AdminPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {businesses.map((business) => (
+                    {businesses.filter(b => businessFilter === 'all' || b.status === businessFilter).map((business) => (
                       <TableRow key={business.id}>
                         <TableCell className="font-medium">
                           {business.name}
@@ -469,17 +556,62 @@ export default function AdminPage() {
 
           <TabsContent value="events">
             <Card className="p-3">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <h2 className="text-base font-semibold">Events</h2>
-                  <p className="text-xs text-muted-foreground">
-                    {events.length} total events
-                  </p>
+              <div className="flex flex-col gap-4 mb-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-base font-semibold">Events</h2>
+                    <p className="text-xs text-muted-foreground">
+                      {events.length} total events
+                    </p>
+                  </div>
+                  <Button onClick={handleAdd} data-testid="button-add-event">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Event
+                  </Button>
                 </div>
-                <Button onClick={handleAdd} data-testid="button-add-event">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Event
-                </Button>
+
+                <div className="flex gap-2">
+                  <Button 
+                    variant={eventFilter === 'all' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setEventFilter('all')}
+                  >
+                    All
+                  </Button>
+                  <Button 
+                    variant={eventFilter === 'active' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setEventFilter('active')}
+                  >
+                    Active
+                  </Button>
+                  <Button 
+                    variant={eventFilter === 'coming_soon' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setEventFilter('coming_soon')}
+                  >
+                    Coming Soon
+                  </Button>
+                  <Button 
+                    variant={eventFilter === 'passed' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setEventFilter('passed')}
+                  >
+                    Passed
+                  </Button>
+                  <Button 
+                    variant={eventFilter === 'canceled' ? 'default' : 'outline'} 
+                    size="sm" 
+                    className="rounded-full"
+                    onClick={() => setEventFilter('canceled')}
+                  >
+                    Canceled
+                  </Button>
+                </div>
               </div>
 
               <div className="border rounded-lg overflow-hidden">
@@ -494,7 +626,24 @@ export default function AdminPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {events.map((event) => (
+                    {events.filter(e => {
+                      if (eventFilter === 'all') return true;
+                      if (eventFilter === 'active') return e.status === 'live';
+                      if (eventFilter === 'canceled') return e.status === 'cancelled' || e.status === 'rejected';
+                      if (eventFilter === 'coming_soon') {
+                        const eventDate = new Date(e.date);
+                        const today = new Date();
+                        const diffTime = eventDate.getTime() - today.getTime();
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                        return diffDays >= 0 && diffDays <= 3;
+                      }
+                      if (eventFilter === 'passed') {
+                        const eventDate = new Date(e.date);
+                        const today = new Date();
+                        return eventDate < today;
+                      }
+                      return e.status === eventFilter;
+                    }).map((event) => (
                       <TableRow key={event.id}>
                         <TableCell className="font-medium">
                           {event.title}
