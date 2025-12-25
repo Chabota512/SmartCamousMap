@@ -112,24 +112,46 @@ export function DirectionsPanel({
         </SheetHeader>
 
         <div className="mt-6 space-y-6 pb-8">
-          <Card className="p-4 bg-primary/5 border-primary/20">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Clock className="h-5 w-5 text-primary" />
+          <Card className="p-6 bg-primary/5 border-primary/20 rounded-3xl">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                    <Navigation className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold tracking-tight">
+                      {estimatedTime}
+                    </h2>
+                    <p className="text-sm text-muted-foreground font-medium">
+                      {totalDistance} • Walking
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xl font-bold" data-testid="text-estimated-time">
-                    {estimatedTime}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {totalDistance} walk
+                <div className="text-right">
+                  <p className="text-sm font-semibold text-primary uppercase tracking-wider">Arrival</p>
+                  <p className="text-xl font-bold">
+                    {new Date(Date.now() + (routeData?.duration || 0) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>
               </div>
+
+              <div className="space-y-2">
+                <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-widest px-1">
+                  <span>Progress</span>
+                  <span>{currentStepIndex + 1} / {steps.length} steps</span>
+                </div>
+                <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-primary transition-all duration-500 ease-out"
+                    style={{ width: `${((currentStepIndex + 1) / steps.length) * 100}%` }}
+                  />
+                </div>
+              </div>
+
               <Button 
-                size="default" 
-                className="shadow-sm" 
+                size="lg" 
+                className="w-full h-14 text-lg font-bold shadow-lg shadow-primary/20 rounded-2xl active-elevate-2" 
                 data-testid="button-start-navigation"
                 onClick={() => {
                   if (steps.length > 0) {
@@ -138,68 +160,25 @@ export function DirectionsPanel({
                   }
                 }}
               >
-                <Navigation className="h-4 w-4 mr-2" />
-                Start
+                <Navigation className="h-5 w-5 mr-3 fill-current" />
+                START NAVIGATING
               </Button>
             </div>
           </Card>
 
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 px-1">
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
-              <h3 className="font-semibold text-sm">Turn-by-turn Navigation</h3>
+          <Card className="p-5 border-dashed border-2 bg-transparent">
+            <div className="flex items-start gap-4">
+              <div className="h-10 w-10 rounded-full bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
+                <MapPin className="h-5 w-5 text-emerald-600" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Next Maneuver</p>
+                <p className="text-lg font-bold leading-tight mt-1">
+                  {steps[currentStepIndex]?.instruction || "Calculating..."}
+                </p>
+              </div>
             </div>
-
-            <div className="space-y-2">
-              {steps.map((step, index) => (
-                <Card 
-                  key={index} 
-                  className={`p-4 transition-all duration-200 cursor-pointer hover-elevate ${
-                    currentStepIndex === index 
-                      ? 'bg-primary/5 border-primary/30 shadow-sm' 
-                      : ''
-                  }`}
-                  onClick={() => {
-                    setCurrentStepIndex(index);
-                    speak(step.instruction);
-                  }}
-                  data-testid={`step-${index}`}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className={`h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                      currentStepIndex === index 
-                        ? 'bg-primary text-primary-foreground' 
-                        : 'bg-muted text-muted-foreground'
-                    }`}>
-                      {index === 0 ? <MapPin className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className={`text-sm leading-snug ${
-                        currentStepIndex === index ? 'font-bold' : 'font-medium'
-                      }`} data-testid={`step-instruction-${index}`}>
-                        {step.instruction}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {step.distance >= 1000 ? `${(step.distance / 1000).toFixed(1)} km` : `${step.distance.toFixed(0)} meters`}
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-              
-              <Card className="p-4 bg-emerald-500/5 border-emerald-500/20">
-                <div className="flex items-start gap-3">
-                  <div className="h-8 w-8 rounded-full bg-emerald-500 text-white flex items-center justify-center">
-                    <MapPin className="h-4 w-4" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-bold text-sm">Arrive at {destination.name}</p>
-                    <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">Destination reached</p>
-                  </div>
-                </div>
-              </Card>
-            </div>
-          </div>
+          </Card>
         </div>
       </SheetContent>
     </Sheet>

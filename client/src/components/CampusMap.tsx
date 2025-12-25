@@ -392,77 +392,84 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
                   );
                   const data = await response.json();
 
-                  if (data.routes && data.routes.length > 0) {
-                    const route = data.routes[0];
-                    const geometry = route.geometry;
+          if (data.routes && data.routes.length > 0) {
+            const route = data.routes[0];
+            const geometry = route.geometry;
 
-                    // Remove existing route if any
-                    if (map.current!.getLayer(`${directionsLayerId}-outline`)) {
-                      map.current!.removeLayer(`${directionsLayerId}-outline`);
-                    }
-                    if (map.current!.getLayer(directionsLayerId)) {
-                      map.current!.removeLayer(directionsLayerId);
-                    }
-                    if (map.current!.getLayer(`${directionsLayerId}-casing`)) {
-                      map.current!.removeLayer(`${directionsLayerId}-casing`);
-                    }
-                    if (map.current!.getSource(directionsLayerId)) {
-                      map.current!.removeSource(directionsLayerId);
-                    }
+            // Remove existing route if any
+            if (map.current!.getLayer(`${directionsLayerId}-outline`)) {
+              map.current!.removeLayer(`${directionsLayerId}-outline`);
+            }
+            if (map.current!.getLayer(directionsLayerId)) {
+              map.current!.removeLayer(directionsLayerId);
+            }
+            if (map.current!.getLayer(`${directionsLayerId}-casing`)) {
+              map.current!.removeLayer(`${directionsLayerId}-casing`);
+            }
+            if (map.current!.getSource(directionsLayerId)) {
+              map.current!.removeSource(directionsLayerId);
+            }
 
-                    // Add new route
-                    map.current!.addSource(directionsLayerId, {
-                      type: 'geojson',
-                      data: {
-                        type: 'Feature',
-                        properties: {},
-                        geometry: geometry,
-                      },
-                    });
+            // Add new route
+            map.current!.addSource(directionsLayerId, {
+              type: 'geojson',
+              data: {
+                type: 'Feature',
+                properties: {
+                  progress: 0
+                },
+                geometry: geometry,
+              },
+            });
 
-                    // Add a casing for that "Google Maps" glow/border effect
-                    map.current!.addLayer({
-                      id: `${directionsLayerId}-casing`,
-                      type: 'line',
-                      source: directionsLayerId,
-                      layout: {
-                        'line-join': 'round',
-                        'line-cap': 'round',
-                      },
-                      paint: {
-                        'line-color': '#1a73e8',
-                        'line-width': 12,
-                        'line-opacity': 0.2,
-                      },
-                    });
+            // Add a casing for that "Google Maps" glow/border effect
+            map.current!.addLayer({
+              id: `${directionsLayerId}-casing`,
+              type: 'line',
+              source: directionsLayerId,
+              layout: {
+                'line-join': 'round',
+                'line-cap': 'round',
+              },
+              paint: {
+                'line-color': '#1a73e8',
+                'line-width': 12,
+                'line-opacity': 0.2,
+              },
+            });
 
-                    map.current!.addLayer({
-                      id: `${directionsLayerId}-outline`,
-                      type: 'line',
-                      source: directionsLayerId,
-                      layout: {
-                        'line-join': 'round',
-                        'line-cap': 'round',
-                      },
-                      paint: {
-                        'line-color': '#ffffff',
-                        'line-width': 8,
-                      },
-                    }, directionsLayerId);
+            map.current!.addLayer({
+              id: `${directionsLayerId}-outline`,
+              type: 'line',
+              source: directionsLayerId,
+              layout: {
+                'line-join': 'round',
+                'line-cap': 'round',
+              },
+              paint: {
+                'line-color': '#ffffff',
+                'line-width': 8,
+              },
+            }, directionsLayerId);
 
-                    map.current!.addLayer({
-                      id: directionsLayerId,
-                      type: 'line',
-                      source: directionsLayerId,
-                      layout: {
-                        'line-join': 'round',
-                        'line-cap': 'round',
-                      },
-                      paint: {
-                        'line-color': '#4285F4',
-                        'line-width': 5,
-                      },
-                    });
+            map.current!.addLayer({
+              id: directionsLayerId,
+              type: 'line',
+              source: directionsLayerId,
+              layout: {
+                'line-join': 'round',
+                'line-cap': 'round',
+              },
+              paint: {
+                'line-color': [
+                  'case',
+                  ['boolean', ['feature-state', 'traversed'], false],
+                  '#94a3b8',
+                  '#4285F4'
+                ],
+                'line-width': 5,
+              },
+            });
 
                     const bounds = new mapboxgl.LngLatBounds();
                     geometry.coordinates.forEach((coord: number[]) => {
