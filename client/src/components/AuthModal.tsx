@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -88,8 +88,12 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
   };
 
   const onSignupSubmit = (data: SignupData) => {
-    signupMutation.mutate({ ...data, email: plainEmail });
+    signupMutation.mutate(data);
   };
+
+  useEffect(() => {
+    signupForm.setValue("email", plainEmail);
+  }, [plainEmail, signupForm]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
