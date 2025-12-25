@@ -88,11 +88,7 @@ export function BusinessForm({ business, onSuccess }: BusinessFormProps) {
   const mutation = useMutation({
     mutationFn: async (data: InsertBusiness) => {
       const url = business ? `/api/businesses/${business.id}` : "/api/businesses";
-      const response = await apiRequest(url, {
-        method: business ? "PATCH" : "POST",
-        body: JSON.stringify(data),
-      });
-      return response;
+      return await apiRequest(business ? "PATCH" : "POST", url, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/businesses"] });
