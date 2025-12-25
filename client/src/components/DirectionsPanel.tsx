@@ -34,6 +34,8 @@ interface DirectionsPanelProps {
     }>;
   };
   onNavigatingChange?: (isNavigating: boolean) => void;
+  userLocation?: [number, number];
+  walkingSpeed?: number; // meters per second
 }
 
 export function DirectionsPanel({
@@ -42,6 +44,8 @@ export function DirectionsPanel({
   destination,
   routeData,
   onNavigatingChange,
+  userLocation,
+  walkingSpeed,
 }: DirectionsPanelProps) {
   const [isMuted, setIsMuted] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -68,6 +72,29 @@ export function DirectionsPanel({
   const totalDistance = routeData ? `${(routeData.distance / 1000).toFixed(1)} km` : "90m";
   const estimatedTime = routeData ? `${Math.ceil(routeData.duration / 60)} min` : "2 min";
   const steps = routeData?.steps || [];
+  
+  // Calculate speed in km/h
+  const speedKmh = walkingSpeed ? (walkingSpeed * 3.6).toFixed(1) : "0.0";
+  
+  // Calculate remaining distance from user location to end of route
+  let remainingDistance = routeData?.distance || 0;
+  if (userLocation && routeData) {
+    const calculateDist = (coord1: [number, number], coord2: [number, number]) => {
+      const [lat1, lon1] = coord1;
+      const [lat2, lon2] = coord2;
+      const R = 6371000;
+      const φ1 = (lat1 * Math.PI) / 180;
+      const φ2 = (lat2 * Math.PI) / 180;
+      const Δφ = ((lat2 - lat1) * Math.PI) / 180;
+      const Δλ = ((lon2 - lon1) * Math.PI) / 180;
+      const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    };
+    remainingDistance = calculateDist(userLocation, [routeData.geometry.coordinates[routeData.geometry.coordinates.length - 1][1], routeData.geometry.coordinates[routeData.geometry.coordinates.length - 1][0]]);
+  }
+  
+  const remainingDistanceStr = remainingDistance > 1000 ? `${(remainingDistance / 1000).toFixed(1)} km` : `${Math.round(remainingDistance)} m`;
 
   return (
     <motion.div 
@@ -92,10 +119,10 @@ export function DirectionsPanel({
               </div>
               <div className="min-w-0">
                 <h2 className="text-sm font-bold truncate leading-none">
-                  {estimatedTime}
+                  {isNavigating ? remainingDistanceStr : estimatedTime}
                 </h2>
                 <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-tighter mt-0.5 truncate">
-                  {totalDistance} • {new Date(Date.now() + (routeData?.duration || 0) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {isNavigating ? `${speedKmh} km/h • Tracking live` : `${totalDistance} • ${new Date(Date.now() + (routeData?.duration || 0) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
                 </p>
               </div>
             </div>

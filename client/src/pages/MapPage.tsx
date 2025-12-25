@@ -60,6 +60,9 @@ export default function MapPage() {
   const [routeData, setRouteData] = useState<RouteData | null>(null);
   const [isNavigating, setIsNavigating] = useState(false);
   const navigationIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [walkingSpeed, setWalkingSpeed] = useState(0);
+  const previousLocationRef = useRef<[number, number] | undefined>();
+  const lastSpeedUpdateRef = useRef<number>(0);
 
   const { data: locations = [], isLoading } = useQuery<Location[]>({
     queryKey: ['/api/locations'],
@@ -159,6 +162,17 @@ export default function MapPage() {
             ];
             setUserLocation(currentPos);
 
+            // Calculate walking speed
+            const now = Date.now();
+            if (previousLocationRef.current && (now - lastSpeedUpdateRef.current) > 3000) {
+              const distance = calculateDistance(previousLocationRef.current, currentPos);
+              const timeDiffSeconds = (now - lastSpeedUpdateRef.current) / 1000;
+              const speed = distance / timeDiffSeconds; // meters per second
+              setWalkingSpeed(speed);
+              lastSpeedUpdateRef.current = now;
+            }
+            previousLocationRef.current = currentPos;
+
             // Check if user deviated from route (more than 50 meters)
             if (routeData) {
               const routeGeometry = routeData.geometry.coordinates;
@@ -179,8 +193,6 @@ export default function MapPage() {
                 
                 if (newRoute) {
                   setRouteData(newRoute);
-                  const { toast } = await import('@/hooks/use-toast').then(m => ({ toast: m.useToast }));
-                  // Toast notification would go here, but we avoid it during active navigation
                 }
               }
             }
@@ -204,6 +216,8 @@ export default function MapPage() {
         clearInterval(navigationIntervalRef.current);
         navigationIntervalRef.current = null;
       }
+      previousLocationRef.current = undefined;
+      setWalkingSpeed(0);
     };
   }, [isNavigating, selectedLocation, routeData]);
 
@@ -501,6 +515,8 @@ export default function MapPage() {
         destination={selectedLocation}
         routeData={routeData || undefined}
         onNavigatingChange={setIsNavigating}
+        userLocation={userLocation}
+        walkingSpeed={walkingSpeed}
       />
 
       {selectedLocation?.type === 'room' && (
