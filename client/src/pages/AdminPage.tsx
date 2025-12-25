@@ -36,40 +36,44 @@ export default function AdminPage() {
 
   const approveBusinessMutation = useMutation({
     mutationFn: async (businessId: string) => {
-      await apiRequest("PATCH", `/api/businesses/${businessId}/status`, { status: 'live' });
+      await apiRequest("PATCH", `/api/businesses/${businessId}/approve`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/businesses'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/pending-businesses'] });
       toast({ title: "Business approved successfully" });
     },
   });
 
   const rejectBusinessMutation = useMutation({
     mutationFn: async (businessId: string) => {
-      await apiRequest("PATCH", `/api/businesses/${businessId}/status`, { status: 'rejected' });
+      await apiRequest("PATCH", `/api/businesses/${businessId}/reject`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/businesses'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/pending-businesses'] });
       toast({ title: "Business rejected" });
     },
   });
 
   const approveEventMutation = useMutation({
     mutationFn: async (eventId: string) => {
-      await apiRequest("PATCH", `/api/events/${eventId}/status`, { status: 'live' });
+      await apiRequest("PATCH", `/api/events/${eventId}/approve`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/events'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/pending-events'] });
       toast({ title: "Event approved successfully" });
     },
   });
 
   const rejectEventMutation = useMutation({
     mutationFn: async (eventId: string) => {
-      await apiRequest("PATCH", `/api/events/${eventId}/status`, { status: 'rejected' });
+      await apiRequest("PATCH", `/api/events/${eventId}/reject`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/events'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/pending-events'] });
       toast({ title: "Event rejected" });
     },
   });
