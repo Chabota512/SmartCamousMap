@@ -30,6 +30,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState("rooms");
+  const [approvalFilter, setApprovalFilter] = useState<'pending' | 'live' | 'rejected' | 'banned'>('pending');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const { toast } = useToast();
@@ -159,19 +160,54 @@ export default function AdminPage() {
 
           <TabsContent value="approval-queue">
             <div className="space-y-4">
+              <div className="flex gap-2 mb-4">
+                <Button 
+                  variant={approvalFilter === 'pending' ? 'default' : 'outline'} 
+                  size="sm" 
+                  className="rounded-full"
+                  onClick={() => setApprovalFilter('pending')}
+                >
+                  Pending
+                </Button>
+                <Button 
+                  variant={approvalFilter === 'live' ? 'default' : 'outline'} 
+                  size="sm" 
+                  className="rounded-full"
+                  onClick={() => setApprovalFilter('live')}
+                >
+                  Approved
+                </Button>
+                <Button 
+                  variant={approvalFilter === 'rejected' ? 'default' : 'outline'} 
+                  size="sm" 
+                  className="rounded-full"
+                  onClick={() => setApprovalFilter('rejected')}
+                >
+                  Rejected
+                </Button>
+                <Button 
+                  variant={approvalFilter === 'banned' ? 'default' : 'outline'} 
+                  size="sm" 
+                  className="rounded-full"
+                  onClick={() => setApprovalFilter('banned')}
+                >
+                  Banned
+                </Button>
+              </div>
+
               <Card className="p-3">
                 <div className="mb-3">
-                  <h2 className="text-base font-semibold">Pending Businesses</h2>
+                  <h2 className="text-base font-semibold">Businesses ({approvalFilter})</h2>
                   <p className="text-xs text-muted-foreground">
-                    {pendingBusinesses.length} businesses awaiting approval
+                    {businesses.filter(b => b.status === approvalFilter).length} businesses in this category
                   </p>
                 </div>
 
                 {loadingPendingBusinesses ? (
                   <p className="text-sm text-muted-foreground text-center py-4">Loading...</p>
-                ) : pendingBusinesses.length === 0 ? (
+                ) : businesses.filter(b => b.status === approvalFilter).length === 0 ? (
                   <p className="text-sm text-muted-foreground text-center py-4" data-testid="text-no-pending-businesses">
-                    No pending businesses
+                    No {approvalFilter} businesses
                   </p>
                 ) : (
                   <div className="border rounded-lg overflow-hidden">
@@ -186,7 +222,7 @@ export default function AdminPage() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {pendingBusinesses.map((business) => (
+                        {businesses.filter(b => b.status === approvalFilter).map((business) => (
                           <TableRow key={business.id} data-testid={`row-pending-business-${business.id}`}>
                             <TableCell className="font-medium" data-testid={`text-business-name-${business.id}`}>
                               {business.name}
@@ -198,33 +234,44 @@ export default function AdminPage() {
                               {business.hours}
                             </TableCell>
                             <TableCell>
-                              <Badge className="bg-yellow-500/10 text-yellow-700 dark:text-yellow-500" data-testid={`badge-status-${business.id}`}>
-                                pending
+                              <Badge 
+                                className={
+                                  business.status === 'pending' ? "bg-yellow-500/10 text-yellow-700 dark:text-yellow-500" :
+                                  business.status === 'live' ? "bg-green-500/10 text-green-700" :
+                                  business.status === 'rejected' ? "bg-red-500/10 text-red-700" :
+                                  "bg-gray-500/10 text-gray-700"
+                                } 
+                                data-testid={`badge-status-${business.id}`}
+                              >
+                                {business.status}
                               </Badge>
                             </TableCell>
                             <TableCell>
                               <div className="flex gap-1">
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleApproveBusiness(business.id)}
-                                  disabled={approveBusinessMutation.isPending}
-                                  data-testid={`button-approve-business-${business.id}`}
-                                >
-                                  <CheckCircle2 className="h-4 w-4 mr-1" />
-                                  Approve
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleRejectBusiness(business.id)}
-                                  disabled={rejectBusinessMutation.isPending}
-                                  data-testid={`button-reject-business-${business.id}`}
-                                >
-                                  <XCircle className="h-4 w-4 mr-1" />
-                                  Reject
-                                </Button>
-                                {/* Ban button is removed as status mutations handle it */}
+                                {business.status !== 'live' && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleApproveBusiness(business.id)}
+                                    disabled={approveBusinessMutation.isPending}
+                                    data-testid={`button-approve-business-${business.id}`}
+                                  >
+                                    <CheckCircle2 className="h-4 w-4 mr-1" />
+                                    Approve
+                                  </Button>
+                                )}
+                                {business.status !== 'rejected' && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleRejectBusiness(business.id)}
+                                    disabled={rejectBusinessMutation.isPending}
+                                    data-testid={`button-reject-business-${business.id}`}
+                                  >
+                                    <XCircle className="h-4 w-4 mr-1" />
+                                    Reject
+                                  </Button>
+                                )}
                               </div>
                             </TableCell>
                           </TableRow>
@@ -237,43 +284,57 @@ export default function AdminPage() {
 
               <Card className="p-3">
                 <div className="mb-3">
-                  <h2 className="text-base font-semibold">Pending Events</h2>
+                  <h2 className="text-base font-semibold">Events ({approvalFilter})</h2>
                   <p className="text-xs text-muted-foreground">
-                    {pendingEvents.length} events awaiting approval
+                    {events.filter(e => e.status === approvalFilter).length} events in this category
                   </p>
                 </div>
 
                 {loadingPendingEvents ? (
                   <p className="text-sm text-muted-foreground text-center py-4">Loading...</p>
-                ) : pendingEvents.length === 0 ? (
+                ) : events.filter(e => e.status === approvalFilter).length === 0 ? (
                   <p className="text-sm text-muted-foreground text-center py-4" data-testid="text-no-pending-events">
-                    No pending events
+                    No {approvalFilter} events
                   </p>
                 ) : (
                   <div className="space-y-2">
-                    {pendingEvents.map((event) => (
+                    {events.filter(e => e.status === approvalFilter).map((event) => (
                       <div key={event.id} className="border rounded-lg p-3 flex items-center justify-between">
                         <div>
                           <h3 className="font-medium">{event.title}</h3>
                           <p className="text-xs text-muted-foreground">{event.organizer} • {event.date}</p>
+                          <Badge 
+                            className={
+                              event.status === 'pending' ? "bg-yellow-500/10 text-yellow-700 dark:text-yellow-500" :
+                              event.status === 'live' ? "bg-green-500/10 text-green-700" :
+                              event.status === 'rejected' ? "bg-red-500/10 text-red-700" :
+                              "bg-gray-500/10 text-gray-700"
+                            }
+                          >
+                            {event.status}
+                          </Badge>
                         </div>
                         <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="default"
-                            onClick={() => handleApproveEvent(event.id)}
-                            data-testid={`button-approve-event-${event.id}`}
-                          >
-                            Approve
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => handleRejectEvent(event.id)}
-                            data-testid={`button-reject-event-${event.id}`}
-                          >
-                            Reject
-                          </Button>
+                          {event.status !== 'live' && (
+                            <Button
+                              size="sm"
+                              variant="default"
+                              onClick={() => handleApproveEvent(event.id)}
+                              data-testid={`button-approve-event-${event.id}`}
+                            >
+                              Approve
+                            </Button>
+                          )}
+                          {event.status !== 'rejected' && (
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => handleRejectEvent(event.id)}
+                              data-testid={`button-reject-event-${event.id}`}
+                            >
+                              Reject
+                            </Button>
+                          )}
                         </div>
                       </div>
                     ))}
