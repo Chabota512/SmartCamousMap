@@ -7,7 +7,7 @@ import { StatsCardSkeleton } from "@/components/skeletons/StatsCardSkeleton";
 import { RoomCardSkeleton } from "@/components/skeletons/RoomCardSkeleton";
 import { BusinessCardSkeleton } from "@/components/skeletons/BusinessCardSkeleton";
 import { EventCardSkeleton } from "@/components/skeletons/EventCardSkeleton";
-import type { Room, Business, Event } from "@shared/schema";
+import type { Room, Business, Event, User } from "@shared/schema";
 
 interface DashboardPageProps {
   onNavigateToMap: () => void;
@@ -28,6 +28,10 @@ export default function DashboardPage({
   onNavigateToBusinesses,
   onNavigateToEvents
 }: DashboardPageProps) {
+  const { data: user } = useQuery<User>({
+    queryKey: ['/api/auth/user'],
+  });
+
   const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
     queryKey: ['/api/dashboard/stats'],
   });
@@ -59,7 +63,7 @@ export default function DashboardPage({
     <div className="flex flex-col h-full overflow-y-auto pb-16 lg:pb-4">
       {/* Header Stats */}
       <div className="p-3 bg-gradient-to-br from-primary/10 via-background to-secondary/5">
-        <h1 className="text-lg font-serif font-bold mb-2">Welcome Back!</h1>
+        <h1 className="text-lg font-serif font-bold mb-2">Welcome back {user?.firstName || ""}!</h1>
         
         <div className="grid grid-cols-3 gap-2">
           {statsLoading ? (
