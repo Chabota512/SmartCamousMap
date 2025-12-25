@@ -66,17 +66,21 @@ export function OperatingHoursDialog({ value, onChange }: OperatingHoursDialogPr
     setOpen(false);
   };
 
+  const isAnyDayOpen = DAYS.some(day => hours[day].open);
+
   return (
     <>
       <Button
         type="button"
         variant="outline"
         onClick={() => setOpen(true)}
-        className="w-full justify-start text-left font-normal"
+        className="w-full justify-start text-left font-normal min-h-9"
         data-testid="button-operating-hours"
       >
         <Clock className="mr-2 h-4 w-4" />
-        {value || "Set operating hours"}
+        <span className="truncate">
+          {value || "Set operating hours"}
+        </span>
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>

@@ -12,11 +12,26 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { OperatingHoursDialog } from "./OperatingHoursDialog";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { cn } from "@/lib/utils";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { useState } from "react";
 
 const BUSINESS_CATEGORIES = [
   "Accommodation",
@@ -817,6 +832,8 @@ interface BusinessFormProps {
 
 export function BusinessForm({ business, onSuccess }: BusinessFormProps) {
   const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
   const form = useForm<InsertBusiness>({
     resolver: zodResolver(insertBusinessSchema),
@@ -907,22 +924,78 @@ export function BusinessForm({ business, onSuccess }: BusinessFormProps) {
           control={form.control}
           name="category"
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="flex flex-col">
               <FormLabel>Category</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger data-testid="select-category">
-                    <SelectValue placeholder="Select a business category" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {BUSINESS_CATEGORIES.map((category) => (
-                    <SelectItem key={category} value={category} data-testid={`option-category-${category.toLowerCase().replace(/\s+/g, '-')}`}>
-                      {category}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                  <FormControl>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={open}
+                      className={cn(
+                        "w-full justify-between",
+                        !field.value && "text-muted-foreground"
+                      )}
+                      data-testid="button-category-select"
+                    >
+                      {field.value
+                        ? BUSINESS_CATEGORIES.find(
+                            (category) => category === field.value
+                          ) || field.value
+                        : "Select a business category"}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </FormControl>
+                </PopoverTrigger>
+                <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                  <Command>
+                    <CommandInput 
+                      placeholder="Search category..." 
+                      onValueChange={setSearch}
+                      data-testid="input-category-search"
+                    />
+                    <CommandList>
+                      <CommandEmpty className="py-2 px-4">
+                        <Button
+                          variant="ghost"
+                          className="w-full justify-start text-sm"
+                          onClick={() => {
+                            field.onChange(search);
+                            setOpen(false);
+                          }}
+                          data-testid="button-add-custom-category"
+                        >
+                          Add "{search}" as new category
+                        </Button>
+                      </CommandEmpty>
+                      <CommandGroup>
+                        {BUSINESS_CATEGORIES.map((category) => (
+                          <CommandItem
+                            key={category}
+                            value={category}
+                            onSelect={() => {
+                              field.onChange(category);
+                              setOpen(false);
+                            }}
+                            data-testid={`option-category-${category.toLowerCase().replace(/\s+/g, '-')}`}
+                          >
+                            <Check
+                              className={cn(
+                                "mr-2 h-4 w-4",
+                                category === field.value
+                                  ? "opacity-100"
+                                  : "opacity-0"
+                              )}
+                            />
+                            {category}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
               <FormMessage />
             </FormItem>
           )}
