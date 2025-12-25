@@ -8,9 +8,31 @@ import { RoomRatingDialog } from "@/components/RoomRatingDialog";
 import { AddLocationDialog } from "@/components/AddLocationDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { Building2, DoorOpen, Store } from "lucide-react";
+import { Building2, DoorOpen, Store, MapPin } from "lucide-react";
 import type { Location } from "@shared/schema";
 import { useAuth } from "@/hooks/useAuth";
+
+function getLocationIcon(type: 'building' | 'room' | 'business') {
+  switch (type) {
+    case 'building':
+      return <Building2 className="w-4 h-4" />;
+    case 'room':
+      return <DoorOpen className="w-4 h-4" />;
+    case 'business':
+      return <Store className="w-4 h-4" />;
+  }
+}
+
+function getLocationTypeLabel(type: 'building' | 'room' | 'business') {
+  switch (type) {
+    case 'building':
+      return 'Building';
+    case 'room':
+      return 'Room';
+    case 'business':
+      return 'Business';
+  }
+}
 
 export default function MapPage() {
   const mapRef = useRef<CampusMapHandle>(null);
@@ -140,23 +162,39 @@ export default function MapPage() {
             </div>
 
             {searchQuery && filteredLocations.length > 0 && (
-              <div className="bg-background/95 backdrop-blur-sm rounded-lg border shadow-lg p-3 text-sm">
-                <p className="text-muted-foreground font-medium">
-                  Found {filteredLocations.length} location{filteredLocations.length !== 1 ? 's' : ''}
-                </p>
-                <div className="mt-2 space-y-1 max-h-40 overflow-y-auto">
+              <div className="bg-background/95 backdrop-blur-sm rounded-lg border shadow-lg p-4 text-sm">
+                <div className="flex items-center gap-2 mb-3">
+                  <MapPin className="w-4 h-4 text-muted-foreground" />
+                  <p className="text-muted-foreground font-medium">
+                    Found {filteredLocations.length} location{filteredLocations.length !== 1 ? 's' : ''}
+                  </p>
+                </div>
+                <div className="space-y-2 max-h-48 overflow-y-auto">
                   {filteredLocations.slice(0, 5).map((loc) => (
                     <button
                       key={loc.id}
                       onClick={() => handleLocationClick(loc)}
-                      className="w-full text-left p-2 rounded hover:bg-muted/50 transition-colors"
+                      className="w-full text-left p-3 rounded-md hover:bg-muted/70 active:bg-muted transition-colors border border-transparent hover:border-border/50"
+                      data-testid={`result-location-${loc.id}`}
                     >
-                      <p className="font-medium text-sm">{loc.name}</p>
-                      <p className="text-xs text-muted-foreground">{loc.description}</p>
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <div className="flex items-center gap-2 flex-1">
+                          <div className="text-muted-foreground flex-shrink-0">
+                            {getLocationIcon(loc.type)}
+                          </div>
+                          <p className="font-semibold text-sm leading-tight">{loc.name}</p>
+                        </div>
+                        <Badge variant="secondary" className="flex-shrink-0 text-xs">
+                          {getLocationTypeLabel(loc.type)}
+                        </Badge>
+                      </div>
+                      {loc.description && (
+                        <p className="text-xs text-muted-foreground ml-6">{loc.description}</p>
+                      )}
                     </button>
                   ))}
                   {filteredLocations.length > 5 && (
-                    <p className="text-xs text-muted-foreground text-center pt-1">
+                    <p className="text-xs text-muted-foreground text-center pt-2 pb-1">
                       and {filteredLocations.length - 5} more...
                     </p>
                   )}
