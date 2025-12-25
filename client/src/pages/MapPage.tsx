@@ -110,14 +110,17 @@ export default function MapPage() {
     }
   }, []);
 
-  // When user location is obtained, fly the map to it
+  const [hasInitialCentered, setHasInitialCentered] = useState(false);
+
+  // When user location is obtained, fly the map to it ONLY ONCE
   useEffect(() => {
-    if (userLocation && mapRef.current) {
+    if (userLocation && mapRef.current && !hasInitialCentered) {
       mapRef.current.centerOnUser();
+      setHasInitialCentered(true);
       // Also update map center state to reflect current position
       setMapCenter(userLocation);
     }
-  }, [userLocation]);
+  }, [userLocation, hasInitialCentered]);
 
   // Save map center to localStorage whenever it changes
   useEffect(() => {
