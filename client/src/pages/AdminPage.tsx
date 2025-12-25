@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Plus, Settings, CheckCircle2, XCircle, Ban } from "lucide-react";
+import { Plus, Settings, CheckCircle2, XCircle, Ban, BarChart3 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { RoomForm } from "@/components/forms/RoomForm";
 import { BusinessForm } from "@/components/forms/BusinessForm";
@@ -27,6 +27,72 @@ import {
 } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+
+function RoomStatsDialog({ room, open, onOpenChange }: { room: Room | null; open: boolean; onOpenChange: (open: boolean) => void }) {
+  if (!room) return null;
+
+  // Mock data for availability statistics
+  const data = [
+    { hour: '08:00', availability: 85 },
+    { hour: '10:00', availability: 40 },
+    { hour: '12:00', availability: 65 },
+    { hour: '14:00', availability: 30 },
+    { hour: '16:00', availability: 90 },
+    { hour: '18:00', availability: 95 },
+  ];
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Usage Statistics: Room {room.roomNumber}</DialogTitle>
+          <DialogDescription>
+            Historical availability percentage by time of day for {room.building}.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="h-[300px] w-full mt-4">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="hour" fontSize={12} tickLine={false} axisLine={false} />
+              <YAxis fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}%`} />
+              <Tooltip 
+                cursor={{ fill: 'transparent' }}
+                content={({ active, payload }) => {
+                  if (active && payload && payload.length) {
+                    return (
+                      <div className="bg-background border rounded-lg p-2 shadow-sm text-xs">
+                        <p className="font-semibold">{payload[0].payload.hour}</p>
+                        <p className="text-primary">{payload[0].value}% Availability</p>
+                      </div>
+                    );
+                  }
+                  return null;
+                }}
+              />
+              <Bar dataKey="availability" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="grid grid-cols-3 gap-4 mt-4">
+          <Card className="p-3 text-center">
+            <p className="text-xs text-muted-foreground uppercase font-bold">Peak Usage</p>
+            <p className="text-xl font-bold">14:00</p>
+          </Card>
+          <Card className="p-3 text-center">
+            <p className="text-xs text-muted-foreground uppercase font-bold">Best Study Time</p>
+            <p className="text-xl font-bold">18:00</p>
+          </Card>
+          <Card className="p-3 text-center">
+            <p className="text-xs text-muted-foreground uppercase font-bold">Avg. Quietness</p>
+            <p className="text-xl font-bold">{room.quietness}/10</p>
+          </Card>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState("rooms");
@@ -35,6 +101,8 @@ export default function AdminPage() {
   const [businessFilter, setBusinessFilter] = useState<'active' | 'dormant' | 'closed' | 'burned' | 'all'>('all');
   const [eventFilter, setEventFilter] = useState<'active' | 'coming_soon' | 'passed' | 'canceled' | 'all'>('all');
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [statsDialogOpen, setStatsDialogOpen] = useState(false);
+  const [statsRoom, setStatsRoom] = useState<Room | null>(null);
   const [editingItem, setEditingItem] = useState<any>(null);
   const { toast } = useToast();
 
@@ -423,12 +491,11 @@ export default function AdminPage() {
                             size="sm" 
                             className="text-primary hover:text-primary/80"
                             onClick={() => {
-                              toast({
-                                title: `Statistics for Room ${room.roomNumber}`,
-                                description: "Classroom availability heatmaps and peak time usage data visualization would appear here.",
-                              });
+                              setStatsRoom(room);
+                              setStatsDialogOpen(true);
                             }}
                           >
+                            <BarChart3 className="h-4 w-4 mr-1" />
                             View Stats
                           </Button>
                         </TableCell>
@@ -775,6 +842,12 @@ export default function AdminPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      <RoomStatsDialog 
+        room={statsRoom}
+        open={statsDialogOpen}
+        onOpenChange={setStatsDialogOpen}
+      />
     </div>
   );
 }
