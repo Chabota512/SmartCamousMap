@@ -18,6 +18,7 @@ interface AuthModalProps {
 
 export function AuthModal({ open, onOpenChange }: AuthModalProps) {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [plainEmail, setPlainEmail] = useState("");
   const { toast } = useToast();
 
   const loginForm = useForm<LoginData>({
@@ -87,7 +88,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
   };
 
   const onSignupSubmit = (data: SignupData) => {
-    signupMutation.mutate(data);
+    signupMutation.mutate({ ...data, email: plainEmail });
   };
 
   return (
@@ -215,6 +216,8 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                   placeholder="you@example.com"
                   data-testid="input-signup-email"
                   autoComplete="off"
+                  value={plainEmail}
+                  onChange={(e) => setPlainEmail(e.target.value)}
                   className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 />
               </div>
