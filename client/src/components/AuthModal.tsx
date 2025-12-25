@@ -179,6 +179,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                         <Input
                           placeholder="John"
                           data-testid="input-firstname"
+                          autoComplete="off"
                           {...field}
                         />
                       </FormControl>
@@ -197,6 +198,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                         <Input
                           placeholder="Doe"
                           data-testid="input-lastname"
+                          autoComplete="off"
                           {...field}
                         />
                       </FormControl>
@@ -217,6 +219,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                         type="email"
                         placeholder="you@example.com"
                         data-testid="input-signup-email"
+                        autoComplete="off"
                         {...field}
                       />
                     </FormControl>
