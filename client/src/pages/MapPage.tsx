@@ -1,14 +1,21 @@
 import { useState, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CampusMap, MapLocation, CampusMapHandle } from "@/components/CampusMap";
+import { CampusMap, MapLocation, CampusMapHandle, RouteData } from "@/components/CampusMap";
 import { SearchBar } from "@/components/SearchBar";
 import { MapControls } from "@/components/MapControls";
 import { LocationDetailSheet } from "@/components/LocationDetailSheet";
+import { DirectionsPanel } from "@/components/DirectionsPanel";
 import { RoomRatingDialog } from "@/components/RoomRatingDialog";
 import { AddLocationDialog } from "@/components/AddLocationDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { Building2, DoorOpen, Store, MapPin } from "lucide-react";
+import { Building2, DoorOpen, Store, MapPin, Info } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import type { Location } from "@shared/schema";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -49,6 +56,8 @@ export default function MapPage() {
   const [selectedTypes, setSelectedTypes] = useState(
     new Set<'building' | 'room' | 'business'>(['building', 'room', 'business'])
   );
+  const [showDirections, setShowDirections] = useState(false);
+  const [routeData, setRouteData] = useState<RouteData | null>(null);
 
   const { data: locations = [], isLoading } = useQuery<Location[]>({
     queryKey: ['/api/locations'],
@@ -128,6 +137,9 @@ export default function MapPage() {
   const handleLocationClick = (location: MapLocation) => {
     setSelectedLocation(location);
     setSheetOpen(true);
+    setShowDirections(false);
+    setRouteData(null);
+    mapRef.current?.clearDirections();
   };
 
   const handleRateRoom = () => {
@@ -139,6 +151,21 @@ export default function MapPage() {
     if (user?.role === 'admin') {
       setClickedCoordinates(coordinates);
       setAddLocationDialogOpen(true);
+    }
+  };
+
+  const handleGetDirections = async () => {
+    if (!selectedLocation || !mapRef.current) return;
+    
+    const data = await mapRef.current.getDirections(
+      userLocation || mapCenter || [0, 0],
+      selectedLocation.coordinates
+    );
+    
+    if (data) {
+      setRouteData(data);
+      setShowDirections(true);
+      setSheetOpen(false);
     }
   };
 
@@ -180,35 +207,67 @@ export default function MapPage() {
         </div>
       ) : (
         <>
-          <div className="absolute top-4 left-4 right-20 z-[1000] space-y-2">
+          <div className="absolute top-4 left-4 right-20 z-[1000] space-y-2 max-w-md">
             <SearchBar onSearch={setSearchQuery} />
             
-            <div className="flex gap-2 flex-wrap">
+            <div className="flex gap-2 flex-wrap items-center">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="secondary" size="sm" className="h-6 rounded-full shadow-sm bg-background/95 backdrop-blur-sm text-xs px-2">
+                    <Info className="h-3 w-3 mr-1" />
+                    Legend
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-56 p-3">
+                  <div className="space-y-3">
+                    <h4 className="font-semibold text-sm border-b pb-1">Map Legend</h4>
+                    <div className="grid gap-2">
+                      <div className="flex items-center gap-2">
+                        <div className="h-3 w-3 rounded-full bg-[#10b981]" />
+                        <span className="text-xs">Free / Available</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="h-3 w-3 rounded-full bg-[#ef4444]" />
+                        <span className="text-xs">Occupied / Busy</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="h-3 w-3 rounded-full bg-[#a855f7]" />
+                        <span className="text-xs">Business / Store</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="h-3 w-3 rounded-full bg-[#9ca3af]" />
+                        <span className="text-xs">Unknown / Closed</span>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+
               <Badge
                 variant={selectedTypes.has('building') ? 'default' : 'outline'}
-                className="toggle-elevate cursor-pointer"
+                className="toggle-elevate cursor-pointer text-[10px] h-5"
                 onClick={() => toggleType('building')}
                 data-testid="filter-building"
               >
-                <Building2 className="w-3 h-3 mr-1" />
+                <Building2 className="w-2.5 h-2.5 mr-1" />
                 Buildings
               </Badge>
               <Badge
                 variant={selectedTypes.has('room') ? 'default' : 'outline'}
-                className="toggle-elevate cursor-pointer"
+                className="toggle-elevate cursor-pointer text-[10px] h-5"
                 onClick={() => toggleType('room')}
                 data-testid="filter-room"
               >
-                <DoorOpen className="w-3 h-3 mr-1" />
+                <DoorOpen className="w-2.5 h-2.5 mr-1" />
                 Rooms
               </Badge>
               <Badge
                 variant={selectedTypes.has('business') ? 'default' : 'outline'}
-                className="toggle-elevate cursor-pointer"
+                className="toggle-elevate cursor-pointer text-[10px] h-5"
                 onClick={() => toggleType('business')}
                 data-testid="filter-business"
               >
-                <Store className="w-3 h-3 mr-1" />
+                <Store className="w-2.5 h-2.5 mr-1" />
                 Businesses
               </Badge>
             </div>
@@ -330,16 +389,21 @@ export default function MapPage() {
         open={sheetOpen}
         onOpenChange={setSheetOpen}
         location={selectedLocation}
-        onNavigate={() => {
-          if (selectedLocation && mapRef.current) {
-            mapRef.current.getDirections(
-              userLocation || mapCenter || [0, 0],
-              selectedLocation.coordinates
-            );
-            setSheetOpen(false);
+        onNavigate={handleGetDirections}
+        onRate={selectedLocation?.type === 'room' ? handleRateRoom : undefined}
+      />
+
+      <DirectionsPanel 
+        open={showDirections}
+        onOpenChange={(open) => {
+          setShowDirections(open);
+          if (!open) {
+            setRouteData(null);
+            mapRef.current?.clearDirections();
           }
         }}
-        onRate={selectedLocation?.type === 'room' ? handleRateRoom : undefined}
+        destination={selectedLocation}
+        routeData={routeData}
       />
 
       {selectedLocation?.type === 'room' && (

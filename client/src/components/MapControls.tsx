@@ -30,7 +30,7 @@ export function MapControls({ onZoomIn, onZoomOut, onLocate, onLayerSwitch }: Ma
   };
 
   return (
-    <div className="absolute top-20 right-4 z-[1000] flex flex-col gap-2">
+    <div className="absolute top-24 right-4 z-[1000] flex flex-col gap-2 sm:top-20">
       {onLayerSwitch && (
         <Button
           size="icon"
