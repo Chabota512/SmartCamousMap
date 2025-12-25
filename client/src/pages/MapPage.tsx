@@ -87,6 +87,13 @@ export default function MapPage() {
     }
   }, []);
 
+  // When user location is obtained, fly the map to it
+  useEffect(() => {
+    if (userLocation && mapRef.current) {
+      mapRef.current.centerOnUser();
+    }
+  }, [userLocation]);
+
   const mapLocations: MapLocation[] = locations.map(loc => ({
     id: loc.id,
     name: loc.name,
