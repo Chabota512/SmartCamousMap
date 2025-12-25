@@ -330,7 +330,15 @@ export default function MapPage() {
         open={sheetOpen}
         onOpenChange={setSheetOpen}
         location={selectedLocation}
-        onNavigate={() => console.log('Navigate to', selectedLocation?.name)}
+        onNavigate={() => {
+          if (selectedLocation && mapRef.current) {
+            mapRef.current.getDirections(
+              userLocation || mapCenter || [0, 0],
+              selectedLocation.coordinates
+            );
+            setSheetOpen(false);
+          }
+        }}
         onRate={selectedLocation?.type === 'room' ? handleRateRoom : undefined}
       />
 
