@@ -92,6 +92,7 @@ export function BusinessForm({ business, onSuccess }: BusinessFormProps) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/businesses"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/my-business"] });
       toast({
         title: "Success",
         description: business ? "Business updated successfully" : "Business created successfully",
