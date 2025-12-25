@@ -128,7 +128,7 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         center: [center[1], center[0]], // Mapbox uses [lng, lat]
         zoom: zoom,
         attributionControl: true,
-        maxZoom: 22, // Allow very close zoom for precise pinning
+        maxZoom: 24, // Increased from 22 to 24 for deeper zoom capacity
         minZoom: 2,
         antialias: true, // Smoother rendering
         fadeDuration: 300, // Smooth transitions
