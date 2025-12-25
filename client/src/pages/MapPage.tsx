@@ -30,7 +30,7 @@ export default function MapPage() {
 
   const { data: locations = [], isLoading } = useQuery<Location[]>({
     queryKey: ['/api/locations'],
-    refetchInterval: 5000, // Poll every 5 seconds for real-time updates
+    refetchInterval: 10000, // Poll every 10 seconds to optimize bandwidth on mobile
   });
 
   // Set default map center without requesting location automatically
