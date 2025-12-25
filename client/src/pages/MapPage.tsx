@@ -157,10 +157,10 @@ export default function MapPage() {
   const handleGetDirections = async () => {
     if (!selectedLocation || !mapRef.current) return;
     
-    const data = await mapRef.current.getDirections(
+    const data = (await mapRef.current.getDirections(
       userLocation || mapCenter || [0, 0],
       selectedLocation.coordinates
-    );
+    )) as RouteData | null;
     
     if (data) {
       setRouteData(data);
@@ -403,7 +403,7 @@ export default function MapPage() {
           }
         }}
         destination={selectedLocation}
-        routeData={routeData}
+        routeData={routeData || undefined}
       />
 
       {selectedLocation?.type === 'room' && (
