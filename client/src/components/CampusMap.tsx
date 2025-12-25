@@ -388,7 +388,7 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
 
                 try {
                   const response = await fetch(
-                    `https://api.mapbox.com/directions/v5/mapbox/walking/${actualFrom[1]},${actualFrom[0]};${to[1]},${to[0]}?geometries=geojson&steps=true&access_token=${mapboxgl.accessToken}`
+                    `https://api.mapbox.com/directions/v5/mapbox/walking/${actualFrom[1]},${actualFrom[0]};${to[1]},${to[0]}?geometries=geojson&steps=true&overview=full&annotations=distance,duration&access_token=${mapboxgl.accessToken}`
                   );
                   const data = await response.json();
 
@@ -402,6 +402,9 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
                     }
                     if (map.current!.getLayer(directionsLayerId)) {
                       map.current!.removeLayer(directionsLayerId);
+                    }
+                    if (map.current!.getLayer(`${directionsLayerId}-casing`)) {
+                      map.current!.removeLayer(`${directionsLayerId}-casing`);
                     }
                     if (map.current!.getSource(directionsLayerId)) {
                       map.current!.removeSource(directionsLayerId);
@@ -417,8 +420,9 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
                       },
                     });
 
+                    // Add a casing for that "Google Maps" glow/border effect
                     map.current!.addLayer({
-                      id: directionsLayerId,
+                      id: `${directionsLayerId}-casing`,
                       type: 'line',
                       source: directionsLayerId,
                       layout: {
@@ -426,9 +430,9 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
                         'line-cap': 'round',
                       },
                       paint: {
-                        'line-color': '#3b82f6',
-                        'line-width': 5,
-                        'line-opacity': 0.8,
+                        'line-color': '#1a73e8',
+                        'line-width': 12,
+                        'line-opacity': 0.2,
                       },
                     });
 
@@ -442,10 +446,23 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
                       },
                       paint: {
                         'line-color': '#ffffff',
-                        'line-width': 7,
-                        'line-opacity': 0.4,
+                        'line-width': 8,
                       },
                     }, directionsLayerId);
+
+                    map.current!.addLayer({
+                      id: directionsLayerId,
+                      type: 'line',
+                      source: directionsLayerId,
+                      layout: {
+                        'line-join': 'round',
+                        'line-cap': 'round',
+                      },
+                      paint: {
+                        'line-color': '#4285F4',
+                        'line-width': 5,
+                      },
+                    });
 
                     const bounds = new mapboxgl.LngLatBounds();
                     geometry.coordinates.forEach((coord: number[]) => {
@@ -502,6 +519,9 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         if (!map.current) return;
         if (map.current.getLayer(`${directionsLayerId}-outline`)) {
           map.current.removeLayer(`${directionsLayerId}-outline`);
+        }
+        if (map.current.getLayer(`${directionsLayerId}-casing`)) {
+          map.current.removeLayer(`${directionsLayerId}-casing`);
         }
         if (map.current.getLayer(directionsLayerId)) {
           map.current.removeLayer(directionsLayerId);
