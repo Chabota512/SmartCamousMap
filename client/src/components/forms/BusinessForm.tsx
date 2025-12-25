@@ -13,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { OperatingHoursDialog } from "./OperatingHoursDialog";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -932,12 +933,11 @@ export function BusinessForm({ business, onSuccess }: BusinessFormProps) {
           name="hours"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Hours</FormLabel>
+              <FormLabel>Operating Hours</FormLabel>
               <FormControl>
-                <Input 
-                  placeholder="Mon-Fri: 7am-9pm" 
-                  {...field} 
-                  data-testid="input-hours"
+                <OperatingHoursDialog 
+                  value={field.value}
+                  onChange={field.onChange}
                 />
               </FormControl>
               <FormMessage />
