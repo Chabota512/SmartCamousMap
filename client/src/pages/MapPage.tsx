@@ -372,14 +372,16 @@ export default function MapPage() {
             )}
           </div>
 
-          <div className="absolute top-24 right-4 z-[1000] sm:top-20">
-            <MapControls
-              onZoomIn={() => mapRef.current?.zoomIn()}
-              onZoomOut={() => mapRef.current?.zoomOut()}
-              onLocate={() => mapRef.current?.centerOnUser()}
-              onLayerSwitch={() => mapRef.current?.switchLayer()}
-            />
-          </div>
+          {!sheetOpen && !showDirections && (
+            <div className="absolute top-24 right-4 z-[1000] sm:top-20">
+              <MapControls
+                onZoomIn={() => mapRef.current?.zoomIn()}
+                onZoomOut={() => mapRef.current?.zoomOut()}
+                onLocate={() => mapRef.current?.centerOnUser()}
+                onLayerSwitch={() => mapRef.current?.switchLayer()}
+              />
+            </div>
+          )}
 
           <CampusMap
             ref={mapRef}
