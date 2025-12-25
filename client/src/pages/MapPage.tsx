@@ -114,6 +114,8 @@ export default function MapPage() {
   useEffect(() => {
     if (userLocation && mapRef.current) {
       mapRef.current.centerOnUser();
+      // Also update map center state to reflect current position
+      setMapCenter(userLocation);
     }
   }, [userLocation]);
 
@@ -157,10 +159,11 @@ export default function MapPage() {
   const handleGetDirections = async () => {
     if (!selectedLocation || !mapRef.current) return;
     
-    const data = (await mapRef.current.getDirections(
+    // Use unknown as intermediate step to avoid direct void to RouteData | null conversion error
+    const data = (await (mapRef.current.getDirections(
       userLocation || mapCenter || [0, 0],
       selectedLocation.coordinates
-    )) as RouteData | null;
+    ) as unknown)) as RouteData | null;
     
     if (data) {
       setRouteData(data);
