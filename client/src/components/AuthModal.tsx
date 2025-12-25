@@ -225,7 +225,11 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                         type="email"
                         placeholder="you@example.com"
                         data-testid="input-signup-email"
-                        {...field}
+                        value={field.value ?? ""}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        disabled={field.disabled}
+                        name={field.name}
                       />
                     </FormControl>
                     <FormMessage />
