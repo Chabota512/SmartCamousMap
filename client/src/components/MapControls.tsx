@@ -30,49 +30,49 @@ export function MapControls({ onZoomIn, onZoomOut, onLocate, onLayerSwitch }: Ma
   };
 
   return (
-    <div className="absolute top-24 right-4 z-[1000] flex flex-col gap-2 sm:top-20">
+    <div className="flex flex-col gap-3">
       {onLayerSwitch && (
         <Button
           size="icon"
           variant="secondary"
-          className="rounded-full shadow-lg bg-background hover:bg-background/90 active:scale-95 transition-transform"
+          className="rounded-xl shadow-md bg-background/95 backdrop-blur-sm hover:bg-background active-elevate-2 transition-all border border-primary/10"
           onClick={handleLayerSwitch}
           data-testid="button-layer-switch"
         >
-          <Layers className="h-5 w-5" />
+          <Layers className="h-4 w-4 text-primary" />
         </Button>
       )}
       
-      <div className="flex flex-col gap-1 bg-background rounded-full shadow-lg p-1">
+      <div className="flex flex-col bg-background/95 backdrop-blur-sm rounded-xl shadow-md border border-primary/10 overflow-hidden">
         <Button
           size="icon"
           variant="ghost"
-          className="rounded-full h-10 w-10 hover:bg-muted active:scale-95 transition-transform"
+          className="h-9 w-9 hover:bg-primary/5 active-elevate-2 transition-all rounded-none"
           onClick={handleZoomIn}
           data-testid="button-zoom-in"
         >
-          <Plus className="h-5 w-5" />
+          <Plus className="h-4 w-4 text-primary" />
         </Button>
-        <div className="h-px bg-border mx-2" />
+        <div className="h-px bg-primary/10 mx-1.5" />
         <Button
           size="icon"
           variant="ghost"
-          className="rounded-full h-10 w-10 hover:bg-muted active:scale-95 transition-transform"
+          className="h-9 w-9 hover:bg-primary/5 active-elevate-2 transition-all rounded-none"
           onClick={handleZoomOut}
           data-testid="button-zoom-out"
         >
-          <Minus className="h-5 w-5" />
+          <Minus className="h-4 w-4 text-primary" />
         </Button>
       </div>
       
       <Button
         size="icon"
-        variant="secondary"
-        className="rounded-full shadow-lg bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 transition-transform"
+        variant="default"
+        className="rounded-xl shadow-md bg-primary text-primary-foreground hover:bg-primary active-elevate-2 transition-all"
         onClick={handleLocate}
         data-testid="button-locate"
       >
-        <Locate className="h-5 w-5" />
+        <Locate className="h-4 w-4" />
       </Button>
     </div>
   );

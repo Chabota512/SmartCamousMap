@@ -216,33 +216,33 @@ export default function MapPage() {
           <div className="absolute top-4 left-4 right-20 z-[1000] space-y-2 max-w-md">
             <SearchBar onSearch={setSearchQuery} />
             
-            <div className="flex gap-2 flex-wrap items-center">
+            <div className="flex gap-1.5 flex-wrap items-center">
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="secondary" size="sm" className="h-6 rounded-full shadow-sm bg-background/95 backdrop-blur-sm text-xs px-2">
-                    <Info className="h-3 w-3 mr-1" />
+                  <Button variant="secondary" size="sm" className="h-5 rounded-md shadow-sm bg-background/95 backdrop-blur-sm text-[10px] px-2 border border-primary/10">
+                    <Info className="h-3 w-3 mr-1 text-primary" />
                     Legend
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-56 p-3">
-                  <div className="space-y-3">
-                    <h4 className="font-semibold text-sm border-b pb-1">Map Legend</h4>
-                    <div className="grid gap-2">
+                <PopoverContent className="w-48 p-2 rounded-xl">
+                  <div className="space-y-2">
+                    <h4 className="font-bold text-xs border-b pb-1">Map Legend</h4>
+                    <div className="grid gap-1.5">
                       <div className="flex items-center gap-2">
-                        <div className="h-3 w-3 rounded-full bg-[#10b981]" />
-                        <span className="text-xs">Free / Available</span>
+                        <div className="h-2.5 w-2.5 rounded-full bg-[#10b981]" />
+                        <span className="text-[10px] font-medium">Free / Available</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <div className="h-3 w-3 rounded-full bg-[#ef4444]" />
-                        <span className="text-xs">Occupied / Busy</span>
+                        <div className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" />
+                        <span className="text-[10px] font-medium">Occupied / Busy</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <div className="h-3 w-3 rounded-full bg-[#a855f7]" />
-                        <span className="text-xs">Business / Store</span>
+                        <div className="h-2.5 w-2.5 rounded-full bg-[#a855f7]" />
+                        <span className="text-[10px] font-medium">Business / Store</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <div className="h-3 w-3 rounded-full bg-[#9ca3af]" />
-                        <span className="text-xs">Unknown / Closed</span>
+                        <div className="h-2.5 w-2.5 rounded-full bg-[#9ca3af]" />
+                        <span className="text-[10px] font-medium">Unknown / Closed</span>
                       </div>
                     </div>
                   </div>
@@ -251,7 +251,7 @@ export default function MapPage() {
 
               <Badge
                 variant={selectedTypes.has('building') ? 'default' : 'outline'}
-                className="toggle-elevate cursor-pointer text-[10px] h-5"
+                className="toggle-elevate cursor-pointer text-[9px] h-5 rounded-md border-primary/10"
                 onClick={() => toggleType('building')}
                 data-testid="filter-building"
               >
@@ -260,7 +260,7 @@ export default function MapPage() {
               </Badge>
               <Badge
                 variant={selectedTypes.has('room') ? 'default' : 'outline'}
-                className="toggle-elevate cursor-pointer text-[10px] h-5"
+                className="toggle-elevate cursor-pointer text-[9px] h-5 rounded-md border-primary/10"
                 onClick={() => toggleType('room')}
                 data-testid="filter-room"
               >
@@ -269,7 +269,7 @@ export default function MapPage() {
               </Badge>
               <Badge
                 variant={selectedTypes.has('business') ? 'default' : 'outline'}
-                className="toggle-elevate cursor-pointer text-[10px] h-5"
+                className="toggle-elevate cursor-pointer text-[9px] h-5 rounded-md border-primary/10"
                 onClick={() => toggleType('business')}
                 data-testid="filter-business"
               >
@@ -372,12 +372,14 @@ export default function MapPage() {
             )}
           </div>
 
-          <MapControls
-            onZoomIn={() => mapRef.current?.zoomIn()}
-            onZoomOut={() => mapRef.current?.zoomOut()}
-            onLocate={() => mapRef.current?.centerOnUser()}
-            onLayerSwitch={() => mapRef.current?.switchLayer()}
-          />
+          <div className="absolute top-24 right-4 z-[1000] sm:top-20">
+            <MapControls
+              onZoomIn={() => mapRef.current?.zoomIn()}
+              onZoomOut={() => mapRef.current?.zoomOut()}
+              onLocate={() => mapRef.current?.centerOnUser()}
+              onLayerSwitch={() => mapRef.current?.switchLayer()}
+            />
+          </div>
 
           <CampusMap
             ref={mapRef}
