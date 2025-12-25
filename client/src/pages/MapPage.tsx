@@ -7,6 +7,8 @@ import { LocationDetailSheet } from "@/components/LocationDetailSheet";
 import { RoomRatingDialog } from "@/components/RoomRatingDialog";
 import { AddLocationDialog } from "@/components/AddLocationDialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import { Building2, DoorOpen, Store } from "lucide-react";
 import type { Location } from "@shared/schema";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -22,6 +24,9 @@ export default function MapPage() {
   const [userLocation, setUserLocation] = useState<[number, number] | undefined>(undefined);
   const [mapCenter, setMapCenter] = useState<[number, number] | undefined>(undefined);
   const [isGettingLocation, setIsGettingLocation] = useState(true);
+  const [selectedTypes, setSelectedTypes] = useState(
+    new Set<'building' | 'room' | 'business'>(['building', 'room', 'business'])
+  );
 
   const { data: locations = [], isLoading } = useQuery<Location[]>({
     queryKey: ['/api/locations'],
@@ -57,22 +62,36 @@ export default function MapPage() {
   };
 
   const handleMapClick = (coordinates: [number, number]) => {
-    if (user?.isAdmin) {
+    if (user?.role === 'admin') {
       setClickedCoordinates(coordinates);
       setAddLocationDialogOpen(true);
     }
   };
 
-  const filteredLocations = searchQuery.trim()
-    ? mapLocations.filter(loc => {
-        const query = searchQuery.toLowerCase();
-        return (
-          loc.name.toLowerCase().includes(query) ||
-          loc.description?.toLowerCase().includes(query) ||
-          loc.type.toLowerCase().includes(query)
-        );
-      })
-    : mapLocations;
+  const toggleType = (type: 'building' | 'room' | 'business') => {
+    const newTypes = new Set(selectedTypes);
+    if (newTypes.has(type)) {
+      newTypes.delete(type);
+    } else {
+      newTypes.add(type);
+    }
+    setSelectedTypes(newTypes);
+  };
+
+  const filteredLocations = mapLocations.filter(loc => {
+    const matchesType = selectedTypes.has(loc.type);
+    
+    if (!matchesType) return false;
+    
+    if (!searchQuery.trim()) return true;
+    
+    const query = searchQuery.toLowerCase();
+    return (
+      loc.name.toLowerCase().includes(query) ||
+      loc.description?.toLowerCase().includes(query) ||
+      loc.type.toLowerCase().includes(query)
+    );
+  });
 
   return (
     <div className="h-full w-full relative pb-20">
@@ -89,6 +108,37 @@ export default function MapPage() {
         <>
           <div className="absolute top-4 left-4 right-20 z-[1000] space-y-2">
             <SearchBar onSearch={setSearchQuery} />
+            
+            <div className="flex gap-2 flex-wrap">
+              <Badge
+                variant={selectedTypes.has('building') ? 'default' : 'outline'}
+                className="toggle-elevate cursor-pointer"
+                onClick={() => toggleType('building')}
+                data-testid="filter-building"
+              >
+                <Building2 className="w-3 h-3 mr-1" />
+                Buildings
+              </Badge>
+              <Badge
+                variant={selectedTypes.has('room') ? 'default' : 'outline'}
+                className="toggle-elevate cursor-pointer"
+                onClick={() => toggleType('room')}
+                data-testid="filter-room"
+              >
+                <DoorOpen className="w-3 h-3 mr-1" />
+                Rooms
+              </Badge>
+              <Badge
+                variant={selectedTypes.has('business') ? 'default' : 'outline'}
+                className="toggle-elevate cursor-pointer"
+                onClick={() => toggleType('business')}
+                data-testid="filter-business"
+              >
+                <Store className="w-3 h-3 mr-1" />
+                Businesses
+              </Badge>
+            </div>
+
             {searchQuery && filteredLocations.length > 0 && (
               <div className="bg-background/95 backdrop-blur-sm rounded-lg border shadow-lg p-3 text-sm">
                 <p className="text-muted-foreground font-medium">
@@ -133,7 +183,7 @@ export default function MapPage() {
             center={mapCenter}
             userLocation={userLocation}
             onLocationClick={handleLocationClick}
-            adminMode={user?.isAdmin || false}
+            adminMode={user?.role === 'admin' || false}
             onMapClick={handleMapClick}
           />
         </>
@@ -157,7 +207,7 @@ export default function MapPage() {
         />
       )}
 
-      {user?.isAdmin && (
+      {user?.role === 'admin' && (
         <AddLocationDialog
           open={addLocationDialogOpen}
           onOpenChange={setAddLocationDialogOpen}
