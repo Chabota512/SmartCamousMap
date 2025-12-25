@@ -642,7 +642,7 @@ export default function AdminPage() {
                         const today = new Date();
                         return eventDate < today;
                       }
-                      return e.status === eventFilter;
+                      return (e.status as string) === eventFilter;
                     }).map((event) => (
                       <TableRow key={event.id}>
                         <TableCell className="font-medium">
