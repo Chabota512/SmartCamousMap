@@ -37,6 +37,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
       firstName: "",
       lastName: "",
       role: "user",
+      profileImageUrl: undefined,
     },
     mode: "onChange",
   });
@@ -178,7 +179,11 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                         <Input
                           placeholder="John"
                           data-testid="input-firstname"
-                          {...field}
+                          value={field.value ?? ""}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          disabled={field.disabled}
+                          name={field.name}
                         />
                       </FormControl>
                       <FormMessage />
@@ -196,7 +201,11 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                         <Input
                           placeholder="Doe"
                           data-testid="input-lastname"
-                          {...field}
+                          value={field.value ?? ""}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          disabled={field.disabled}
+                          name={field.name}
                         />
                       </FormControl>
                       <FormMessage />
@@ -204,6 +213,25 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                   )}
                 />
               </div>
+
+              <FormField
+                control={signupForm.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="email"
+                        placeholder="you@example.com"
+                        data-testid="input-signup-email"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <FormField
                 control={signupForm.control}
