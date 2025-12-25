@@ -139,7 +139,17 @@ export function DirectionsPanel({
             </Card>
           </div>
 
-          <Button size="lg" className="w-full h-14 text-lg font-bold shadow-xl rounded-2xl bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-start-navigation">
+          <Button 
+            size="lg" 
+            className="w-full h-14 text-lg font-bold shadow-xl rounded-2xl bg-blue-600 hover:bg-blue-700 text-white" 
+            data-testid="button-start-navigation"
+            onClick={() => {
+              if (steps.length > 0) {
+                setCurrentStepIndex(0);
+                speak(steps[0].instruction);
+              }
+            }}
+          >
             <Navigation className="h-5 w-5 mr-3 fill-current" />
             START NAVIGATION
           </Button>
