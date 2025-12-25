@@ -213,72 +213,76 @@ export default function MapPage() {
         </div>
       ) : (
         <>
-          <div className="absolute top-4 left-4 right-20 z-[1000] space-y-2 max-w-md">
-            <SearchBar onSearch={setSearchQuery} />
-            
-            <div className="flex gap-1.5 flex-wrap items-center">
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="secondary" size="sm" className="h-5 rounded-md shadow-sm bg-background/95 backdrop-blur-sm text-[10px] px-2 border border-primary/10">
-                    <Info className="h-3 w-3 mr-1 text-primary" />
-                    Legend
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-48 p-2 rounded-xl">
-                  <div className="space-y-2">
-                    <h4 className="font-bold text-xs border-b pb-1">Map Legend</h4>
-                    <div className="grid gap-1.5">
-                      <div className="flex items-center gap-2">
-                        <div className="h-2.5 w-2.5 rounded-full bg-[#10b981]" />
-                        <span className="text-[10px] font-medium">Free / Available</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" />
-                        <span className="text-[10px] font-medium">Occupied / Busy</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="h-2.5 w-2.5 rounded-full bg-[#a855f7]" />
-                        <span className="text-[10px] font-medium">Business / Store</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="h-2.5 w-2.5 rounded-full bg-[#9ca3af]" />
-                        <span className="text-[10px] font-medium">Unknown / Closed</span>
+          {!sheetOpen && !showDirections && (
+            <div className="absolute top-4 left-4 right-20 z-[1000] space-y-2 max-w-md">
+              <SearchBar onSearch={setSearchQuery} />
+              
+              <div className="flex gap-1.5 flex-wrap items-center">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="secondary" size="sm" className="h-5 rounded-md shadow-sm bg-background/95 backdrop-blur-sm text-[10px] px-2 border border-primary/10">
+                      <Info className="h-3 w-3 mr-1 text-primary" />
+                      Legend
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-48 p-2 rounded-xl">
+                    <div className="space-y-2">
+                      <h4 className="font-bold text-xs border-b pb-1">Map Legend</h4>
+                      <div className="grid gap-1.5">
+                        <div className="flex items-center gap-2">
+                          <div className="h-2.5 w-2.5 rounded-full bg-[#10b981]" />
+                          <span className="text-[10px] font-medium">Free / Available</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" />
+                          <span className="text-[10px] font-medium">Occupied / Busy</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="h-2.5 w-2.5 rounded-full bg-[#a855f7]" />
+                          <span className="text-[10px] font-medium">Business / Store</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="h-2.5 w-2.5 rounded-full bg-[#9ca3af]" />
+                          <span className="text-[10px] font-medium">Unknown / Closed</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
+                  </PopoverContent>
+                </Popover>
 
-              <Badge
-                variant={selectedTypes.has('building') ? 'default' : 'outline'}
-                className="toggle-elevate cursor-pointer text-[9px] h-5 rounded-md border-primary/10"
-                onClick={() => toggleType('building')}
-                data-testid="filter-building"
-              >
-                <Building2 className="w-2.5 h-2.5 mr-1" />
-                Buildings
-              </Badge>
-              <Badge
-                variant={selectedTypes.has('room') ? 'default' : 'outline'}
-                className="toggle-elevate cursor-pointer text-[9px] h-5 rounded-md border-primary/10"
-                onClick={() => toggleType('room')}
-                data-testid="filter-room"
-              >
-                <DoorOpen className="w-2.5 h-2.5 mr-1" />
-                Rooms
-              </Badge>
-              <Badge
-                variant={selectedTypes.has('business') ? 'default' : 'outline'}
-                className="toggle-elevate cursor-pointer text-[9px] h-5 rounded-md border-primary/10"
-                onClick={() => toggleType('business')}
-                data-testid="filter-business"
-              >
-                <Store className="w-2.5 h-2.5 mr-1" />
-                Businesses
-              </Badge>
+                <Badge
+                  variant={selectedTypes.has('building') ? 'default' : 'outline'}
+                  className="toggle-elevate cursor-pointer text-[9px] h-5 rounded-md border-primary/10"
+                  onClick={() => toggleType('building')}
+                  data-testid="filter-building"
+                >
+                  <Building2 className="w-2.5 h-2.5 mr-1" />
+                  Buildings
+                </Badge>
+                <Badge
+                  variant={selectedTypes.has('room') ? 'default' : 'outline'}
+                  className="toggle-elevate cursor-pointer text-[9px] h-5 rounded-md border-primary/10"
+                  onClick={() => toggleType('room')}
+                  data-testid="filter-room"
+                >
+                  <DoorOpen className="w-2.5 h-2.5 mr-1" />
+                  Rooms
+                </Badge>
+                <Badge
+                  variant={selectedTypes.has('business') ? 'default' : 'outline'}
+                  className="toggle-elevate cursor-pointer text-[9px] h-5 rounded-md border-primary/10"
+                  onClick={() => toggleType('business')}
+                  data-testid="filter-business"
+                >
+                  <Store className="w-2.5 h-2.5 mr-1" />
+                  Businesses
+                </Badge>
+              </div>
             </div>
+          )}
 
-            {searchQuery && filteredLocations.length > 0 && (
+          {searchQuery && filteredLocations.length > 0 && (
+            <div className="absolute top-4 left-4 right-20 z-[1000] space-y-2 max-w-md mt-20">
               <div className="bg-background/95 backdrop-blur-sm rounded-lg border shadow-lg overflow-hidden">
                 <div className="bg-muted/50 px-4 py-3 border-b flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-muted-foreground" />
@@ -363,14 +367,16 @@ export default function MapPage() {
                   )}
                 </div>
               </div>
-            )}
-            {searchQuery && filteredLocations.length === 0 && (
+            </div>
+          )}
+          {searchQuery && filteredLocations.length === 0 && (
+            <div className="absolute top-4 left-4 right-20 z-[1000] space-y-2 max-w-md mt-20">
               <div className="bg-background/95 backdrop-blur-sm rounded-lg border shadow-lg p-4 text-center">
                 <MapPin className="w-5 h-5 text-muted-foreground mx-auto mb-2 opacity-50" />
                 <p className="text-sm text-muted-foreground">No locations found matching "{searchQuery}"</p>
               </div>
-            )}
-          </div>
+            </div>
+          )}
 
           {!sheetOpen && !showDirections && (
             <div className="absolute top-24 right-4 z-[1000] sm:top-20">
