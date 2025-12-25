@@ -3,34 +3,69 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Store, Edit, Plus, AlertCircle, CheckCircle, Clock, XCircle, Ban } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { Store, Edit, Plus, AlertCircle, CheckCircle, Clock, XCircle, Ban, Trash2 } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { BusinessForm } from "@/components/forms/BusinessForm";
 import { EmptyState } from "@/components/EmptyState";
 import { useState } from "react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import type { Business } from "@shared/schema";
 
 export default function MyBusinessPage() {
   const [formDialogOpen, setFormDialogOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [editingBusiness, setEditingBusiness] = useState<Business | undefined>();
+  const { toast } = useToast();
 
-  const { data: business, isLoading } = useQuery<Business>({
+  const { data: businesses = [], isLoading, refetch } = useQuery<Business[]>({
     queryKey: ['/api/my-business'],
     retry: false,
   });
 
+  const deleteBusinessMutation = useMutation({
+    mutationFn: async (businessId: string) => {
+      return await apiRequest("DELETE", `/api/businesses/${businessId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/my-business'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/businesses'] });
+      toast({
+        title: "Business deleted",
+        description: "Your business listing has been removed",
+      });
+      refetch();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete business",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleCreateClick = () => {
     setIsCreating(true);
+    setEditingBusiness(undefined);
     setFormDialogOpen(true);
   };
 
-  const handleEditClick = () => {
+  const handleEditClick = (business: Business) => {
     setIsCreating(false);
+    setEditingBusiness(business);
     setFormDialogOpen(true);
+  };
+
+  const handleDeleteClick = (businessId: string) => {
+    if (window.confirm("Are you sure you want to delete this business? This action cannot be undone.")) {
+      deleteBusinessMutation.mutate(businessId);
+    }
   };
 
   const handleFormSuccess = () => {
     setFormDialogOpen(false);
+    refetch();
   };
 
   const getStatusBadge = (status: string) => {
@@ -103,34 +138,32 @@ export default function MyBusinessPage() {
     }
   };
 
-  const canEdit = business && business.status !== 'rejected' && business.status !== 'banned';
-
   if (isLoading) {
     return (
       <div className="flex flex-col h-full overflow-y-auto pb-20">
         <div className="p-4 border-b bg-background">
-          <h1 className="text-2xl font-serif font-bold">My Business</h1>
+          <h1 className="text-2xl font-serif font-bold">My Businesses</h1>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
           <div className="animate-pulse space-y-4">
             <div className="h-32 bg-muted rounded-lg"></div>
-            <div className="h-24 bg-muted rounded-lg"></div>
+            <div className="h-32 bg-muted rounded-lg"></div>
           </div>
         </div>
       </div>
     );
   }
 
-  if (!business) {
+  if (businesses.length === 0) {
     return (
       <div className="flex flex-col h-full overflow-y-auto pb-20">
         <div className="p-4 border-b bg-background">
-          <h1 className="text-2xl font-serif font-bold">My Business</h1>
+          <h1 className="text-2xl font-serif font-bold">My Businesses</h1>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
           <EmptyState
             icon={Store}
-            title="No Business Listing Yet"
+            title="No Business Listings Yet"
             description="Create a business listing to showcase your business on the campus map and connect with students."
             action={{
               label: "Create Business",
@@ -151,88 +184,108 @@ export default function MyBusinessPage() {
     );
   }
 
-  const statusMessage = getStatusMessage(business.status);
-
   return (
     <div className="flex flex-col h-full overflow-y-auto pb-20">
-      <div className="p-4 border-b bg-background">
-        <h1 className="text-2xl font-serif font-bold">My Business</h1>
+      <div className="p-4 border-b bg-background flex items-center justify-between">
+        <h1 className="text-2xl font-serif font-bold">My Businesses</h1>
+        <Button size="sm" onClick={handleCreateClick} data-testid="button-create-business">
+          <Plus className="h-4 w-4 mr-2" />
+          Create Business
+        </Button>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {statusMessage && (
-          <Alert variant={statusMessage.variant} data-testid="alert-status">
-            <statusMessage.icon className="h-4 w-4" />
-            <AlertDescription>
-              <div className="font-semibold">{statusMessage.title}</div>
-              <div className="text-sm mt-1">{statusMessage.description}</div>
-            </AlertDescription>
-          </Alert>
-        )}
+        {businesses.map((business) => {
+          const statusMessage = getStatusMessage(business.status);
+          const canEdit = business.status !== 'rejected' && business.status !== 'banned';
 
-        <Card className="p-6" data-testid="card-business">
-          <div className="flex items-start justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Store className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <h2 className="text-xl font-semibold" data-testid="text-business-name">{business.name}</h2>
-                <p className="text-sm text-muted-foreground" data-testid="text-business-category">{business.category}</p>
-              </div>
+          return (
+            <div key={business.id}>
+              {statusMessage && (
+                <Alert variant={statusMessage.variant} className="mb-2" data-testid={`alert-status-${business.id}`}>
+                  <statusMessage.icon className="h-4 w-4" />
+                  <AlertDescription>
+                    <div className="font-semibold">{statusMessage.title}</div>
+                    <div className="text-sm mt-1">{statusMessage.description}</div>
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              <Card className="p-6" data-testid={`card-business-${business.id}`}>
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <Store className="h-6 w-6 text-primary" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-xl font-semibold truncate" data-testid={`text-business-name-${business.id}`}>{business.name}</h2>
+                      <p className="text-sm text-muted-foreground" data-testid={`text-business-category-${business.id}`}>{business.category}</p>
+                    </div>
+                  </div>
+                  {getStatusBadge(business.status)}
+                </div>
+
+                <div className="space-y-3 mb-6">
+                  <div>
+                    <div className="text-sm font-medium text-muted-foreground">Hours</div>
+                    <div className="text-sm" data-testid={`text-business-hours-${business.id}`}>{business.hours}</div>
+                  </div>
+
+                  {business.description && (
+                    <div>
+                      <div className="text-sm font-medium text-muted-foreground">Description</div>
+                      <div className="text-sm" data-testid={`text-business-description-${business.id}`}>{business.description}</div>
+                    </div>
+                  )}
+
+                  {business.distance && (
+                    <div>
+                      <div className="text-sm font-medium text-muted-foreground">Distance</div>
+                      <div className="text-sm" data-testid={`text-business-distance-${business.id}`}>{business.distance}</div>
+                    </div>
+                  )}
+
+                  {business.logo && (
+                    <div>
+                      <div className="text-sm font-medium text-muted-foreground">Logo URL</div>
+                      <div className="text-sm break-all" data-testid={`text-business-logo-${business.id}`}>{business.logo}</div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex gap-2 pt-4 border-t flex-wrap">
+                  {canEdit ? (
+                    <Button
+                      onClick={() => handleEditClick(business)}
+                      data-testid={`button-edit-business-${business.id}`}
+                    >
+                      <Edit className="h-4 w-4 mr-2" />
+                      Edit
+                    </Button>
+                  ) : (
+                    <Button
+                      disabled
+                      variant="outline"
+                      data-testid={`button-edit-business-disabled-${business.id}`}
+                    >
+                      <Edit className="h-4 w-4 mr-2" />
+                      Cannot Edit
+                    </Button>
+                  )}
+                  <Button
+                    variant="destructive"
+                    onClick={() => handleDeleteClick(business.id)}
+                    disabled={deleteBusinessMutation.isPending}
+                    data-testid={`button-delete-business-${business.id}`}
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Delete
+                  </Button>
+                </div>
+              </Card>
             </div>
-            {getStatusBadge(business.status)}
-          </div>
-
-          <div className="space-y-3">
-            <div>
-              <div className="text-sm font-medium text-muted-foreground">Hours</div>
-              <div className="text-sm" data-testid="text-business-hours">{business.hours}</div>
-            </div>
-
-            {business.description && (
-              <div>
-                <div className="text-sm font-medium text-muted-foreground">Description</div>
-                <div className="text-sm" data-testid="text-business-description">{business.description}</div>
-              </div>
-            )}
-
-            {business.distance && (
-              <div>
-                <div className="text-sm font-medium text-muted-foreground">Distance</div>
-                <div className="text-sm" data-testid="text-business-distance">{business.distance}</div>
-              </div>
-            )}
-
-            {business.logo && (
-              <div>
-                <div className="text-sm font-medium text-muted-foreground">Logo URL</div>
-                <div className="text-sm break-all" data-testid="text-business-logo">{business.logo}</div>
-              </div>
-            )}
-          </div>
-
-          <div className="flex gap-2 mt-6 pt-4 border-t">
-            {canEdit ? (
-              <Button
-                onClick={handleEditClick}
-                data-testid="button-edit-business"
-              >
-                <Edit className="h-4 w-4 mr-2" />
-                Edit Business
-              </Button>
-            ) : (
-              <Button
-                disabled
-                variant="outline"
-                data-testid="button-edit-business-disabled"
-              >
-                <Edit className="h-4 w-4 mr-2" />
-                Cannot Edit
-              </Button>
-            )}
-          </div>
-        </Card>
+          );
+        })}
       </div>
 
       <Dialog open={formDialogOpen} onOpenChange={setFormDialogOpen}>
@@ -243,7 +296,7 @@ export default function MyBusinessPage() {
             </DialogTitle>
           </DialogHeader>
           <BusinessForm
-            business={isCreating ? undefined : business}
+            business={editingBusiness}
             onSuccess={handleFormSuccess}
           />
         </DialogContent>

@@ -93,6 +93,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(req.user);
   });
 
+  app.delete('/api/auth/account', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as User).id;
+      const deleted = await storage.deleteUser(userId);
+      if (!deleted) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      req.logout((err: any) => {
+        if (err) {
+          return res.status(500).json({ message: "Failed to logout" });
+        }
+        res.status(204).send();
+      });
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      res.status(500).json({ message: "Failed to delete account" });
+    }
+  });
+
   // Rooms routes
   app.get("/api/rooms", async (req, res) => {
     try {
@@ -254,14 +273,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/my-business", isAuthenticated, async (req: any, res) => {
     try {
       const userId = (req.user as User).id;
-      const business = await storage.getBusinessByUserId(userId);
-      if (!business) {
-        return res.status(404).json({ message: "No business found for this user" });
-      }
-      res.json(business);
+      const businesses = await storage.getBusinessesByUserId(userId);
+      res.json(businesses);
     } catch (error) {
-      console.error("Error fetching user business:", error);
-      res.status(500).json({ message: "Failed to fetch business" });
+      console.error("Error fetching user businesses:", error);
+      res.status(500).json({ message: "Failed to fetch businesses" });
     }
   });
 

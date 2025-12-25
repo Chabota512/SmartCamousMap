@@ -17,6 +17,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<any | null>;
   createUser(user: UpsertUser): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
+  deleteUser(id: string): Promise<boolean>;
 
   // Rooms
   getAllRooms(): Promise<Room[]>;
@@ -32,6 +33,7 @@ export interface IStorage {
   getAllBusinesses(): Promise<Business[]>;
   getBusinessById(id: string): Promise<Business | null>;
   getBusinessByUserId(userId: string): Promise<Business | null>;
+  getBusinessesByUserId(userId: string): Promise<Business[]>;
   createBusiness(business: InsertBusiness): Promise<Business>;
   updateBusiness(id: string, data: Partial<InsertBusiness>): Promise<Business | null>;
   deleteBusiness(id: string): Promise<boolean>;
@@ -131,6 +133,11 @@ export class DatabaseStorage implements IStorage {
     return userWithoutPassword as User;
   }
 
+  async deleteUser(id: string): Promise<boolean> {
+    const result = await db.delete(users).where(eq(users.id, id)).returning();
+    return result.length > 0;
+  }
+
   // Rooms
   async getAllRooms(): Promise<Room[]> {
     return await db.select().from(rooms).orderBy(asc(rooms.building), asc(rooms.roomNumber));
@@ -188,6 +195,10 @@ export class DatabaseStorage implements IStorage {
   async getBusinessByUserId(userId: string): Promise<Business | null> {
     const result = await db.select().from(businesses).where(eq(businesses.userId, userId)).limit(1);
     return result[0] || null;
+  }
+
+  async getBusinessesByUserId(userId: string): Promise<Business[]> {
+    return await db.select().from(businesses).where(eq(businesses.userId, userId)).orderBy(asc(businesses.name));
   }
 
   async createBusiness(business: InsertBusiness): Promise<Business> {
