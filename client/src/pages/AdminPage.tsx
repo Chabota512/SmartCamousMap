@@ -592,7 +592,7 @@ export default function AdminPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {businesses.filter(b => businessFilter === 'all' || b.status === businessFilter).map((business) => (
+                    {businesses.filter(b => businessFilter === 'all' || (b.status as string) === businessFilter).map((business) => (
                       <TableRow key={business.id}>
                         <TableCell className="font-medium">
                           {business.name}
