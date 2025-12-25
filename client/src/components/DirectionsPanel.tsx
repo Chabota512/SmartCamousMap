@@ -203,7 +203,5 @@ export function DirectionsPanel({
         </div>
       </SheetContent>
     </Sheet>
-      </SheetContent>
-    </Sheet>
   );
 }
