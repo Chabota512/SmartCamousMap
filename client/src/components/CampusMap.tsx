@@ -193,13 +193,11 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         el.style.justifyContent = 'center';
         el.style.transition = 'transform 0.2s ease, box-shadow 0.2s ease';
 
-        // Add hover effect
+        // Add hover effect (shadow only - no scaling to keep marker in place for clicking)
         el.addEventListener('mouseenter', () => {
-          el.style.transform = 'scale(1.15)';
           el.style.boxShadow = '0 4px 12px rgba(0,0,0,0.45)';
         });
         el.addEventListener('mouseleave', () => {
-          el.style.transform = 'scale(1)';
           el.style.boxShadow = '0 3px 8px rgba(0,0,0,0.35)';
         });
 
