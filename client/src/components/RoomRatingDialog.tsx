@@ -10,6 +10,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import { useAuthModal } from "@/contexts/AuthContext";
 
 interface RoomRatingDialogProps {
   open: boolean;
@@ -25,6 +26,7 @@ export function RoomRatingDialog({ open, onOpenChange, roomId, roomNumber, build
   const [lighting, setLighting] = useState([8]);
   const { toast } = useToast();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { openAuthModal } = useAuthModal();
 
   const submitRatingMutation = useMutation({
     mutationFn: async (data: { quietness: number; groupFriendly: number; lighting: number }) => {
@@ -45,11 +47,10 @@ export function RoomRatingDialog({ open, onOpenChange, roomId, roomNumber, build
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
         toast({
-          title: "Authentication required",
-          description: "Please log in to submit ratings",
-          variant: "destructive",
+          title: "Login required to submit ratings",
+          description: "Create an account or sign in to share your room experience",
         });
-        window.location.href = "/api/login";
+        openAuthModal();
       } else {
         toast({
           title: "Error",
@@ -63,11 +64,10 @@ export function RoomRatingDialog({ open, onOpenChange, roomId, roomNumber, build
   const handleSubmit = () => {
     if (!isAuthenticated) {
       toast({
-        title: "Authentication required",
-        description: "Please log in to submit ratings",
-        variant: "destructive",
+        title: "Login required to submit ratings",
+        description: "Create an account or sign in to share your room experience",
       });
-      window.location.href = "/api/login";
+      openAuthModal();
       return;
     }
 

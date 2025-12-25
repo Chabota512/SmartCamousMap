@@ -6,7 +6,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import { useLocation } from "wouter";
+import { useAuthModal } from "@/contexts/AuthContext";
 
 export interface EventCardProps {
   id: string;
@@ -25,7 +25,7 @@ export interface EventCardProps {
 
 export function EventCard({ id, title, organizer, date, time, location, attendees, category, image, isFavorited = false, isRegistered = false, onViewDetails }: EventCardProps) {
   const { toast } = useToast();
-  const [, setLocation] = useLocation();
+  const { openAuthModal } = useAuthModal();
 
   const { data: attendeeCountData } = useQuery<{ count: number }>({
     queryKey: ['/api/events', id, 'attendees', 'count'],
@@ -57,11 +57,10 @@ export function EventCard({ id, title, organizer, date, time, location, attendee
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
         toast({
-          title: "Authentication required",
-          description: "Please log in to save favorites",
-          variant: "destructive",
+          title: "Login required to save favorites",
+          description: "Create an account or sign in to save events you care about",
         });
-        setLocation("/");
+        openAuthModal();
       } else {
         toast({
           title: "Error",
@@ -93,11 +92,10 @@ export function EventCard({ id, title, organizer, date, time, location, attendee
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
         toast({
-          title: "Authentication required",
-          description: "Please log in to register for events",
-          variant: "destructive",
+          title: "Login required to register",
+          description: "Create an account or sign in to register for events",
         });
-        setLocation("/");
+        openAuthModal();
       } else {
         toast({
           title: "Error",

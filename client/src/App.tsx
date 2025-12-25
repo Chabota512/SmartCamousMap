@@ -10,6 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { AuthModal } from "@/components/AuthModal";
 import { useToast } from "@/hooks/use-toast";
 import { LogOut, User } from "lucide-react";
+import { AuthProvider, useAuthModal } from "@/contexts/AuthContext";
 import DashboardPage from "@/pages/DashboardPage";
 import MapPage from "@/pages/MapPage";
 import RoomsPage from "@/pages/RoomsPage";
@@ -23,7 +24,7 @@ import MyEventsPage from "@/pages/MyEventsPage";
 function Router() {
   const { user, isAuthenticated } = useAuth();
   const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile' | 'admin' | 'my-business' | 'my-events'>('dashboard');
-  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const { authModalOpen, setAuthModalOpen } = useAuthModal();
   const { toast } = useToast();
 
   const logoutMutation = useMutation({
@@ -165,8 +166,10 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Router />
+        <AuthProvider>
+          <Toaster />
+          <Router />
+        </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

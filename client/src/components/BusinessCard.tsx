@@ -7,7 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import { useLocation } from "wouter";
+import { useAuthModal } from "@/contexts/AuthContext";
 
 export interface BusinessCardProps {
   id: string;
@@ -24,7 +24,7 @@ export interface BusinessCardProps {
 
 export function BusinessCard({ id, name, category, logo, hours, distance, description, isFavorited = false, onNavigate, onChat }: BusinessCardProps) {
   const { toast } = useToast();
-  const [, setLocation] = useLocation();
+  const { openAuthModal } = useAuthModal();
 
   const toggleFavoriteMutation = useMutation({
     mutationFn: async () => {
@@ -45,11 +45,10 @@ export function BusinessCard({ id, name, category, logo, hours, distance, descri
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
         toast({
-          title: "Authentication required",
-          description: "Please log in to save favorites",
-          variant: "destructive",
+          title: "Login required to save favorites",
+          description: "Create an account or sign in to save businesses you care about",
         });
-        setLocation("/");
+        openAuthModal();
       } else {
         toast({
           title: "Error",
