@@ -55,13 +55,13 @@ export default function MapPage() {
     refetchInterval: 10000, // Poll every 10 seconds to optimize bandwidth on mobile
   });
 
-  // Set default map center and get user location
+  // Set default map center and request user location
   useEffect(() => {
     // Default to Kigali, Rwanda (or change to your campus location)
     const defaultCenter: [number, number] = [-1.9441, 30.0619];
     setMapCenter(defaultCenter);
 
-    // Request user's geolocation for the blue marker
+    // Request user's geolocation automatically (triggers browser permission prompt)
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -72,15 +72,14 @@ export default function MapPage() {
           setUserLocation(userLoc);
           setIsGettingLocation(false);
         },
-        (error) => {
-          console.warn('Geolocation error:', error.message);
+        () => {
+          // Error getting location - just proceed without it
           setIsGettingLocation(false);
-          // Don't show error toast - user can still use the map
         },
         {
           enableHighAccuracy: false,
-          timeout: 5000,
-          maximumAge: 3600000, // Cache location for 1 hour
+          timeout: 10000,
+          maximumAge: 3600000, // Cache for 1 hour
         }
       );
     } else {

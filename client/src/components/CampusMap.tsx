@@ -288,8 +288,31 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         if (map.current && navigator.geolocation) {
           navigator.geolocation.getCurrentPosition(
             (position) => {
+              const userLat = position.coords.latitude;
+              const userLng = position.coords.longitude;
+              
+              // Update or create user marker
+              if (userMarker.current) {
+                userMarker.current.setLngLat([userLng, userLat]);
+              } else {
+                const el = document.createElement('div');
+                el.className = 'user-location-marker';
+                el.style.width = '20px';
+                el.style.height = '20px';
+                el.style.borderRadius = '50%';
+                el.style.backgroundColor = '#3b82f6';
+                el.style.border = '3px solid white';
+                el.style.boxShadow = '0 2px 4px rgba(0,0,0,0.3)';
+
+                if (map.current) {
+                  userMarker.current = new mapboxgl.Marker({ element: el })
+                    .setLngLat([userLng, userLat])
+                    .addTo(map.current);
+                }
+              }
+              
               map.current?.flyTo({
-                center: [position.coords.longitude, position.coords.latitude],
+                center: [userLng, userLat],
                 zoom: 18,
                 essential: true,
               });
