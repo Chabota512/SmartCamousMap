@@ -59,6 +59,8 @@ export function DirectionsPanel({
     }
   };
 
+  const [isNavigating, setIsNavigating] = useState(false);
+
   if (!destination) return null;
 
   const totalDistance = routeData ? `${(routeData.distance / 1000).toFixed(1)} km` : "90m";
@@ -84,7 +86,7 @@ export function DirectionsPanel({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-                <Navigation className="h-4 w-4 text-primary animate-pulse" />
+                <Navigation className={`h-4 w-4 text-primary ${isNavigating ? 'animate-pulse' : ''}`} />
               </div>
               <div className="min-w-0">
                 <h2 className="text-sm font-bold truncate leading-none">
@@ -115,6 +117,7 @@ export function DirectionsPanel({
                 onClick={(e) => {
                   e.stopPropagation();
                   onOpenChange(false);
+                  setIsNavigating(false);
                 }}
                 data-testid="button-close-directions"
                 className="h-7 w-7 hover:bg-destructive/5 hover:text-destructive"
@@ -141,21 +144,52 @@ export function DirectionsPanel({
             </div>
           </div>
 
-          <Button 
-            size="sm" 
-            className="w-full h-8 text-[10px] font-bold shadow-sm rounded-lg active-elevate-2" 
-            data-testid="button-start-navigation"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (steps.length > 0) {
-                setCurrentStepIndex(0);
-                speak(steps[0].instruction);
-              }
-            }}
-          >
-            <Navigation className="h-2.5 w-2.5 mr-1.5 fill-current" />
-            NAVIGATE
-          </Button>
+          {!isNavigating ? (
+            <Button 
+              size="sm" 
+              className="w-full h-8 text-[10px] font-bold shadow-sm rounded-lg active-elevate-2" 
+              data-testid="button-start-navigation"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (steps.length > 0) {
+                  setIsNavigating(true);
+                  setCurrentStepIndex(0);
+                  speak(steps[0].instruction);
+                }
+              }}
+            >
+              <Navigation className="h-2.5 w-2.5 mr-1.5 fill-current" />
+              NAVIGATE
+            </Button>
+          ) : (
+            <div className="flex gap-1">
+              <Button 
+                size="sm" 
+                variant="outline"
+                className="flex-1 h-8 text-[9px] font-bold rounded-lg"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const nextIndex = Math.min(currentStepIndex + 1, steps.length - 1);
+                  setCurrentStepIndex(nextIndex);
+                  speak(steps[nextIndex].instruction);
+                }}
+              >
+                NEXT
+              </Button>
+              <Button 
+                size="sm" 
+                variant="destructive"
+                className="h-8 px-3 text-[9px] font-bold rounded-lg"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsNavigating(false);
+                  window.speechSynthesis.cancel();
+                }}
+              >
+                STOP
+              </Button>
+            </div>
+          )}
         </div>
       </Card>
     </motion.div>
