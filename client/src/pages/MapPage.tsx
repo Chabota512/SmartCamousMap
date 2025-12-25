@@ -91,9 +91,9 @@ export default function MapPage() {
           setIsGettingLocation(false);
         },
         {
-          enableHighAccuracy: false,
-          timeout: 10000,
-          maximumAge: 3600000, // Cache for 1 hour
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 0, // Get fresh location every time
         }
       );
     } else {

@@ -339,8 +339,8 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
             },
             {
               enableHighAccuracy: true,
-              timeout: 10000,
-              maximumAge: 0
+              timeout: 15000,
+              maximumAge: 0, // Always get fresh location
             }
           );
         }
@@ -476,7 +476,7 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
               },
               {
                 enableHighAccuracy: true,
-                timeout: 10000,
+                timeout: 15000,
                 maximumAge: 0
               }
             );
