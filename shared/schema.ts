@@ -208,7 +208,23 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
-// Types
+// Visited items tracking
+export const visitedItems = pgTable("visited_items", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  itemType: text("item_type").notNull(), // 'room', 'business', 'event', 'location'
+  itemId: varchar("item_id").notNull(),
+  visitedAt: timestamp("visited_at").defaultNow().notNull(),
+});
+
+export const insertVisitedItemSchema = createInsertSchema(visitedItems).omit({
+  id: true,
+  visitedAt: true,
+});
+
+export type VisitedItem = typeof visitedItems.$inferSelect;
+export type InsertVisitedItem = z.infer<typeof insertVisitedItemSchema>;
+
 export type UpsertUser = typeof users.$inferInsert;
 export type User = Omit<typeof users.$inferSelect, 'password'>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
