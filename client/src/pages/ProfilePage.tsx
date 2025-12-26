@@ -81,90 +81,94 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
   }, [registeredEventsError, setLocation]);
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto pb-20">
+    <div className="flex flex-col h-full overflow-y-auto pb-20 bg-muted/30">
       <div className="flex-1 overflow-y-auto">
-        <div className="p-4 space-y-6">
-          <Card className="p-6">
+        <div className="p-4 space-y-4">
+          <Card className="p-4 border-none shadow-sm bg-gradient-to-br from-primary/5 to-secondary/5">
             <div className="flex items-center gap-4">
-              <Avatar className="h-20 w-20">
+              <Avatar className="h-16 w-16 border-2 border-background shadow-sm">
                 {user?.profileImageUrl && (
                   <AvatarImage src={user.profileImageUrl} alt={user.firstName || 'User'} />
                 )}
-                <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
+                <AvatarFallback className="bg-primary text-primary-foreground text-xl">
                   {user?.firstName?.[0]}{user?.lastName?.[0]}
                 </AvatarFallback>
               </Avatar>
-              <div className="flex-1">
-                <h2 className="text-xl font-semibold" data-testid="text-username">
+              <div className="flex-1 min-w-0">
+                <h2 className="text-lg font-bold truncate" data-testid="text-username">
                   {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : 'CBU Student'}
                 </h2>
-                <p className="text-sm text-muted-foreground">{user?.email || 'student@cbu.ac.zm'}</p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="mt-3"
-                  onClick={() => window.location.href = '/api/logout'}
-                  data-testid="button-logout"
-                >
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Log Out
-                </Button>
+                <p className="text-xs text-muted-foreground truncate">{user?.email || 'student@cbu.ac.zm'}</p>
+                <div className="flex gap-2 mt-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 text-[11px] px-2"
+                    onClick={() => window.location.href = '/api/logout'}
+                    data-testid="button-logout"
+                  >
+                    <LogOut className="h-3.5 w-3.5 mr-1" />
+                    Log Out
+                  </Button>
+                </div>
               </div>
             </div>
           </Card>
 
-          <Card className="p-4">
-            <h3 className="font-semibold mb-4">Quick Stats</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+          <Card className="p-3 border-none shadow-sm">
+            <div className="grid grid-cols-4 gap-2 text-center">
               <div 
-                className="cursor-pointer hover:bg-muted/50 p-2 rounded-lg transition-colors" 
+                className="cursor-pointer hover:bg-muted/50 p-1.5 rounded-lg transition-colors group" 
                 onClick={() => scrollToSection(roomsRef)}
                 data-testid="stat-favorite-rooms"
               >
-                <div className="text-2xl font-bold text-primary" data-testid="text-favorite-rooms-count">{favoriteRooms.length}</div>
-                <div className="text-xs text-muted-foreground">Fav Rooms</div>
+                <div className="text-lg font-bold text-primary group-hover:scale-110 transition-transform" data-testid="text-favorite-rooms-count">{favoriteRooms.length}</div>
+                <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Rooms</div>
               </div>
               <div 
-                className="cursor-pointer hover:bg-muted/50 p-2 rounded-lg transition-colors" 
+                className="cursor-pointer hover:bg-muted/50 p-1.5 rounded-lg transition-colors group" 
                 onClick={() => scrollToSection(businessesRef)}
                 data-testid="stat-favorite-businesses"
               >
-                <div className="text-2xl font-bold text-primary" data-testid="text-favorite-businesses-count">{favoriteBusinesses.length}</div>
-                <div className="text-xs text-muted-foreground">Fav Businesses</div>
+                <div className="text-lg font-bold text-primary group-hover:scale-110 transition-transform" data-testid="text-favorite-businesses-count">{favoriteBusinesses.length}</div>
+                <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Shops</div>
               </div>
               <div 
-                className="cursor-pointer hover:bg-muted/50 p-2 rounded-lg transition-colors" 
+                className="cursor-pointer hover:bg-muted/50 p-1.5 rounded-lg transition-colors group" 
                 onClick={() => scrollToSection(eventsRef)}
                 data-testid="stat-favorite-events"
               >
-                <div className="text-2xl font-bold text-primary" data-testid="text-favorite-events-count">{favoriteEvents.length}</div>
-                <div className="text-xs text-muted-foreground">Fav Events</div>
+                <div className="text-lg font-bold text-primary group-hover:scale-110 transition-transform" data-testid="text-favorite-events-count">{favoriteEvents.length}</div>
+                <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Events</div>
               </div>
               <div 
-                className="cursor-pointer hover:bg-muted/50 p-2 rounded-lg transition-colors" 
+                className="cursor-pointer hover:bg-muted/50 p-1.5 rounded-lg transition-colors group" 
                 onClick={() => scrollToSection(registeredRef)}
                 data-testid="stat-registered-events"
               >
-                <div className="text-2xl font-bold text-primary" data-testid="text-registered-events-count">{registeredEvents.length}</div>
-                <div className="text-xs text-muted-foreground">Registered</div>
+                <div className="text-lg font-bold text-primary group-hover:scale-110 transition-transform" data-testid="text-registered-events-count">{registeredEvents.length}</div>
+                <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Reg</div>
               </div>
             </div>
           </Card>
 
-          <div className="space-y-4">
-            <div ref={roomsRef}>
-              <h3 className="font-semibold mb-3 flex items-center gap-2 pt-2">
-                <DoorOpen className="h-5 w-5" />
-                Favorite Rooms
-              </h3>
+          <div className="space-y-6">
+            <div ref={roomsRef} className="scroll-mt-4">
+              <div className="flex items-center justify-between mb-2 px-1">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+                  <DoorOpen className="h-3.5 w-3.5 text-primary" />
+                  Favorite Rooms
+                </h3>
+                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">{favoriteRooms.length}</span>
+              </div>
               {loadingRooms ? (
-                <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[...Array(2)].map((_, i) => (
                     <RoomCardSkeleton key={i} />
                   ))}
                 </div>
               ) : favoriteRooms.length > 0 ? (
-                <div className="space-y-3" data-testid="list-favorite-rooms">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="list-favorite-rooms">
                   {favoriteRooms.map(room => (
                     <RoomCard
                       key={room.id}
@@ -182,25 +186,28 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
               ) : (
                 <EmptyState
                   icon={Heart}
-                  title="No Favorite Rooms"
-                  description="Start adding rooms to your favorites to see them here"
+                  title="No Favorites"
+                  description="Add some rooms to your favorites"
                 />
               )}
             </div>
 
-            <div ref={businessesRef}>
-              <h3 className="font-semibold mb-3 flex items-center gap-2 pt-2">
-                <Store className="h-5 w-5" />
-                Favorite Businesses
-              </h3>
+            <div ref={businessesRef} className="scroll-mt-4">
+              <div className="flex items-center justify-between mb-2 px-1">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+                  <Store className="h-3.5 w-3.5 text-primary" />
+                  Favorite Shops
+                </h3>
+                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">{favoriteBusinesses.length}</span>
+              </div>
               {loadingBusinesses ? (
-                <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[...Array(2)].map((_, i) => (
                     <BusinessCardSkeleton key={i} />
                   ))}
                 </div>
               ) : favoriteBusinesses.length > 0 ? (
-                <div className="space-y-3" data-testid="list-favorite-businesses">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="list-favorite-businesses">
                   {favoriteBusinesses.map(business => (
                     <BusinessCard
                       key={business.id}
@@ -220,25 +227,28 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
               ) : (
                 <EmptyState
                   icon={Heart}
-                  title="No Favorite Businesses"
-                  description="Start adding businesses to your favorites to see them here"
+                  title="No Favorites"
+                  description="Add some shops to your favorites"
                 />
               )}
             </div>
 
-            <div ref={eventsRef}>
-              <h3 className="font-semibold mb-3 flex items-center gap-2 pt-2">
-                <Heart className="h-5 w-5" />
-                Favorite Events
-              </h3>
+            <div ref={eventsRef} className="scroll-mt-4">
+              <div className="flex items-center justify-between mb-2 px-1">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+                  <Heart className="h-3.5 w-3.5 text-primary" />
+                  Favorite Events
+                </h3>
+                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">{favoriteEvents.length}</span>
+              </div>
               {loadingEvents ? (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {[...Array(3)].map((_, i) => (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {[...Array(2)].map((_, i) => (
                     <EventCardSkeleton key={i} />
                   ))}
                 </div>
               ) : favoriteEvents.length > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="list-favorite-events">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" data-testid="list-favorite-events">
                   {favoriteEvents.map(event => (
                     <EventCard
                       key={event.id}
@@ -260,25 +270,28 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
               ) : (
                 <EmptyState
                   icon={Heart}
-                  title="No Favorite Events"
-                  description="Start adding events to your favorites to see them here"
+                  title="No Favorites"
+                  description="Add some events to your favorites"
                 />
               )}
             </div>
 
-            <div ref={registeredRef}>
-              <h3 className="font-semibold mb-3 flex items-center gap-2 pt-2">
-                <Calendar className="h-5 w-5" />
-                Registered Events
-              </h3>
+            <div ref={registeredRef} className="scroll-mt-4">
+              <div className="flex items-center justify-between mb-2 px-1">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5 text-primary" />
+                  Registered Events
+                </h3>
+                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">{registeredEvents.length}</span>
+              </div>
               {loadingRegisteredEvents ? (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {[...Array(3)].map((_, i) => (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {[...Array(2)].map((_, i) => (
                     <EventCardSkeleton key={i} />
                   ))}
                 </div>
               ) : registeredEvents.length > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="list-registered-events">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" data-testid="list-registered-events">
                   {registeredEvents.map(event => (
                     <EventCard
                       key={event.id}
@@ -300,8 +313,8 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
               ) : (
                 <EmptyState
                   icon={Calendar}
-                  title="No Registered Events"
-                  description="Register for events to see them here"
+                  title="No Events"
+                  description="Register for some events to see them here"
                 />
               )}
             </div>
