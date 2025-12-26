@@ -47,9 +47,50 @@ export default function SettingsPage({ onBack }: { onBack: () => void }) {
     setIsUploading(true);
     const reader = new FileReader();
     reader.onloadend = async () => {
-      const base64String = reader.result as string;
-      await updateProfileMutation.mutateAsync({ profileImageUrl: base64String });
-      setIsUploading(false);
+      try {
+        let base64String = reader.result as string;
+        
+        // Basic client-side compression for large images
+        if (base64String.length > 1000000) {
+          const img = new Image();
+          img.src = base64String;
+          await new Promise((resolve) => (img.onload = resolve));
+          
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+          
+          // Max dimension
+          const MAX_SIZE = 1200;
+          if (width > height) {
+            if (width > MAX_SIZE) {
+              height *= MAX_SIZE / width;
+              width = MAX_SIZE;
+            }
+          } else {
+            if (height > MAX_SIZE) {
+              width *= MAX_SIZE / height;
+              height = MAX_SIZE;
+            }
+          }
+          
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx?.drawImage(img, 0, 0, width, height);
+          base64String = canvas.toDataURL('image/jpeg', 0.8);
+        }
+
+        await updateProfileMutation.mutateAsync({ profileImageUrl: base64String });
+      } catch (err) {
+        toast({
+          title: "Compression failed",
+          description: "Could not process image",
+          variant: "destructive"
+        });
+      } finally {
+        setIsUploading(false);
+      }
     };
     reader.readAsDataURL(file);
   };
