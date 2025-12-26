@@ -15,7 +15,13 @@ import { EmptyState } from "@/components/EmptyState";
 import type { Room, Business, Event, User as UserType } from "@shared/schema";
 import { useEffect, useMemo, useRef } from "react";
 
-export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSettings?: () => void }) {
+export default function ProfilePage({ 
+  onNavigateToSettings,
+  onNavigateToHistory
+}: { 
+  onNavigateToSettings?: () => void,
+  onNavigateToHistory?: () => void
+}) {
   const [, setLocation] = useLocation();
   const roomsRef = useRef<HTMLDivElement>(null);
   const businessesRef = useRef<HTMLDivElement>(null);
@@ -104,7 +110,7 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
                     variant="outline"
                     size="sm"
                     className="h-8 text-[11px] px-2"
-                    onClick={() => setLocation("/history")}
+                    onClick={() => onNavigateToHistory?.()}
                     data-testid="button-history"
                   >
                     <History className="h-3.5 w-3.5 mr-1" />

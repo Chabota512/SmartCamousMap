@@ -6,7 +6,7 @@ import { History, Calendar, Star, Heart, ArrowLeft } from "lucide-react";
 import type { Room, Business, Event, RoomRating } from "@shared/schema";
 import { format } from "date-fns";
 
-export default function HistoryPage() {
+export default function HistoryPage({ onBack }: { onBack?: () => void }) {
   const [, setLocation] = useLocation();
 
   const { data: registeredEvents = [], isLoading: loadingEvents } = useQuery<Event[]>({
@@ -28,7 +28,7 @@ export default function HistoryPage() {
   return (
     <div className="flex flex-col h-full bg-muted/30 overflow-y-auto pb-20">
       <header className="p-4 border-b bg-background sticky top-0 z-50 flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => setLocation("/profile")} data-testid="button-back">
+        <Button variant="ghost" size="icon" onClick={() => onBack?.()} data-testid="button-back">
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <h1 className="text-lg font-bold">Activity History</h1>

@@ -17,6 +17,7 @@ import RoomsPage from "@/pages/RoomsPage";
 import BusinessesPage from "@/pages/BusinessesPage";
 import EventsPage from "@/pages/EventsPage";
 import ProfilePage from "@/pages/ProfilePage";
+import HistoryPage from "@/pages/HistoryPage";
 import SettingsPage from "@/pages/SettingsPage";
 import NotificationsPage from "@/pages/NotificationsPage";
 import AdminPage from "@/pages/AdminPage";
@@ -25,7 +26,7 @@ import MyEventsPage from "@/pages/MyEventsPage";
 
 function Router() {
   const { user, isAuthenticated } = useAuth();
-  const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile' | 'admin' | 'my-business' | 'my-events' | 'settings' | 'notifications'>('dashboard');
+  const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile' | 'admin' | 'my-business' | 'my-events' | 'settings' | 'notifications' | 'history'>('dashboard');
   const { authModalOpen, setAuthModalOpen } = useAuthModal();
   const { toast } = useToast();
 
@@ -51,6 +52,7 @@ function Router() {
     else if (tab === 'my-events') setCurrentPage('my-events');
     else if (tab === 'settings') setCurrentPage('settings');
     else if (tab === 'notifications') setCurrentPage('notifications');
+    else if (tab === 'history') setCurrentPage('history');
     else setCurrentPage('dashboard');
   };
 
@@ -74,7 +76,12 @@ function Router() {
       case 'events':
         return <EventsPage />;
       case 'profile':
-        return <ProfilePage onNavigateToSettings={() => setCurrentPage('settings')} />;
+        return <ProfilePage 
+          onNavigateToSettings={() => setCurrentPage('settings')} 
+          onNavigateToHistory={() => setCurrentPage('history')}
+        />;
+      case 'history':
+        return <HistoryPage onBack={() => setCurrentPage('profile')} />;
       case 'admin':
         return <AdminPage />;
       case 'my-business':
