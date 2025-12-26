@@ -79,25 +79,25 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
             </Button>
             <h1 className="text-lg font-bold">Notifications</h1>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <Button 
-              variant="ghost" 
+              variant="outline" 
               size="sm" 
-              className="h-8 text-[11px] text-muted-foreground hover:text-primary transition-colors px-2"
+              className="h-8 text-[11px] font-medium transition-colors px-3"
               onClick={handleMarkAllAsRead}
             >
-              <Check className="h-3 w-3 mr-1" />
-              Mark all
+              <Check className="h-3 w-3 mr-1.5" />
+              Mark all as read
             </Button>
             <Button 
-              variant="ghost" 
+              variant="outline" 
               size="sm" 
-              className="h-8 text-[11px] text-destructive hover:bg-destructive/5 px-2"
+              className="h-8 text-[11px] text-destructive border-destructive/20 hover:bg-destructive/5 px-3 font-medium"
               onClick={handleClearAll}
               data-testid="button-clear-all-header"
             >
-              <Trash2 className="h-3 w-3 mr-1" />
-              Clear
+              <Trash2 className="h-3 w-3 mr-1.5" />
+              Clear all
             </Button>
           </div>
         </div>
