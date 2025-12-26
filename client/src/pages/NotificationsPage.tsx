@@ -171,17 +171,17 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
                       </div>
                       {isUnread && (
                         <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-5 w-5 text-muted-foreground hover:text-primary transition-colors"
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-[10px] px-2 py-0 border-primary/20 hover:border-primary/40 hover:bg-primary/5 text-primary rounded-md flex items-center gap-1 font-medium transition-colors"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleMarkAsRead(notif.id);
                           }}
-                          title="Mark as read"
                           data-testid={`button-read-notif-${notif.id}`}
                         >
                           <Check className="h-3 w-3" />
+                          Mark as read
                         </Button>
                       )}
                     </div>
