@@ -13,10 +13,18 @@ import { BusinessCardSkeleton } from "@/components/skeletons/BusinessCardSkeleto
 import { EventCardSkeleton } from "@/components/skeletons/EventCardSkeleton";
 import { EmptyState } from "@/components/EmptyState";
 import type { Room, Business, Event, User as UserType } from "@shared/schema";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSettings?: () => void }) {
   const [, setLocation] = useLocation();
+  const roomsRef = useRef<HTMLDivElement>(null);
+  const businessesRef = useRef<HTMLDivElement>(null);
+  const eventsRef = useRef<HTMLDivElement>(null);
+  const registeredRef = useRef<HTMLDivElement>(null);
+
+  const scrollToSection = (ref: React.RefObject<HTMLDivElement>) => {
+    ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const { data: user } = useQuery<UserType>({
     queryKey: ['/api/auth/user'],
@@ -108,19 +116,35 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
           <Card className="p-4">
             <h3 className="font-semibold mb-4">Quick Stats</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-              <div>
+              <div 
+                className="cursor-pointer hover:bg-muted/50 p-2 rounded-lg transition-colors" 
+                onClick={() => scrollToSection(roomsRef)}
+                data-testid="stat-favorite-rooms"
+              >
                 <div className="text-2xl font-bold text-primary" data-testid="text-favorite-rooms-count">{favoriteRooms.length}</div>
                 <div className="text-xs text-muted-foreground">Fav Rooms</div>
               </div>
-              <div>
+              <div 
+                className="cursor-pointer hover:bg-muted/50 p-2 rounded-lg transition-colors" 
+                onClick={() => scrollToSection(businessesRef)}
+                data-testid="stat-favorite-businesses"
+              >
                 <div className="text-2xl font-bold text-primary" data-testid="text-favorite-businesses-count">{favoriteBusinesses.length}</div>
                 <div className="text-xs text-muted-foreground">Fav Businesses</div>
               </div>
-              <div>
+              <div 
+                className="cursor-pointer hover:bg-muted/50 p-2 rounded-lg transition-colors" 
+                onClick={() => scrollToSection(eventsRef)}
+                data-testid="stat-favorite-events"
+              >
                 <div className="text-2xl font-bold text-primary" data-testid="text-favorite-events-count">{favoriteEvents.length}</div>
                 <div className="text-xs text-muted-foreground">Fav Events</div>
               </div>
-              <div>
+              <div 
+                className="cursor-pointer hover:bg-muted/50 p-2 rounded-lg transition-colors" 
+                onClick={() => scrollToSection(registeredRef)}
+                data-testid="stat-registered-events"
+              >
                 <div className="text-2xl font-bold text-primary" data-testid="text-registered-events-count">{registeredEvents.length}</div>
                 <div className="text-xs text-muted-foreground">Registered</div>
               </div>
@@ -128,8 +152,8 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
           </Card>
 
           <div className="space-y-4">
-            <div>
-              <h3 className="font-semibold mb-3 flex items-center gap-2">
+            <div ref={roomsRef}>
+              <h3 className="font-semibold mb-3 flex items-center gap-2 pt-2">
                 <DoorOpen className="h-5 w-5" />
                 Favorite Rooms
               </h3>
@@ -164,8 +188,8 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
               )}
             </div>
 
-            <div>
-              <h3 className="font-semibold mb-3 flex items-center gap-2">
+            <div ref={businessesRef}>
+              <h3 className="font-semibold mb-3 flex items-center gap-2 pt-2">
                 <Store className="h-5 w-5" />
                 Favorite Businesses
               </h3>
@@ -202,8 +226,8 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
               )}
             </div>
 
-            <div>
-              <h3 className="font-semibold mb-3 flex items-center gap-2">
+            <div ref={eventsRef}>
+              <h3 className="font-semibold mb-3 flex items-center gap-2 pt-2">
                 <Heart className="h-5 w-5" />
                 Favorite Events
               </h3>
@@ -242,8 +266,8 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
               )}
             </div>
 
-            <div>
-              <h3 className="font-semibold mb-3 flex items-center gap-2">
+            <div ref={registeredRef}>
+              <h3 className="font-semibold mb-3 flex items-center gap-2 pt-2">
                 <Calendar className="h-5 w-5" />
                 Registered Events
               </h3>
