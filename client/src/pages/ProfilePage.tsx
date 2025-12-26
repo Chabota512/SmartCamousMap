@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, Heart, Settings, LogOut, DoorOpen, Store, Calendar, History } from "lucide-react";
+import { User, Heart, Settings, LogOut, DoorOpen, Store, Calendar } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -15,13 +15,7 @@ import { EmptyState } from "@/components/EmptyState";
 import type { Room, Business, Event, User as UserType } from "@shared/schema";
 import { useEffect, useMemo, useRef } from "react";
 
-export default function ProfilePage({ 
-  onNavigateToSettings,
-  onNavigateToHistory
-}: { 
-  onNavigateToSettings?: () => void,
-  onNavigateToHistory?: () => void
-}) {
+export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSettings?: () => void }) {
   const [, setLocation] = useLocation();
   const roomsRef = useRef<HTMLDivElement>(null);
   const businessesRef = useRef<HTMLDivElement>(null);
@@ -106,16 +100,6 @@ export default function ProfilePage({
                 </h2>
                 <p className="text-xs text-muted-foreground truncate">{user?.email || 'student@cbu.ac.zm'}</p>
                 <div className="flex gap-2 mt-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-8 text-[11px] px-2"
-                    onClick={() => onNavigateToHistory?.()}
-                    data-testid="button-history"
-                  >
-                    <History className="h-3.5 w-3.5 mr-1" />
-                    See History
-                  </Button>
                   <Button
                     variant="ghost"
                     size="sm"

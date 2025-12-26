@@ -633,6 +633,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Visited Items / History
+  app.get("/api/history", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const itemType = req.query.type as string;
+    const history = await storage.getVisitedItems(req.user.id, itemType);
+    res.json(history);
+  });
+
+  app.post("/api/history", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const { itemType, itemId } = req.body;
+    await storage.recordVisit({
+      userId: req.user.id,
+      itemType,
+      itemId
+    });
+    res.sendStatus(201);
+  });
+
   // Locations routes
   app.get("/api/locations", async (req, res) => {
     try {

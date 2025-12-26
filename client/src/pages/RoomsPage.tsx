@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { DoorOpen } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { Room } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function RoomsPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -29,6 +30,14 @@ export default function RoomsPage() {
 
   const favoriteRoomIds = useMemo(() => new Set(favoriteRooms.map(r => r.id)), [favoriteRooms]);
 
+  const recordVisit = async (roomId: string) => {
+    try {
+      await apiRequest("POST", "/api/history", { itemType: "room", itemId: roomId });
+    } catch (error) {
+      console.error("Failed to record room visit:", error);
+    }
+  };
+
   const filteredRooms = rooms.filter(room => {
     const matchesSearch = room.roomNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          room.building.toLowerCase().includes(searchQuery.toLowerCase());
@@ -48,6 +57,7 @@ export default function RoomsPage() {
       building: room.building,
     });
     setRatingDialogOpen(true);
+    recordVisit(room.id);
   };
 
   const handleNavigate = (room: Room) => {
@@ -56,6 +66,7 @@ export default function RoomsPage() {
       type: "room",
     });
     setDirectionsOpen(true);
+    recordVisit(room.id);
   };
 
   return (

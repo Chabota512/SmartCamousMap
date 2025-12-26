@@ -2,12 +2,14 @@ import { db } from "./db";
 import {
   users, rooms, businesses, events, locations, roomRatings,
   favoriteRooms, favoriteBusinesses, favoriteEvents, eventAttendees,
+  visitedItems,
   type UpsertUser, type User,
   type InsertRoom, type Room,
   type InsertBusiness, type Business,
   type InsertEvent, type Event,
   type InsertLocation, type Location,
-  type InsertRoomRating, type RoomRating
+  type InsertRoomRating, type RoomRating,
+  type InsertVisitedItem, type VisitedItem
 } from "@shared/schema";
 import { eq, and, sql, like, or, desc, asc } from "drizzle-orm";
 
@@ -96,6 +98,10 @@ export interface IStorage {
   unregisterFromEvent(userId: string, eventId: string): Promise<void>;
   isRegisteredForEvent(userId: string, eventId: string): Promise<boolean>;
   getEventAttendeesCount(eventId: string): Promise<number>;
+
+  // Visited Items
+  getVisitedItems(userId: string, itemType?: string): Promise<VisitedItem[]>;
+  recordVisit(visit: InsertVisitedItem): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -564,6 +570,19 @@ export class DatabaseStorage implements IStorage {
     await db.update(events)
       .set({ status: status as any })
       .where(eq(events.id, id));
+  }
+
+  // Visited Items
+  async getVisitedItems(userId: string, itemType?: string): Promise<VisitedItem[]> {
+    let query = db.select().from(visitedItems).where(eq(visitedItems.userId, userId));
+    if (itemType) {
+      query = db.select().from(visitedItems).where(and(eq(visitedItems.userId, userId), eq(visitedItems.itemType, itemType)));
+    }
+    return await query.orderBy(desc(visitedItems.visitedAt));
+  }
+
+  async recordVisit(visit: InsertVisitedItem): Promise<void> {
+    await db.insert(visitedItems).values(visit);
   }
 }
 
