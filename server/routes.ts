@@ -93,6 +93,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(req.user);
   });
 
+  app.patch('/api/auth/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as User).id;
+      const user = await storage.updateUser(userId, req.body);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
   app.delete('/api/auth/account', isAuthenticated, async (req: any, res) => {
     try {
       const userId = (req.user as User).id;

@@ -2,15 +2,57 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bell, Shield, Smartphone, Globe, ArrowLeft, Trash2, AlertCircle } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
+import { Bell, Shield, Smartphone, Globe, ArrowLeft, Trash2, AlertCircle, Camera, Loader2 } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import type { User as UserType } from "@shared/schema";
+import { useRef, useState } from "react";
 
 export default function SettingsPage({ onBack }: { onBack: () => void }) {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const { data: user } = useQuery<UserType>({
+    queryKey: ['/api/auth/user'],
+  });
+
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: Partial<UserType>) => {
+      return await apiRequest("PATCH", "/api/auth/profile", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      toast({ title: "Profile updated successfully" });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Update failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // In a real app, you'd upload to a storage service
+    // For now, we'll use a FileReader to get a base64 string
+    setIsUploading(true);
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      const base64String = reader.result as string;
+      await updateProfileMutation.mutateAsync({ profileImageUrl: base64String });
+      setIsUploading(false);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const deleteAccountMutation = useMutation({
     mutationFn: async () => {
@@ -52,6 +94,57 @@ export default function SettingsPage({ onBack }: { onBack: () => void }) {
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-6">
+        <section>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Profile Information</h2>
+          <Card className="p-6">
+            <div className="flex items-center gap-6">
+              <div className="relative group">
+                <Avatar className="h-24 w-24 border-2 border-primary/10">
+                  {user?.profileImageUrl && (
+                    <AvatarImage src={user.profileImageUrl} alt={user.firstName || 'User'} />
+                  )}
+                  <AvatarFallback className="bg-primary text-primary-foreground text-3xl">
+                    {user?.firstName?.[0]}{user?.lastName?.[0]}
+                  </AvatarFallback>
+                </Avatar>
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="absolute inset-0 flex items-center justify-center bg-black/40 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity disabled:cursor-not-allowed"
+                  disabled={isUploading}
+                >
+                  {isUploading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Camera className="h-6 w-6" />}
+                </button>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  className="hidden"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-xl font-semibold">
+                  {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : 'CBU Student'}
+                </h3>
+                <p className="text-sm text-muted-foreground mb-4">{user?.email || 'student@cbu.ac.zm'}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
+                    Change Photo
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => window.location.href = '/api/logout'}
+                  >
+                    Log Out
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </Card>
+        </section>
+
         <section>
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Notifications</h2>
           <Card className="divide-y">
