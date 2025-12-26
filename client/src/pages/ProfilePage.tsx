@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, Heart, Settings, LogOut, DoorOpen, Store, Calendar } from "lucide-react";
+import { User, Heart, Settings, LogOut, DoorOpen, Store, Calendar, History } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -100,6 +100,16 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
                 </h2>
                 <p className="text-xs text-muted-foreground truncate">{user?.email || 'student@cbu.ac.zm'}</p>
                 <div className="flex gap-2 mt-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 text-[11px] px-2"
+                    onClick={() => setLocation("/history")}
+                    data-testid="button-history"
+                  >
+                    <History className="h-3.5 w-3.5 mr-1" />
+                    History
+                  </Button>
                   <Button
                     variant="ghost"
                     size="sm"
