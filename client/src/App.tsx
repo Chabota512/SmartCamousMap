@@ -22,10 +22,11 @@ import NotificationsPage from "@/pages/NotificationsPage";
 import AdminPage from "@/pages/AdminPage";
 import MyBusinessPage from "@/pages/MyBusinessPage";
 import MyEventsPage from "@/pages/MyEventsPage";
+import BusinessSetupPage from "@/pages/BusinessSetupPage";
 
 function Router() {
   const { user, isAuthenticated } = useAuth();
-  const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile' | 'admin' | 'my-business' | 'my-events' | 'settings' | 'notifications'>('dashboard');
+  const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile' | 'admin' | 'my-business' | 'my-events' | 'settings' | 'notifications' | 'business-setup'>('dashboard');
   const { authModalOpen, setAuthModalOpen } = useAuthModal();
   const { toast } = useToast();
 
@@ -78,7 +79,9 @@ function Router() {
       case 'admin':
         return <AdminPage />;
       case 'my-business':
-        return <MyBusinessPage onNavigateToProfile={() => setCurrentPage('profile')} />;
+        return <MyBusinessPage onNavigateToProfile={() => setCurrentPage('profile')} onNavigateToSetup={() => setCurrentPage('business-setup')} />;
+      case 'business-setup':
+        return <BusinessSetupPage onBack={() => setCurrentPage('my-business')} />;
       case 'my-events':
         return <MyEventsPage />;
       case 'settings':
