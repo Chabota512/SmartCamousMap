@@ -1,13 +1,9 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { User, MapPin, Heart, Star, Settings, Bell, HelpCircle, LogOut, DoorOpen, Store, Calendar, Trash2, AlertCircle } from "lucide-react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { User, Heart, Settings, LogOut, DoorOpen, Store, Calendar } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { RoomCard } from "@/components/RoomCard";
 import { BusinessCard } from "@/components/BusinessCard";
@@ -21,42 +17,11 @@ import { useEffect, useMemo } from "react";
 
 export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSettings?: () => void }) {
   const [, setLocation] = useLocation();
-  const { toast } = useToast();
 
   const { data: user } = useQuery<UserType>({
     queryKey: ['/api/auth/user'],
     retry: false,
   });
-
-  const deleteAccountMutation = useMutation({
-    mutationFn: async () => {
-      return await apiRequest("DELETE", "/api/auth/account");
-    },
-    onSuccess: () => {
-      toast({
-        title: "Account deleted",
-        description: "Your account has been permanently deleted",
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      setLocation("/");
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to delete account",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const handleDeleteAccount = () => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete your account? This action is permanent and cannot be undone. All your data will be deleted."
-    );
-    if (confirmed) {
-      deleteAccountMutation.mutate();
-    }
-  };
 
   const { data: favoriteRooms = [], isLoading: loadingRooms, error: roomsError } = useQuery<Room[]>({
     queryKey: ['/api/favorites/rooms'],
@@ -106,6 +71,7 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
       setLocation("/");
     }
   }, [registeredEventsError, setLocation]);
+
   return (
     <div className="flex flex-col h-full overflow-y-auto pb-20">
       <div className="p-4 border-b bg-background flex items-center justify-between">
@@ -327,27 +293,6 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
                 />
               )}
             </div>
-
-            <Alert variant="destructive" data-testid="alert-delete-warning">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>
-                <div className="font-semibold">Danger Zone</div>
-                <div className="text-sm mt-1">Deleting your account is permanent. All your data will be deleted.</div>
-              </AlertDescription>
-            </Alert>
-
-            <Card className="p-6">
-              <Button
-                variant="destructive"
-                onClick={handleDeleteAccount}
-                disabled={deleteAccountMutation.isPending}
-                className="w-full"
-                data-testid="button-delete-account"
-              >
-                <Trash2 className="h-4 w-4 mr-2" />
-                {deleteAccountMutation.isPending ? "Deleting..." : "Delete Account"}
-              </Button>
-            </Card>
           </div>
         </div>
       </div>
