@@ -114,7 +114,7 @@ export default function ProfilePage({
                     data-testid="button-history"
                   >
                     <History className="h-3.5 w-3.5 mr-1" />
-                    History
+                    See History
                   </Button>
                   <Button
                     variant="ghost"
