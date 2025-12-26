@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { AuthModal } from "@/components/AuthModal";
 import { useToast } from "@/hooks/use-toast";
-import { LogOut, User, Bell } from "lucide-react";
+import { LogOut, User, Bell, Settings } from "lucide-react";
 import { AuthProvider, useAuthModal } from "@/contexts/AuthContext";
 import DashboardPage from "@/pages/DashboardPage";
 import MapPage from "@/pages/MapPage";
@@ -123,6 +123,27 @@ function Router() {
               </div>
             </div>
             <div className="flex items-center gap-1.5">
+              <ThemeToggle />
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => setCurrentPage('notifications')}
+                className="relative"
+                data-testid="button-notifications"
+              >
+                <Bell className="h-5 w-5" />
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
+              </Button>
+              {isAuthenticated && user && (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => setCurrentPage('settings')}
+                  data-testid="button-settings"
+                >
+                  <Settings className="h-5 w-5" />
+                </Button>
+              )}
               {isAuthenticated && user ? (
                 <>
                   <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-muted text-xs" data-testid="user-info">
@@ -159,17 +180,6 @@ function Router() {
                   Login
                 </Button>
               )}
-              <ThemeToggle />
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={() => setCurrentPage('notifications')}
-                className="relative"
-                data-testid="button-notifications"
-              >
-                <Bell className="h-5 w-5" />
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
-              </Button>
             </div>
         </header>
 

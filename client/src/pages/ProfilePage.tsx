@@ -74,18 +74,6 @@ export default function ProfilePage({ onNavigateToSettings }: { onNavigateToSett
 
   return (
     <div className="flex flex-col h-full overflow-y-auto pb-20">
-      <div className="p-4 border-b bg-background flex items-center justify-between">
-        <h1 className="text-2xl font-serif font-bold">Profile</h1>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onNavigateToSettings}
-          data-testid="button-settings"
-        >
-          <Settings className="h-5 w-5" />
-        </Button>
-      </div>
-
       <div className="flex-1 overflow-y-auto">
         <div className="p-4 space-y-6">
           <Card className="p-6">
