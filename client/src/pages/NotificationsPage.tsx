@@ -16,7 +16,8 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
       icon: Info,
       title: 'New Study Room Available',
       message: 'A new study room in the Jamba Library has been added to the map.',
-      time: '2h ago',
+      time: '10:30 AM',
+      date: 'Dec 26, 2025',
       action: {
         label: 'View Rooms',
         onClick: () => onNavigate?.('rooms'),
@@ -28,7 +29,8 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
       icon: AlertTriangle,
       title: 'Event Update',
       message: 'The Campus Startup Pitch has been moved to Room 102.',
-      time: '5h ago',
+      time: '08:45 AM',
+      date: 'Dec 26, 2025',
       action: {
         label: 'View Events',
         onClick: () => onNavigate?.('events'),
@@ -40,7 +42,8 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
       icon: CheckCircle,
       title: 'Business Approved',
       message: 'Your business "Campus Coffee" has been approved and is now live.',
-      time: '1d ago',
+      time: 'Yesterday',
+      date: 'Dec 25, 2025',
       action: {
         label: 'View My Business',
         onClick: () => onNavigate?.('my-business'),
@@ -68,6 +71,20 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
       return next;
     });
   };
+
+  const sortedNotifications = useMemo(() => {
+    return [...filteredNotifications].sort((a, b) => {
+      const aUnread = !readNotifications.has(a.id);
+      const bUnread = !readNotifications.has(b.id);
+      
+      if (aUnread && !bUnread) return -1;
+      if (!aUnread && bUnread) return 1;
+      
+      // Both have same read status, sort by simulated time/id 
+      // (assuming higher id is more recent in this mock)
+      return b.id - a.id;
+    });
+  }, [filteredNotifications, readNotifications]);
 
   return (
     <div className="flex flex-col h-full bg-background pb-20 overflow-hidden">
@@ -122,7 +139,7 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
 
       <div className="flex-1 overflow-y-auto">
         <div className="divide-y divide-border/50">
-          {filteredNotifications.map((notif) => {
+          {sortedNotifications.map((notif) => {
             const isUnread = !readNotifications.has(notif.id);
             return (
               <div 
@@ -144,9 +161,14 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
                       {notif.title}
                     </h3>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-muted-foreground whitespace-nowrap font-medium">
-                        {notif.time}
-                      </span>
+                      <div className="flex flex-col items-end">
+                        <span className="text-[10px] text-muted-foreground whitespace-nowrap font-medium">
+                          {notif.time}
+                        </span>
+                        <span className="text-[9px] text-muted-foreground/60 whitespace-nowrap">
+                          {notif.date}
+                        </span>
+                      </div>
                       {isUnread && (
                         <Button
                           variant="ghost"
