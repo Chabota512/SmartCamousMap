@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Store, Edit, Plus, AlertCircle, CheckCircle, Clock, XCircle, Ban, Trash2 } from "lucide-react";
+import { Store, Edit, Plus, AlertCircle, CheckCircle, Clock, XCircle, Ban, Trash2, User as UserIcon } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { BusinessForm } from "@/components/forms/BusinessForm";
 import { EmptyState } from "@/components/EmptyState";
@@ -11,8 +11,10 @@ import { useState } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Business } from "@shared/schema";
+import { useAuth } from "@/hooks/useAuth";
 
-export default function MyBusinessPage() {
+export default function MyBusinessPage({ onNavigateToProfile }: { onNavigateToProfile?: () => void }) {
+  const { user } = useAuth();
   const [formDialogOpen, setFormDialogOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [editingBusiness, setEditingBusiness] = useState<Business | undefined>();
@@ -22,6 +24,22 @@ export default function MyBusinessPage() {
     queryKey: ['/api/my-business'],
     retry: false,
   });
+
+  const isProfileComplete = user && user.firstName && user.lastName;
+
+  const handleCreateClick = () => {
+    if (!isProfileComplete && onNavigateToProfile) {
+      toast({
+        title: "Profile Incomplete",
+        description: "Please set up your profile before creating a business listing.",
+      });
+      onNavigateToProfile();
+      return;
+    }
+    setIsCreating(true);
+    setEditingBusiness(undefined);
+    setFormDialogOpen(true);
+  };
 
   const deleteBusinessMutation = useMutation({
     mutationFn: async (businessId: string) => {
@@ -44,12 +62,6 @@ export default function MyBusinessPage() {
       });
     },
   });
-
-  const handleCreateClick = () => {
-    setIsCreating(true);
-    setEditingBusiness(undefined);
-    setFormDialogOpen(true);
-  };
 
   const handleEditClick = (business: Business) => {
     setIsCreating(false);
@@ -161,15 +173,27 @@ export default function MyBusinessPage() {
           <h1 className="text-2xl font-serif font-bold">My Businesses</h1>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
-          <EmptyState
-            icon={Store}
-            title="No Business Listings Yet"
-            description="Create a business listing to showcase your business on the campus map and connect with students."
-            action={{
-              label: "Create Business",
-              onClick: handleCreateClick
-            }}
-          />
+          {!isProfileComplete ? (
+            <EmptyState
+              icon={UserIcon}
+              title="Set Up Your Profile"
+              description="You need to complete your profile before you can set up a business listing."
+              action={{
+                label: "Set Up My Profile",
+                onClick: () => onNavigateToProfile?.()
+              }}
+            />
+          ) : (
+            <EmptyState
+              icon={Store}
+              title="No Business Listings Yet"
+              description="Create a business listing to showcase your business on the campus map and connect with students."
+              action={{
+                label: "Create Business",
+                onClick: handleCreateClick
+              }}
+            />
+          )}
         </div>
 
         <Dialog open={formDialogOpen} onOpenChange={setFormDialogOpen}>

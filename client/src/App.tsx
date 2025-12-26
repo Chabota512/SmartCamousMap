@@ -74,7 +74,7 @@ function Router() {
       case 'admin':
         return <AdminPage />;
       case 'my-business':
-        return <MyBusinessPage />;
+        return <MyBusinessPage onNavigateToProfile={() => setCurrentPage('profile')} />;
       case 'my-events':
         return <MyEventsPage />;
       default:
