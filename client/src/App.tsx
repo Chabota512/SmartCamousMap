@@ -146,7 +146,11 @@ function Router() {
               )}
               {isAuthenticated && user ? (
                 <>
-                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-muted text-xs" data-testid="user-info">
+                  <div 
+                    className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-muted text-xs cursor-pointer hover:bg-muted/80 transition-colors" 
+                    onClick={() => setCurrentPage('profile')}
+                    data-testid="user-info"
+                  >
                     <User className="h-3.5 w-3.5" />
                     <span data-testid="text-username">{user.firstName || user.email}</span>
                     {user.role === 'admin' && (
