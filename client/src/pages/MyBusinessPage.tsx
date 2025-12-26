@@ -13,10 +13,8 @@ import { useToast } from "@/hooks/use-toast";
 import type { Business } from "@shared/schema";
 import { useAuth } from "@/hooks/useAuth";
 
-export default function MyBusinessPage({ onNavigateToProfile }: { onNavigateToProfile?: () => void }) {
+export default function MyBusinessPage({ onNavigateToProfile, onNavigateToSetup }: { onNavigateToProfile?: () => void, onNavigateToSetup: () => void }) {
   const { user } = useAuth();
-  const [formDialogOpen, setFormDialogOpen] = useState(false);
-  const [isCreating, setIsCreating] = useState(false);
   const [editingBusiness, setEditingBusiness] = useState<Business | undefined>();
   const { toast } = useToast();
 
@@ -36,9 +34,7 @@ export default function MyBusinessPage({ onNavigateToProfile }: { onNavigateToPr
       onNavigateToProfile();
       return;
     }
-    setIsCreating(true);
-    setEditingBusiness(undefined);
-    setFormDialogOpen(true);
+    onNavigateToSetup();
   };
 
   const deleteBusinessMutation = useMutation({
@@ -64,20 +60,14 @@ export default function MyBusinessPage({ onNavigateToProfile }: { onNavigateToPr
   });
 
   const handleEditClick = (business: Business) => {
-    setIsCreating(false);
     setEditingBusiness(business);
-    setFormDialogOpen(true);
+    onNavigateToSetup();
   };
 
   const handleDeleteClick = (businessId: string) => {
     if (window.confirm("Are you sure you want to delete this business? This action cannot be undone.")) {
       deleteBusinessMutation.mutate(businessId);
     }
-  };
-
-  const handleFormSuccess = () => {
-    setFormDialogOpen(false);
-    refetch();
   };
 
   const getStatusBadge = (status: string) => {
@@ -195,15 +185,6 @@ export default function MyBusinessPage({ onNavigateToProfile }: { onNavigateToPr
             />
           )}
         </div>
-
-        <Dialog open={formDialogOpen} onOpenChange={setFormDialogOpen}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Create Business Listing</DialogTitle>
-            </DialogHeader>
-            <BusinessForm onSuccess={handleFormSuccess} />
-          </DialogContent>
-        </Dialog>
       </div>
     );
   }
@@ -311,20 +292,6 @@ export default function MyBusinessPage({ onNavigateToProfile }: { onNavigateToPr
           );
         })}
       </div>
-
-      <Dialog open={formDialogOpen} onOpenChange={setFormDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              {isCreating ? "Create Business Listing" : "Edit Business Listing"}
-            </DialogTitle>
-          </DialogHeader>
-          <BusinessForm
-            business={editingBusiness}
-            onSuccess={handleFormSuccess}
-          />
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
