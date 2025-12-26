@@ -57,8 +57,16 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
     setReadNotifications(new Set(notifications.map(n => n.id)));
   };
 
+  const handleClearAll = () => {
+    alert("In a real app, this would delete all your notifications.");
+  };
+
   const handleMarkAsRead = (id: number) => {
-    setReadNotifications(prev => new Set([...prev, id]));
+    setReadNotifications(prev => {
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
   };
 
   return (
