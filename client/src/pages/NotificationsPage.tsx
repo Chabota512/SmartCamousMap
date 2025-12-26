@@ -1,7 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Bell, Info, AlertTriangle, CheckCircle, ArrowLeft, Trash2, Filter } from "lucide-react";
+import { Bell, Info, AlertTriangle, CheckCircle, ArrowLeft, Trash2, Check } from "lucide-react";
 import { useState, useMemo } from "react";
 
 type NotificationType = 'all' | 'info' | 'warning' | 'success';
@@ -17,7 +16,7 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
       icon: Info,
       title: 'New Study Room Available',
       message: 'A new study room in the Jamba Library has been added to the map.',
-      time: '2 hours ago',
+      time: '2h ago',
       action: {
         label: 'View Rooms',
         onClick: () => onNavigate?.('rooms'),
@@ -29,7 +28,7 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
       icon: AlertTriangle,
       title: 'Event Update',
       message: 'The Campus Startup Pitch has been moved to Room 102.',
-      time: '5 hours ago',
+      time: '5h ago',
       action: {
         label: 'View Events',
         onClick: () => onNavigate?.('events'),
@@ -41,7 +40,7 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
       icon: CheckCircle,
       title: 'Business Approved',
       message: 'Your business "Campus Coffee" has been approved and is now live.',
-      time: '1 day ago',
+      time: '1d ago',
       action: {
         label: 'View My Business',
         onClick: () => onNavigate?.('my-business'),
@@ -59,38 +58,38 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
   };
 
   const handleClearAll = () => {
-    // In a real app, this would be a mutation
     alert("In a real app, this would delete all your notifications.");
   };
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto pb-20">
-      <div className="p-4 border-b bg-background sticky top-0 z-10">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={onBack} data-testid="button-back">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <h1 className="text-2xl font-serif font-bold">Notifications</h1>
-          </div>
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="text-muted-foreground"
-            onClick={handleMarkAllAsRead}
-          >
-            Mark all as read
+    <div className="flex flex-col h-full bg-background pb-20 overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-3 border-b bg-background/95 backdrop-blur-sm sticky top-0 z-20">
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" onClick={onBack} className="h-8 w-8" data-testid="button-back">
+            <ArrowLeft className="h-4 w-4" />
           </Button>
+          <h1 className="text-lg font-bold">Notifications</h1>
         </div>
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className="h-8 text-[11px] text-muted-foreground hover:text-primary transition-colors"
+          onClick={handleMarkAllAsRead}
+        >
+          <Check className="h-3 w-3 mr-1" />
+          Mark all as read
+        </Button>
+      </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide">
+      <div className="px-4 py-2 border-b bg-muted/30">
+        <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
           {(['all', 'info', 'warning', 'success'] as const).map((type) => (
             <Button
               key={type}
-              variant={filter === type ? "default" : "outline"}
+              variant={filter === type ? "default" : "secondary"}
               size="sm"
               onClick={() => setFilter(type)}
-              className="capitalize whitespace-nowrap"
+              className={`h-7 px-3 text-[11px] capitalize rounded-full ${filter === type ? 'shadow-sm' : 'bg-background/50'}`}
               data-testid={`button-filter-${type}`}
             >
               {type}
@@ -99,71 +98,79 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
-        {filteredNotifications.map((notif) => {
-          const isUnread = !readNotifications.has(notif.id);
-          return (
-            <Card 
-              key={notif.id} 
-              className={`p-4 hover-elevate active-elevate-2 transition-colors ${isUnread ? 'bg-primary/5 border-primary/20' : ''}`}
-              data-testid={`card-notification-${notif.id}`}
-            >
-              <div className="flex gap-4">
-                <div className={`h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0 ${
-                  notif.type === 'info' ? 'bg-blue-100 text-blue-600' :
-                  notif.type === 'warning' ? 'bg-yellow-100 text-yellow-600' :
-                  'bg-green-100 text-green-600'
+      <div className="flex-1 overflow-y-auto">
+        <div className="divide-y divide-border/50">
+          {filteredNotifications.map((notif) => {
+            const isUnread = !readNotifications.has(notif.id);
+            return (
+              <div 
+                key={notif.id} 
+                className={`group px-4 py-3 flex gap-3 transition-colors hover:bg-muted/30 relative ${isUnread ? 'bg-primary/5' : ''}`}
+                data-testid={`card-notification-${notif.id}`}
+              >
+                <div className={`h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 border ${
+                  notif.type === 'info' ? 'bg-blue-50 text-blue-500 border-blue-100' :
+                  notif.type === 'warning' ? 'bg-amber-50 text-amber-500 border-amber-100' :
+                  'bg-emerald-50 text-emerald-500 border-emerald-100'
                 }`}>
-                  <notif.icon className="h-5 w-5" />
+                  <notif.icon className="h-4.5 w-4.5" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-semibold text-sm truncate">{notif.title}</h3>
-                    <span className="text-[10px] text-muted-foreground whitespace-nowrap">{notif.time}</span>
+                
+                <div className="flex-1 min-w-0 flex flex-col justify-center">
+                  <div className="flex items-center justify-between gap-2 mb-0.5">
+                    <h3 className={`text-xs font-semibold leading-tight truncate ${isUnread ? 'text-primary' : 'text-foreground'}`}>
+                      {notif.title}
+                    </h3>
+                    <span className="text-[10px] text-muted-foreground whitespace-nowrap font-medium">
+                      {notif.time}
+                    </span>
                   </div>
-                  <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{notif.message}</p>
+                  
+                  <p className="text-[11px] text-muted-foreground line-clamp-1 leading-relaxed mb-2">
+                    {notif.message}
+                  </p>
+
                   {notif.action && (
-                    <div className="mt-3">
-                      <Button 
-                        size="sm" 
-                        variant="secondary" 
-                        className="h-8 text-xs px-3"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          notif.action?.onClick();
-                        }}
-                        data-testid={`button-action-notif-${notif.id}`}
-                      >
-                        {notif.action.label}
-                      </Button>
-                    </div>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className="h-6 w-fit text-[10px] px-2 py-0 border-primary/20 hover:border-primary/40 hover:bg-primary/5 text-primary rounded-md"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        notif.action?.onClick();
+                      }}
+                      data-testid={`button-action-notif-${notif.id}`}
+                    >
+                      {notif.action.label}
+                    </Button>
                   )}
                 </div>
+
                 {isUnread && (
-                  <div className="h-2 w-2 rounded-full bg-primary mt-1.5 flex-shrink-0" />
+                  <div className="absolute left-1 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary rounded-full opacity-50" />
                 )}
               </div>
-            </Card>
-          );
-        })}
+            );
+          })}
 
-        {filteredNotifications.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-20 text-center text-muted-foreground">
-            <Bell className="h-12 w-12 mb-4 opacity-20" />
-            <p>No {filter === 'all' ? '' : filter} notifications found</p>
-          </div>
-        )}
+          {filteredNotifications.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-20 text-center text-muted-foreground/60">
+              <Bell className="h-10 w-10 mb-2 opacity-10" />
+              <p className="text-xs">No {filter === 'all' ? '' : filter} notifications</p>
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="p-4 mt-auto">
+      <div className="p-3 border-t bg-background/95 backdrop-blur-sm">
         <Button 
-          variant="outline" 
-          className="w-full text-destructive hover:bg-destructive/5" 
+          variant="ghost" 
+          className="w-full h-9 text-[11px] text-destructive hover:bg-destructive/5 font-medium" 
           onClick={handleClearAll}
           data-testid="button-clear-all"
         >
-          <Trash2 className="h-4 w-4 mr-2" />
-          Clear All Notifications
+          <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+          Clear all
         </Button>
       </div>
     </div>
