@@ -18,13 +18,14 @@ import BusinessesPage from "@/pages/BusinessesPage";
 import EventsPage from "@/pages/EventsPage";
 import ProfilePage from "@/pages/ProfilePage";
 import SettingsPage from "@/pages/SettingsPage";
+import NotificationsPage from "@/pages/NotificationsPage";
 import AdminPage from "@/pages/AdminPage";
 import MyBusinessPage from "@/pages/MyBusinessPage";
 import MyEventsPage from "@/pages/MyEventsPage";
 
 function Router() {
   const { user, isAuthenticated } = useAuth();
-  const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile' | 'admin' | 'my-business' | 'my-events' | 'settings'>('dashboard');
+  const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile' | 'admin' | 'my-business' | 'my-events' | 'settings' | 'notifications'>('dashboard');
   const { authModalOpen, setAuthModalOpen } = useAuthModal();
   const { toast } = useToast();
 
@@ -49,6 +50,7 @@ function Router() {
     else if (tab === 'my-business') setCurrentPage('my-business');
     else if (tab === 'my-events') setCurrentPage('my-events');
     else if (tab === 'settings') setCurrentPage('settings');
+    else if (tab === 'notifications') setCurrentPage('notifications');
     else setCurrentPage('dashboard');
   };
 
@@ -81,6 +83,8 @@ function Router() {
         return <MyEventsPage />;
       case 'settings':
         return <SettingsPage onBack={() => setCurrentPage('profile')} />;
+      case 'notifications':
+        return <NotificationsPage onBack={() => setCurrentPage('dashboard')} />;
       default:
         return <DashboardPage
           onNavigateToMap={() => setCurrentPage('map')}
@@ -151,6 +155,16 @@ function Router() {
                 </Button>
               )}
               <ThemeToggle />
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => setCurrentPage('notifications')}
+                className="relative"
+                data-testid="button-notifications"
+              >
+                <Bell className="h-5 w-5" />
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
+              </Button>
             </div>
         </header>
 
