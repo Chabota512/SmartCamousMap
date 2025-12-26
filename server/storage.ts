@@ -17,6 +17,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<any | null>;
   createUser(user: UpsertUser): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUser(id: string, data: Partial<UpsertUser>): Promise<User | null>;
   deleteUser(id: string): Promise<boolean>;
 
   // Rooms
@@ -129,6 +130,17 @@ export class DatabaseStorage implements IStorage {
         },
       })
       .returning();
+    const { password: _, ...userWithoutPassword } = user;
+    return userWithoutPassword as User;
+  }
+
+  async updateUser(id: string, data: Partial<UpsertUser>): Promise<User | null> {
+    const [user] = await db
+      .update(users)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    if (!user) return null;
     const { password: _, ...userWithoutPassword } = user;
     return userWithoutPassword as User;
   }
