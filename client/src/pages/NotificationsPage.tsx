@@ -6,7 +6,7 @@ import { useState, useMemo } from "react";
 
 type NotificationType = 'all' | 'info' | 'warning' | 'success';
 
-export default function NotificationsPage({ onBack }: { onBack: () => void }) {
+export default function NotificationsPage({ onBack, onNavigate }: { onBack: () => void, onNavigate?: (page: any) => void }) {
   const [filter, setFilter] = useState<NotificationType>('all');
   const [readNotifications, setReadNotifications] = useState<Set<number>>(new Set([3]));
 
@@ -18,6 +18,10 @@ export default function NotificationsPage({ onBack }: { onBack: () => void }) {
       title: 'New Study Room Available',
       message: 'A new study room in the Jamba Library has been added to the map.',
       time: '2 hours ago',
+      action: {
+        label: 'View Rooms',
+        onClick: () => onNavigate?.('rooms'),
+      }
     },
     {
       id: 2,
@@ -26,6 +30,10 @@ export default function NotificationsPage({ onBack }: { onBack: () => void }) {
       title: 'Event Update',
       message: 'The Campus Startup Pitch has been moved to Room 102.',
       time: '5 hours ago',
+      action: {
+        label: 'View Events',
+        onClick: () => onNavigate?.('events'),
+      }
     },
     {
       id: 3,
@@ -34,6 +42,10 @@ export default function NotificationsPage({ onBack }: { onBack: () => void }) {
       title: 'Business Approved',
       message: 'Your business "Campus Coffee" has been approved and is now live.',
       time: '1 day ago',
+      action: {
+        label: 'View My Business',
+        onClick: () => onNavigate?.('my-business'),
+      }
     }
   ];
 
@@ -110,6 +122,22 @@ export default function NotificationsPage({ onBack }: { onBack: () => void }) {
                     <span className="text-[10px] text-muted-foreground whitespace-nowrap">{notif.time}</span>
                   </div>
                   <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{notif.message}</p>
+                  {notif.action && (
+                    <div className="mt-3">
+                      <Button 
+                        size="sm" 
+                        variant="secondary" 
+                        className="h-8 text-xs px-3"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          notif.action?.onClick();
+                        }}
+                        data-testid={`button-action-notif-${notif.id}`}
+                      >
+                        {notif.action.label}
+                      </Button>
+                    </div>
+                  )}
                 </div>
                 {isUnread && (
                   <div className="h-2 w-2 rounded-full bg-primary mt-1.5 flex-shrink-0" />

@@ -84,7 +84,12 @@ function Router() {
       case 'settings':
         return <SettingsPage onBack={() => setCurrentPage('profile')} />;
       case 'notifications':
-        return <NotificationsPage onBack={() => setCurrentPage('dashboard')} />;
+        return (
+          <NotificationsPage 
+            onBack={() => setCurrentPage('dashboard')} 
+            onNavigate={(page) => setCurrentPage(page)}
+          />
+        );
       default:
         return <DashboardPage
           onNavigateToMap={() => setCurrentPage('map')}
