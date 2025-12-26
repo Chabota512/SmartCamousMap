@@ -110,7 +110,7 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
                 variant={filter === type ? "default" : "secondary"}
                 size="sm"
                 onClick={() => setFilter(type)}
-                className={`h-7 px-3 text-[11px] capitalize rounded-full ${filter === type ? 'shadow-sm' : 'bg-background/50'}`}
+                className={`h-6 px-2.5 text-[10px] capitalize rounded-full ${filter === type ? 'shadow-sm' : 'bg-background/50'}`}
                 data-testid={`button-filter-${type}`}
               >
                 {type}
