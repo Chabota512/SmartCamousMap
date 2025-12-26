@@ -57,44 +57,58 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
     setReadNotifications(new Set(notifications.map(n => n.id)));
   };
 
-  const handleClearAll = () => {
-    alert("In a real app, this would delete all your notifications.");
+  const handleMarkAsRead = (id: number) => {
+    setReadNotifications(prev => new Set([...prev, id]));
   };
 
   return (
     <div className="flex flex-col h-full bg-background pb-20 overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-3 border-b bg-background/95 backdrop-blur-sm sticky top-0 z-20">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={onBack} className="h-8 w-8" data-testid="button-back">
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <h1 className="text-lg font-bold">Notifications</h1>
-        </div>
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          className="h-8 text-[11px] text-muted-foreground hover:text-primary transition-colors"
-          onClick={handleMarkAllAsRead}
-        >
-          <Check className="h-3 w-3 mr-1" />
-          Mark all as read
-        </Button>
-      </div>
-
-      <div className="px-4 py-2 border-b bg-muted/30">
-        <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
-          {(['all', 'info', 'warning', 'success'] as const).map((type) => (
-            <Button
-              key={type}
-              variant={filter === type ? "default" : "secondary"}
-              size="sm"
-              onClick={() => setFilter(type)}
-              className={`h-7 px-3 text-[11px] capitalize rounded-full ${filter === type ? 'shadow-sm' : 'bg-background/50'}`}
-              data-testid={`button-filter-${type}`}
-            >
-              {type}
+      <div className="flex flex-col border-b bg-background/95 backdrop-blur-sm sticky top-0 z-20">
+        <div className="flex items-center justify-between px-4 py-3">
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" onClick={onBack} className="h-8 w-8" data-testid="button-back">
+              <ArrowLeft className="h-4 w-4" />
             </Button>
-          ))}
+            <h1 className="text-lg font-bold">Notifications</h1>
+          </div>
+          <div className="flex items-center gap-1">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-8 text-[11px] text-muted-foreground hover:text-primary transition-colors px-2"
+              onClick={handleMarkAllAsRead}
+            >
+              <Check className="h-3 w-3 mr-1" />
+              Mark all
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-8 text-[11px] text-destructive hover:bg-destructive/5 px-2"
+              onClick={handleClearAll}
+              data-testid="button-clear-all-header"
+            >
+              <Trash2 className="h-3 w-3 mr-1" />
+              Clear
+            </Button>
+          </div>
+        </div>
+
+        <div className="px-4 pb-3">
+          <div className="flex gap-1.5 overflow-x-auto scrollbar-hide">
+            {(['all', 'info', 'warning', 'success'] as const).map((type) => (
+              <Button
+                key={type}
+                variant={filter === type ? "default" : "secondary"}
+                size="sm"
+                onClick={() => setFilter(type)}
+                className={`h-7 px-3 text-[11px] capitalize rounded-full ${filter === type ? 'shadow-sm' : 'bg-background/50'}`}
+                data-testid={`button-filter-${type}`}
+              >
+                {type}
+              </Button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -121,9 +135,26 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
                     <h3 className={`text-xs font-semibold leading-tight truncate ${isUnread ? 'text-primary' : 'text-foreground'}`}>
                       {notif.title}
                     </h3>
-                    <span className="text-[10px] text-muted-foreground whitespace-nowrap font-medium">
-                      {notif.time}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-muted-foreground whitespace-nowrap font-medium">
+                        {notif.time}
+                      </span>
+                      {isUnread && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-5 w-5 text-muted-foreground hover:text-primary transition-colors"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleMarkAsRead(notif.id);
+                          }}
+                          title="Mark as read"
+                          data-testid={`button-read-notif-${notif.id}`}
+                        >
+                          <Check className="h-3 w-3" />
+                        </Button>
+                      )}
+                    </div>
                   </div>
                   
                   <p className="text-[11px] text-muted-foreground line-clamp-1 leading-relaxed mb-2">
@@ -147,7 +178,7 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
                 </div>
 
                 {isUnread && (
-                  <div className="absolute left-1 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary rounded-full opacity-50" />
+                  <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-primary opacity-50" />
                 )}
               </div>
             );
@@ -160,18 +191,6 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
             </div>
           )}
         </div>
-      </div>
-
-      <div className="p-3 border-t bg-background/95 backdrop-blur-sm">
-        <Button 
-          variant="ghost" 
-          className="w-full h-9 text-[11px] text-destructive hover:bg-destructive/5 font-medium" 
-          onClick={handleClearAll}
-          data-testid="button-clear-all"
-        >
-          <Trash2 className="h-3.5 w-3.5 mr-1.5" />
-          Clear all
-        </Button>
       </div>
     </div>
   );
