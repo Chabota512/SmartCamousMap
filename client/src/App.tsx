@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { AuthModal } from "@/components/AuthModal";
 import { useToast } from "@/hooks/use-toast";
-import { LogOut, User } from "lucide-react";
+import { LogOut, User, Bell } from "lucide-react";
 import { AuthProvider, useAuthModal } from "@/contexts/AuthContext";
 import DashboardPage from "@/pages/DashboardPage";
 import MapPage from "@/pages/MapPage";
