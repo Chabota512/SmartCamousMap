@@ -571,23 +571,19 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 <div className="space-y-2">
                   <label className="text-sm font-semibold">Latitude</label>
                   <input
-                    type="number"
-                    step="any"
-                    className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                    readOnly
+                    className="h-12 w-full bg-muted/30 border rounded-lg px-4 outline-none cursor-not-allowed text-muted-foreground"
                     value={formData.latitude}
-                    onChange={(e) => updateField("latitude", e.target.value)}
-                    placeholder="-12.97..."
+                    placeholder="Not set"
                   />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-semibold">Longitude</label>
                   <input
-                    type="number"
-                    step="any"
-                    className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                    readOnly
+                    className="h-12 w-full bg-muted/30 border rounded-lg px-4 outline-none cursor-not-allowed text-muted-foreground"
                     value={formData.longitude}
-                    onChange={(e) => updateField("longitude", e.target.value)}
-                    placeholder="28.23..."
+                    placeholder="Not set"
                   />
                 </div>
               </div>
