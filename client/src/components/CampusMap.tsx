@@ -177,9 +177,14 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
             .setLngLat([e.lngLat.lng, e.lngLat.lat])
             .addTo(map.current!);
 
-          clickCallbackRef.current(coordinates);
-          clickCallbackRef.current = null;
-          setIsPinPickerActive(false);
+          // Delay the callback slightly to ensure the pin is visible before state changes might trigger a re-render
+          setTimeout(() => {
+            if (clickCallbackRef.current) {
+              clickCallbackRef.current(coordinates);
+              clickCallbackRef.current = null;
+              setIsPinPickerActive(false);
+            }
+          }, 100);
         } else if (onMapClick) {
           onMapClick(coordinates);
         }

@@ -502,7 +502,7 @@
   .pin-follower {
     position: fixed;
     pointer-events: none;
-    z-index: 9999;
+    z-index: 10000;
     transform: translate(-50%, -100%);
     filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
     transition: transform 0.05s linear;
