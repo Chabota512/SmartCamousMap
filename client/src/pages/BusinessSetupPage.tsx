@@ -443,7 +443,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
       case 1:
         return "Keep your business name concise and upload a clear logo. This helps students identify your brand quickly in this application.";
       case 2:
-        return "Detailed business hours and a clear description help students know exactly when and why to visit your shop.";
+        return "Detailed business hours and a clear description help students know exactly why and when to visit your shop.";
       case 3:
         return "List your main products or services with clear prices. High-quality descriptions help build trust with potential customers.";
       case 4:
