@@ -295,7 +295,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   return (
     <div className="flex flex-col h-screen bg-background overflow-hidden">
       {/* Mini Sub-header */}
-      <div className="h-12 border-b flex items-center px-4 gap-4 shrink-0 bg-background/50 backdrop-blur-sm sticky top-0 z-50">
+      <div className="h-12 flex items-center px-4 gap-4 shrink-0 bg-background/50 backdrop-blur-sm sticky top-0 z-50">
         <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full h-8 w-8" data-testid="button-back">
           <ArrowLeft className="h-4 w-4" />
         </Button>
