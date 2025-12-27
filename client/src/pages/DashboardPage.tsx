@@ -75,28 +75,28 @@ export default function DashboardPage({
           ) : (
             <>
               <Card 
-                className="aspect-square flex flex-col items-center justify-center p-2 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
+                className="aspect-square flex flex-col items-center justify-center p-1 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow overflow-hidden" 
                 data-testid="stat-available-rooms"
                 onClick={() => scrollToSection('available-rooms-section')}
               >
-                <div className="text-xl font-bold text-primary">{stats?.availableRooms || 0}</div>
-                <div className="text-[11px] text-muted-foreground mt-0.5 leading-tight">Available Rooms</div>
+                <div className="text-xl font-bold text-primary leading-none">{stats?.availableRooms || 0}</div>
+                <div className="text-[10px] sm:text-[11px] text-muted-foreground mt-1 leading-tight px-1">Available Rooms</div>
               </Card>
               <Card 
-                className="aspect-square flex flex-col items-center justify-center p-2 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
+                className="aspect-square flex flex-col items-center justify-center p-1 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow overflow-hidden" 
                 data-testid="stat-businesses"
                 onClick={() => scrollToSection('featured-businesses-section')}
               >
-                <div className="text-xl font-bold text-secondary">{stats?.totalBusinesses || 0}</div>
-                <div className="text-[11px] text-muted-foreground mt-0.5 leading-tight">Nearby Businesses</div>
+                <div className="text-xl font-bold text-secondary leading-none">{stats?.totalBusinesses || 0}</div>
+                <div className="text-[10px] sm:text-[11px] text-muted-foreground mt-1 leading-tight px-1">Nearby Businesses</div>
               </Card>
               <Card 
-                className="aspect-square flex flex-col items-center justify-center p-2 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
+                className="aspect-square flex flex-col items-center justify-center p-1 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow overflow-hidden" 
                 data-testid="stat-events"
                 onClick={() => scrollToSection('upcoming-events-section')}
               >
-                <div className="text-xl font-bold text-chart-3">{stats?.upcomingEvents || 0}</div>
-                <div className="text-[11px] text-muted-foreground mt-0.5 leading-tight">Upcoming Events</div>
+                <div className="text-xl font-bold text-chart-3 leading-none">{stats?.upcomingEvents || 0}</div>
+                <div className="text-[10px] sm:text-[11px] text-muted-foreground mt-1 leading-tight px-1">Upcoming Events</div>
               </Card>
             </>
           )}
