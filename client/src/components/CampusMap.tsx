@@ -151,42 +151,46 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
       let pressTimer: ReturnType<typeof setTimeout>;
       const longPressDuration = 500; // ms
 
-      const handleLongPress = (lngLat: mapboxgl.LngLat) => {
-        const coordinates: [number, number] = [lngLat.lat, lngLat.lng];
-        
-        // Add a temporary marker at the long-pressed location
-        if (tempMarker.current) {
-          tempMarker.current.remove();
-        }
+        const handleLongPress = (lngLat: mapboxgl.LngLat) => {
+          const coordinates: [number, number] = [lngLat.lat, lngLat.lng];
+          
+          // Add a temporary marker at the long-pressed location
+          if (tempMarker.current) {
+            tempMarker.current.remove();
+          }
 
-        const el = document.createElement('div');
-        el.className = 'temp-location-marker';
-        el.style.width = '32px';
-        el.style.height = '32px';
-        el.style.borderRadius = '50%';
-        el.style.backgroundColor = '#ef4444'; // Red for visibility
-        el.style.border = '3px solid white';
-        el.style.boxShadow = '0 3px 8px rgba(0,0,0,0.35)';
-        el.style.display = 'flex';
-        el.style.alignItems = 'center';
-        el.style.justifyContent = 'center';
-        
-        const pin = document.createElement('div');
-        pin.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
-        el.appendChild(pin);
+          const el = document.createElement('div');
+          el.className = 'temp-location-marker';
+          el.style.width = '32px';
+          el.style.height = '32px';
+          el.style.borderRadius = '50%';
+          el.style.backgroundColor = '#ef4444'; // Red for visibility
+          el.style.border = '3px solid white';
+          el.style.boxShadow = '0 3px 8px rgba(0,0,0,0.35)';
+          el.style.display = 'flex';
+          el.style.alignItems = 'center';
+          el.style.justifyContent = 'center';
+          el.style.cursor = 'pointer';
+          
+          const pin = document.createElement('div');
+          pin.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+          el.appendChild(pin);
 
-        tempMarker.current = new mapboxgl.Marker({ element: el })
-          .setLngLat([lngLat.lng, lngLat.lat])
-          .addTo(map.current!);
+          tempMarker.current = new mapboxgl.Marker({ element: el })
+            .setLngLat([lngLat.lng, lngLat.lat])
+            .addTo(map.current!);
 
-        if (clickCallbackRef.current) {
-          clickCallbackRef.current(coordinates);
-          clickCallbackRef.current = null;
-          setIsPinPickerActive(false);
-        } else if (onMapClick) {
-          onMapClick(coordinates);
-        }
-      };
+          // Add click listener to the pin itself
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (clickCallbackRef.current) {
+              clickCallbackRef.current(coordinates);
+            }
+          });
+
+          // In admin mode/pin picker mode, we might want to notify about the drop
+          // but we won't trigger the final selection until the pin is clicked
+        };
 
       map.current.on('mousedown', (e) => {
         pressTimer = setTimeout(() => handleLongPress(e.lngLat), longPressDuration);
@@ -244,14 +248,13 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
             .setLngLat([e.lngLat.lng, e.lngLat.lat])
             .addTo(map.current!);
 
-          // Delay the callback slightly to ensure the pin is visible before state changes might trigger a re-render
-          setTimeout(() => {
+          // Add click listener to the pin itself
+          el.addEventListener('click', (e_pin) => {
+            e_pin.stopPropagation();
             if (clickCallbackRef.current) {
               clickCallbackRef.current(coordinates);
-              clickCallbackRef.current = null;
-              setIsPinPickerActive(false);
             }
-          }, 100);
+          });
         } else if (onMapClick) {
           onMapClick(coordinates);
         }
