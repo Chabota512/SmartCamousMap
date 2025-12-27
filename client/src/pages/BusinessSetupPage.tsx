@@ -293,26 +293,25 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="flex h-screen bg-background overflow-hidden relative">
-      <div className="w-16 hover:w-80 group/sidebar transition-all duration-500 ease-in-out border-r bg-muted/30 flex flex-col shrink-0 relative z-50 overflow-hidden">
-        <div className="p-4 flex flex-col h-full">
-          <div className="pb-4 mb-8 border-b opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-300">
-            <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full h-8 w-8 shrink-0" data-testid="button-back">
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div className="flex items-center gap-3 flex-1 min-w-0">
-                <div className="flex items-center justify-center shrink-0">
-                  <Store className="h-4 w-4 text-primary" />
-                </div>
-                <div className="truncate">
-                  <p className="text-xs font-bold truncate">Set Up Your Business</p>
-                  <p className="text-[10px] text-muted-foreground truncate">Join the campus marketplace</p>
+      <div className="flex w-full h-full overflow-y-auto">
+        <div className="w-full max-w-[320px] bg-background flex flex-col shrink-0 relative p-6 space-y-8">
+          <div className="space-y-1 group/nav">
+            <div className="pb-4 mb-4 border-b">
+              <div className="flex items-center gap-3">
+                <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full h-8 w-8" data-testid="button-back">
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
+                <div className="flex items-center gap-3 flex-1">
+                  <div className="flex items-center justify-center">
+                    <Store className="h-4 w-4 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold">Set Up Your Business</p>
+                    <p className="text-[10px] text-muted-foreground">Join the campus marketplace</p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-
-          <div className="space-y-1 flex-1">
             {[
               { id: 1, label: "Identity & Branding" },
               { id: 2, label: "Business Info" },
@@ -321,42 +320,21 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             ].map((s) => (
               <div 
                 key={s.id}
-                className={`flex items-center gap-3 p-2 text-[11px] font-bold cursor-pointer transition-all duration-300 rounded-lg border overflow-hidden ${
+                className={`flex items-center gap-2 p-2 text-[11px] font-bold cursor-pointer transition-all duration-500 rounded-lg border overflow-hidden ${
                   step === s.id 
-                    ? 'border-primary/20 bg-primary/10 text-primary' 
-                    : 'border-transparent opacity-60 hover:bg-muted/80 hover:opacity-100'
+                    ? 'border-primary/20 bg-primary/5 opacity-100 w-9 hover:w-full group-hover/nav:w-full' 
+                    : 'border-transparent opacity-40 hover:bg-muted/50 w-9 hover:w-full hover:opacity-100 group-hover/nav:w-full group-hover/nav:opacity-100'
                 }`}
                 onClick={() => setStep(s.id)}
               >
-                <div className={`h-8 w-8 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors ${step === s.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
-                  {s.id}
-                </div>
-                <span className="whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-300">{s.label}</span>
+                <div className={`h-5 w-5 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold ${step === s.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{s.id}</div>
+                <span className={`whitespace-nowrap transition-all duration-500 ${step === s.id ? 'opacity-0 -translate-x-4 hover:opacity-100 hover:translate-x-0 group-hover/nav:opacity-100 group-hover/nav:translate-x-0' : 'opacity-0 -translate-x-4 group-hover/nav:opacity-100 group-hover/nav:translate-x-0'}`}>{s.label}</span>
               </div>
             ))}
           </div>
-
-          <div className="mt-auto pt-4 opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-300">
-            <Button 
-              className="w-full justify-between group h-10 px-3" 
-              disabled={isSubmitting}
-              onClick={() => {
-                if (step === 4) {
-                  handlePublish();
-                } else {
-                  setStep(s => Math.min(s + 1, 4));
-                }
-              }}
-            >
-              <span className="text-xs truncate">{isSubmitting ? 'Publishing...' : step === 4 ? 'Publish Listing' : 'Next Step'}</span>
-              <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
-            </Button>
-          </div>
         </div>
-      </div>
-      
-      <main className="flex-1 bg-background overflow-y-auto">
-        <div className="flex items-start justify-center p-8 pt-12 min-h-screen">
+        
+        <main className="flex-1 bg-background flex items-start justify-center p-8 pt-12 min-h-screen">
           <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-12">
             <div className="space-y-8">
               {renderStep()}
@@ -445,8 +423,8 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
               </div>
             </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
