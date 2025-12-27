@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Store, Image as ImageIcon, Layout, ArrowRight, Clock, Plus } from "lucide-react";
+import { ArrowLeft, Store, Image as ImageIcon, Layout, ArrowRight, Clock, Plus, MapPin, Moon, Bell, Settings, User, LogOut } from "lucide-react";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -325,7 +326,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 <User className="h-3 w-3" />
               </div>
               <span className="text-xs font-medium">Chabota</span>
-              <Badge variant="secondary" className="bg-yellow-400/20 text-yellow-700 border-yellow-400/30 hover:bg-yellow-400/20 text-[10px] h-4 px-1.5 font-bold uppercase tracking-wider">Business</span>
+              <Badge variant="secondary" className="bg-yellow-400/20 text-yellow-700 border-yellow-400/30 hover:bg-yellow-400/20 text-[10px] h-4 px-1.5 font-bold uppercase tracking-wider">Business</Badge>
             </div>
             <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
               <LogOut className="h-4 w-4" />
