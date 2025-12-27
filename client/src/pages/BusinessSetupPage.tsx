@@ -351,7 +351,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
           </div>
         </div>
         
-        <main className="flex-1 bg-background flex items-start justify-center p-8 pt-6 pb-[60vh] overflow-y-auto">
+        <main className="flex-1 bg-background flex items-start justify-center p-8 pt-6 pb-[30vh] overflow-y-auto">
           <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-12">
             <div className="space-y-8">
               {renderStep()}
@@ -457,7 +457,7 @@ function NavigationButtons({ step, setStep, isSubmitting, handleSubmit }: {
   handleSubmit: () => void 
 }) {
   return (
-    <div className="fixed bottom-12 left-0 right-0 z-50 flex justify-center pointer-events-none">
+    <div className="fixed bottom-[15vh] left-0 right-0 z-50 flex justify-center pointer-events-none">
       <div className="flex items-center gap-12 pointer-events-auto">
         <Button
           variant="outline"
