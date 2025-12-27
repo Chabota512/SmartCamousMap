@@ -679,12 +679,15 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 </div>
               </div>
 
-              <NavigationButtons
-                step={step}
-                setStep={setStep}
-                isSubmitting={isSubmitting}
-                handleSubmit={handleSubmit}
-              />
+              {/* Desktop Navigation buttons */}
+              <div className="hidden lg:block">
+                <NavigationButtons
+                  step={step}
+                  setStep={setStep}
+                  isSubmitting={isSubmitting}
+                  handleSubmit={handleSubmit}
+                />
+              </div>
               <div className="h-[20vh] hidden lg:block" aria-hidden="true" />
             </div>
 
@@ -815,6 +818,14 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                     </div>
                   </div>
                 </Card>
+                <div className="lg:hidden">
+                  <NavigationButtons
+                    step={step}
+                    setStep={setStep}
+                    isSubmitting={isSubmitting}
+                    handleSubmit={handleSubmit}
+                  />
+                </div>
                 <div className="lg:hidden h-40 mt-[-27px] mb-[-27px]" aria-hidden="true" />
               </div>
             </div>
@@ -837,13 +848,13 @@ function NavigationButtons({
   handleSubmit: () => void;
 }) {
   return (
-    <div className="flex items-center justify-center gap-12 mt-12 w-full">
+    <div className="flex items-center justify-center gap-6 sm:gap-12 mt-8 lg:mt-12 w-full">
       <Button
         variant="ghost"
         size="sm"
         onClick={() => setStep((prev) => Math.max(1, prev - 1))}
         disabled={step === 1}
-        className="h-10 px-8 rounded-full font-medium text-xs border border-muted/20 hover:bg-muted/5 transition-all active:scale-95 flex items-center gap-2"
+        className="h-10 px-6 sm:px-8 rounded-full font-medium text-xs border border-muted/20 hover:bg-muted/5 transition-all active:scale-95 flex items-center gap-2"
       >
         <ArrowLeft className="h-4 w-4" />
         Back
@@ -859,7 +870,7 @@ function NavigationButtons({
           }
         }}
         disabled={isSubmitting}
-        className="h-10 px-8 rounded-full font-medium text-xs border-green-600/20 text-green-600 hover:bg-green-600/5 transition-all active:scale-95 flex items-center gap-2"
+        className="h-10 px-6 sm:px-8 rounded-full font-medium text-xs border-green-600/20 text-green-600 hover:bg-green-600/5 transition-all active:scale-95 flex items-center gap-2"
       >
         {step === 4 ? (isSubmitting ? "Saving..." : "Finish") : "Next"}
         {step < 4 && <ArrowRight className="h-4 w-4" />}
