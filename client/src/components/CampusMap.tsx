@@ -82,7 +82,18 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
     const markersRef = useRef<mapboxgl.Marker[]>([]);
     const directionsLayerId = 'directions-route';
     const clickCallbackRef = useRef<((coordinates: [number, number]) => void) | null>(null);
+    const [isPinPickerActive, setIsPinPickerActive] = useState(false);
+    const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
     const { toast } = useToast();
+
+    // Mouse move handler for pin picker
+    useEffect(() => {
+      const handleMouseMove = (e: MouseEvent) => {
+        setMousePos({ x: e.clientX, y: e.clientY });
+      };
+      window.addEventListener('mousemove', handleMouseMove);
+      return () => window.removeEventListener('mousemove', handleMouseMove);
+    }, []);
 
     // Mutation for updating location coordinates when marker is dragged
     const updateLocationMutation = useMutation({
@@ -142,6 +153,7 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         if (clickCallbackRef.current) {
           clickCallbackRef.current(coordinates);
           clickCallbackRef.current = null;
+          setIsPinPickerActive(false);
         } else if (onMapClick) {
           onMapClick(coordinates);
         }
@@ -211,9 +223,23 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         el.style.width = '20px';
         el.style.height = '20px';
         el.style.borderRadius = '50%';
-        el.style.backgroundColor = '#3b82f6';
+        el.style.backgroundColor = '#4285F4';
         el.style.border = '3px solid white';
-        el.style.boxShadow = '0 2px 4px rgba(0,0,0,0.3)';
+        el.style.boxShadow = '0 0 0 2px rgba(66, 133, 244, 0.4)';
+        el.style.position = 'relative';
+
+        // Add pulse animation
+        const pulse = document.createElement('div');
+        pulse.style.position = 'absolute';
+        pulse.style.top = '-3px';
+        pulse.style.left = '-3px';
+        pulse.style.width = '20px';
+        pulse.style.height = '20px';
+        pulse.style.borderRadius = '50%';
+        pulse.style.backgroundColor = '#4285F4';
+        pulse.style.opacity = '0.4';
+        pulse.style.animation = 'location-pulse 2s infinite';
+        el.appendChild(pulse);
 
         userMarker.current = new mapboxgl.Marker({ element: el })
           .setLngLat([userLocation[1], userLocation[0]])
@@ -575,11 +601,31 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
       },
       addLocationByClick: (callback: (coordinates: [number, number]) => void) => {
         clickCallbackRef.current = callback;
+        setIsPinPickerActive(true);
       },
     }));
 
     return (
-      <div ref={mapContainer} className="w-full h-full" />
+      <div className="relative w-full h-full">
+        <div 
+          ref={mapContainer} 
+          className={`w-full h-full ${isPinPickerActive ? 'map-pin-cursor' : ''}`} 
+        />
+        {isPinPickerActive && (
+          <div 
+            className="pin-follower"
+            style={{ 
+              left: mousePos.x, 
+              top: mousePos.y,
+            }}
+          >
+            <div className="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center border-2 border-white shadow-lg relative">
+               <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[10px] border-t-red-600" />
+               <div className="w-2 h-2 bg-white rounded-full" />
+            </div>
+          </div>
+        )}
+      </div>
     );
   }
 );
