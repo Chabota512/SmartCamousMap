@@ -39,6 +39,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const [, setLocation] = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState(1);
+  const [mapCenter, setMapCenter] = useState<[number, number]>([-12.8227, 28.2325]);
   const [showLogoUrl, setShowLogoUrl] = useState(false);
   const [showCoverUrl, setShowCoverUrl] = useState(false);
   const [showHours, setShowHours] = useState(false);
@@ -75,6 +76,25 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const updateField = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
+
+  // Get user's current location to center map if available
+  useEffect(() => {
+    if (step === 5 && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setMapCenter([position.coords.latitude, position.coords.longitude]);
+        },
+        (error) => {
+          console.log("Using default/last location due to geolocation error:", error.message);
+          // If user has already picked a location, use that as center
+          if (formData.latitude && formData.longitude) {
+            setMapCenter([parseFloat(formData.latitude), parseFloat(formData.longitude)]);
+          }
+        },
+        { enableHighAccuracy: true, timeout: 5000 }
+      );
+    }
+  }, [step, formData.latitude, formData.longitude]);
 
   useEffect(() => {
     const activeDays = Object.entries(hoursConfig)
@@ -614,7 +634,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             <div className="flex-1 min-h-[400px] border rounded-2xl overflow-hidden relative group">
               <CampusMap 
                 locations={[]}
-                center={[-12.8227, 28.2325]}
+                center={mapCenter}
                 onMapClick={(coords) => {
                   const [lat, lng] = coords;
                   setTempCoords({ lat, lng });

@@ -169,12 +169,28 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
 
       const locationInterval = setInterval(updateLocation, 3000);
 
+      // Trigger a resize after a short delay to ensure map renders correctly in containers
+      const timer = setTimeout(() => {
+        map.current?.resize();
+      }, 100);
+
       return () => {
         clearInterval(locationInterval);
+        clearTimeout(timer);
         map.current?.remove();
         map.current = null;
       };
     }, []);
+
+    // Handle center updates
+    useEffect(() => {
+      if (map.current && center) {
+        map.current.flyTo({
+          center: [center[1], center[0]],
+          essential: true
+        });
+      }
+    }, [center]);
 
     // Update map style
     useEffect(() => {
