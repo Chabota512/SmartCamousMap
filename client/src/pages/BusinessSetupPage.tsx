@@ -331,37 +331,20 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
               </div>
             ))}
           </div>
-
-          <div className="space-y-4 pt-4 border-t">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Preview</p>
-            <div className="p-4 bg-muted/20 rounded-xl border border-dashed border-muted flex flex-col items-center justify-center text-center">
-              <Layout className="h-6 w-6 text-muted-foreground/40 mb-2" />
-              <p className="text-[10px] text-muted-foreground leading-relaxed">Your listing will appear here as you add details</p>
-            </div>
-          </div>
-
-          <div className="mt-auto">
-            <Button 
-              className="w-full justify-between group h-10" 
-              disabled={isSubmitting}
-              onClick={() => {
-                if (step === 4) {
-                  handlePublish();
-                } else {
-                  setStep(s => Math.min(s + 1, 4));
-                }
-              }}
-            >
-              <span className="text-xs">{isSubmitting ? 'Publishing...' : step === 4 ? 'Publish Listing' : 'Next Step'}</span>
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </Button>
-          </div>
         </div>
         
         <main className="flex-1 bg-background flex items-start justify-center p-8 pt-12 min-h-screen">
           <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-12">
             <div className="space-y-8">
               {renderStep()}
+
+              <div className="space-y-4 pt-8 border-t">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Preview</p>
+                <div className="p-8 bg-muted/20 rounded-2xl border border-dashed border-muted flex flex-col items-center justify-center text-center">
+                  <Layout className="h-8 w-8 text-muted-foreground/40 mb-3" />
+                  <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">Your listing will appear here as you add details. This helps you visualize how students will see your business.</p>
+                </div>
+              </div>
             </div>
 
             <div className="hidden lg:block">
