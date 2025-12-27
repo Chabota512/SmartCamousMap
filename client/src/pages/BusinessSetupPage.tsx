@@ -555,18 +555,6 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 />
               </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-semibold">
-                  Map Location Tag
-                </label>
-                <input
-                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                  value={formData.locationName}
-                  onChange={(e) => updateField("locationName", e.target.value)}
-                  placeholder="e.g. Behind the Library or Canteen"
-                />
-              </div>
-
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-sm font-semibold">Latitude</label>
@@ -616,6 +604,10 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 locations={[]}
                 center={mapCenter}
                 onMapClick={(coords) => {
+                  const [lat, lng] = coords;
+                  setTempCoords({ lat, lng });
+                }}
+                onPinClick={(coords) => {
                   const [lat, lng] = coords;
                   setTempCoords({ lat, lng });
                   setShowConfirmLocation(true);
