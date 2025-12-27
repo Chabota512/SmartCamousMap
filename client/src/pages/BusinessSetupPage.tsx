@@ -15,10 +15,14 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const [step, setStep] = useState(1);
   const [showLogoUrl, setShowLogoUrl] = useState(false);
   const [showCoverUrl, setShowCoverUrl] = useState(false);
-  const [hoursConfig, setHoursConfig] = useState({
-    selectedDays: ["Mon", "Tue", "Wed", "Thu", "Fri"] as string[],
-    startTime: "08:00",
-    endTime: "17:00"
+  const [hoursConfig, setHoursConfig] = useState<Record<string, { isOpen: boolean, start: string, end: string }>>({
+    "Mon": { isOpen: true, start: "08:00", end: "17:00" },
+    "Tue": { isOpen: true, start: "08:00", end: "17:00" },
+    "Wed": { isOpen: true, start: "08:00", end: "17:00" },
+    "Thu": { isOpen: true, start: "08:00", end: "17:00" },
+    "Fri": { isOpen: true, start: "08:00", end: "17:00" },
+    "Sat": { isOpen: false, start: "08:00", end: "17:00" },
+    "Sun": { isOpen: false, start: "08:00", end: "17:00" },
   });
   const [formData, setFormData] = useState({
     name: "",
@@ -39,15 +43,12 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   };
 
   useEffect(() => {
-    let hoursString = "";
-    if (hoursConfig.selectedDays.length === 0) {
-      hoursString = "Closed";
-    } else {
-      const days = hoursConfig.selectedDays.join(", ");
-      hoursString = `${days}: ${hoursConfig.startTime} - ${hoursConfig.endTime}`;
-    }
-    updateField("hours", hoursString);
-  }, [hoursConfig.selectedDays, hoursConfig.startTime, hoursConfig.endTime]);
+    const activeDays = Object.entries(hoursConfig)
+      .filter(([_, config]) => config.isOpen)
+      .map(([day, config]) => `${day}: ${config.start}-${config.end}`);
+    
+    updateField("hours", activeDays.length > 0 ? activeDays.join(" | ") : "Closed");
+  }, [hoursConfig]);
 
   const renderStep = () => {
     switch (step) {
@@ -213,60 +214,58 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
               </div>
               <div className="space-y-4">
                 <label className="text-sm font-semibold">Business Hours</label>
-                <div className="grid gap-6 p-6 border rounded-2xl bg-muted/20">
-                  <div className="space-y-3">
-                    <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Select Working Days</p>
-                    <div className="flex flex-wrap gap-2">
-                      {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => (
-                        <Button
-                          key={day}
-                          variant={hoursConfig.selectedDays.includes(day) ? "default" : "outline"}
-                          size="sm"
-                          className={`h-9 w-12 p-0 rounded-lg text-xs font-bold transition-all ${
-                            hoursConfig.selectedDays.includes(day) 
-                              ? "bg-green-600 hover:bg-green-700 border-none shadow-md shadow-green-600/20" 
-                              : "hover:bg-background border-muted/50"
-                          }`}
-                          onClick={() => {
-                            setHoursConfig(prev => {
-                              const isSelected = prev.selectedDays.includes(day);
-                              const newDays = isSelected
-                                ? prev.selectedDays.filter(d => d !== day)
-                                : [...prev.selectedDays, day];
-                              
-                              // Keep days sorted for cleaner display
-                              const order = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-                              newDays.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-                              
-                              return { ...prev, selectedDays: newDays };
-                            });
-                          }}
-                        >
-                          {day}
-                        </Button>
-                      ))}
+                <div className="space-y-3 p-4 border rounded-2xl bg-muted/20">
+                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => (
+                    <div key={day} className="flex items-center gap-4 p-2 rounded-xl bg-background/50 border border-muted/20">
+                      <Button
+                        variant={hoursConfig[day].isOpen ? "default" : "outline"}
+                        size="sm"
+                        className={`h-8 w-14 p-0 rounded-lg text-[10px] font-bold uppercase transition-all ${
+                          hoursConfig[day].isOpen 
+                            ? "bg-green-600 hover:bg-green-700 border-none shadow-sm shadow-green-600/10" 
+                            : "text-muted-foreground border-muted/30"
+                        }`}
+                        onClick={() => setHoursConfig(prev => ({
+                          ...prev,
+                          [day]: { ...prev[day], isOpen: !prev[day].isOpen }
+                        }))}
+                      >
+                        {day}
+                      </Button>
+                      
+                      <div className={`flex-1 flex items-center gap-3 transition-opacity duration-300 ${hoursConfig[day].isOpen ? "opacity-100" : "opacity-30 pointer-events-none"}`}>
+                        <div className="flex-1 flex items-center gap-2">
+                          <Clock className="h-3 w-3 text-muted-foreground" />
+                          <input 
+                            type="time"
+                            className="h-8 flex-1 bg-transparent border-none text-[11px] font-medium focus:ring-0 outline-none p-0"
+                            value={hoursConfig[day].start}
+                            onChange={(e) => setHoursConfig(prev => ({
+                              ...prev,
+                              [day]: { ...prev[day], start: e.target.value }
+                            }))}
+                          />
+                        </div>
+                        <span className="text-muted-foreground/30 text-[10px]">to</span>
+                        <div className="flex-1 flex items-center gap-2">
+                          <Clock className="h-3 w-3 text-muted-foreground" />
+                          <input 
+                            type="time"
+                            className="h-8 flex-1 bg-transparent border-none text-[11px] font-medium focus:ring-0 outline-none p-0"
+                            value={hoursConfig[day].end}
+                            onChange={(e) => setHoursConfig(prev => ({
+                              ...prev,
+                              [day]: { ...prev[day], end: e.target.value }
+                            }))}
+                          />
+                        </div>
+                      </div>
+                      
+                      {!hoursConfig[day].isOpen && (
+                        <span className="text-[10px] font-bold uppercase text-muted-foreground/40 pr-2 italic">Closed</span>
+                      )}
                     </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4 pt-2 border-t border-muted/30">
-                    <div className="space-y-2">
-                      <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Opening Time</p>
-                      <input 
-                        type="time"
-                        className="h-10 w-full bg-background border rounded-lg px-3 text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                        value={hoursConfig.startTime}
-                        onChange={(e) => setHoursConfig(prev => ({ ...prev, startTime: e.target.value }))}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Closing Time</p>
-                      <input 
-                        type="time"
-                        className="h-10 w-full bg-background border rounded-lg px-3 text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                        value={hoursConfig.endTime}
-                        onChange={(e) => setHoursConfig(prev => ({ ...prev, endTime: e.target.value }))}
-                      />
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
               <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl">
@@ -586,10 +585,19 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                           ))
                         ) : (
                           <>
-                            <div className="h-16 bg-muted/50 rounded-xl animate-pulse border border-dashed border-muted"></div>
-                            <div className="h-16 bg-muted/50 rounded-xl animate-pulse border border-dashed border-muted"></div>
+                            <div className="h-16 bg-muted/50 rounded-xl animate-pulse border border-primary/5"></div>
+                            <div className="h-16 bg-muted/50 rounded-xl animate-pulse border border-primary/5"></div>
                           </>
                         )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 pt-2">
+                      <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">Business Hours</p>
+                      <div className="p-3 bg-muted/30 rounded-xl border border-primary/5">
+                        <p className="text-[10px] text-muted-foreground leading-relaxed whitespace-pre-line">
+                          {formData.hours.split(" | ").join("\n") || "Hours not set"}
+                        </p>
                       </div>
                     </div>
 
