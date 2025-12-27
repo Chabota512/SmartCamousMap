@@ -647,7 +647,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/history", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const itemType = req.query.type as string;
-    const history = await storage.getVisitedItems(req.user.id, itemType);
+    const history = await storage.getVisitedItems((req.user as User).id, itemType);
     res.json(history);
   });
 
@@ -655,7 +655,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const { itemType, itemId } = req.body;
     await storage.recordVisit({
-      userId: req.user.id,
+      userId: (req.user as User).id,
       itemType,
       itemId
     });

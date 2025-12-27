@@ -147,8 +147,8 @@ export const favoriteRooms = pgTable(
   "favorite_rooms",
   {
     id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-    userId: varchar("user_id").notNull().references(() => users.id),
-    roomId: varchar("room_id").notNull().references(() => rooms.id),
+    userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+    roomId: varchar("room_id").notNull().references(() => rooms.id, { onDelete: 'cascade' }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [uniqueIndex("unique_user_room").on(table.userId, table.roomId)],
@@ -158,8 +158,8 @@ export const favoriteBusinesses = pgTable(
   "favorite_businesses",
   {
     id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-    userId: varchar("user_id").notNull().references(() => users.id),
-    businessId: varchar("business_id").notNull().references(() => businesses.id),
+    userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+    businessId: varchar("business_id").notNull().references(() => businesses.id, { onDelete: 'cascade' }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [uniqueIndex("unique_user_business").on(table.userId, table.businessId)],
@@ -169,8 +169,8 @@ export const favoriteEvents = pgTable(
   "favorite_events",
   {
     id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-    userId: varchar("user_id").notNull().references(() => users.id),
-    eventId: varchar("event_id").notNull().references(() => events.id),
+    userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+    eventId: varchar("event_id").notNull().references(() => events.id, { onDelete: 'cascade' }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [uniqueIndex("unique_user_event").on(table.userId, table.eventId)],
@@ -180,8 +180,8 @@ export const eventAttendees = pgTable(
   "event_attendees",
   {
     id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-    userId: varchar("user_id").notNull().references(() => users.id),
-    eventId: varchar("event_id").notNull().references(() => events.id),
+    userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+    eventId: varchar("event_id").notNull().references(() => events.id, { onDelete: 'cascade' }),
     registeredAt: timestamp("registered_at").defaultNow().notNull(),
   },
   (table) => [uniqueIndex("unique_user_event_registration").on(table.userId, table.eventId)],
