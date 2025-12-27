@@ -370,7 +370,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             </div>
 
             <div className="hidden lg:block relative">
-              <div className="space-y-6 py-4">
+              <div className="sticky top-[15vh] space-y-6 py-4">
                 <div className="flex items-center justify-between">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Live Preview</p>
                   <div className="flex gap-1">
