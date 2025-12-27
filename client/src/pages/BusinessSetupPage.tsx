@@ -811,7 +811,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                     </div>
                   </div>
                 </Card>
-                <div className="lg:hidden h-40" aria-hidden="true" />
+                <div className="lg:hidden h-40 mt-[-27px] mb-[-27px]" aria-hidden="true" />
               </div>
             </div>
           </div>
