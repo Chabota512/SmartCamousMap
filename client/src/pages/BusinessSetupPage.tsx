@@ -735,7 +735,11 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                         </h3>
                         <Badge
                           variant="secondary"
-                          className="bg-green-500/10 text-green-600 border-none text-[9px] h-5 px-2 font-bold uppercase tracking-wider shrink-0"
+                          className={`border-none text-[9px] h-5 px-2 font-bold uppercase tracking-wider shrink-0 ${
+                            formData.isOpen 
+                              ? "bg-green-500/10 text-green-600" 
+                              : "bg-red-400/15 text-red-600"
+                          }`}
                         >
                           {formData.isOpen ? "Open" : "Closed"}
                         </Badge>
