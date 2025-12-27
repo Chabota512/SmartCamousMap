@@ -351,7 +351,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
           </div>
         </div>
         
-        <main className="flex-1 bg-background flex items-start justify-center p-8 pt-6 pb-[25vh] overflow-y-auto">
+        <main className="flex-1 bg-background flex items-start justify-center p-8 pt-6 pb-[60vh] overflow-y-auto">
           <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-12">
             <div className="space-y-8">
               {renderStep()}
@@ -457,16 +457,16 @@ function NavigationButtons({ step, setStep, isSubmitting, handleSubmit }: {
   handleSubmit: () => void 
 }) {
   return (
-    <div className="fixed bottom-0 right-0 z-50 flex flex-col items-end pointer-events-none">
-      <div className="flex items-center gap-2 p-6 pointer-events-auto">
+    <div className="fixed bottom-12 left-0 right-0 z-50 flex justify-center pointer-events-none">
+      <div className="flex items-center gap-12 pointer-events-auto">
         <Button
           variant="outline"
           size="sm"
           onClick={() => setStep(prev => Math.max(1, prev - 1))}
           disabled={step === 1}
-          className="h-8 px-3 rounded-lg font-bold text-[10px] border-muted hover:bg-muted/50 transition-colors bg-background/50 backdrop-blur-sm"
+          className="h-8 px-6 rounded-lg font-bold text-[10px] border-muted hover:bg-muted/50 transition-colors bg-background/50 backdrop-blur-sm"
         >
-          <ArrowLeft className="h-3 w-3 mr-1" />
+          <ArrowLeft className="h-3 w-3 mr-2" />
           Back
         </Button>
         <Button
@@ -480,13 +480,12 @@ function NavigationButtons({ step, setStep, isSubmitting, handleSubmit }: {
             }
           }}
           disabled={isSubmitting}
-          className="h-8 px-3 rounded-lg font-bold text-[10px] border-green-600/50 text-green-600 hover:bg-green-600/5 transition-colors bg-background/50 backdrop-blur-sm"
+          className="h-8 px-6 rounded-lg font-bold text-[10px] border-green-600/50 text-green-600 hover:bg-green-600/5 transition-colors bg-background/50 backdrop-blur-sm"
         >
           {step === 4 ? (isSubmitting ? "Saving..." : "Finish") : "Next"}
-          {step < 4 && <ArrowRight className="h-3 w-3 ml-1" />}
+          {step < 4 && <ArrowRight className="h-3 w-3 ml-2" />}
         </Button>
       </div>
-      <div className="h-12 w-full" />
     </div>
   );
 }
