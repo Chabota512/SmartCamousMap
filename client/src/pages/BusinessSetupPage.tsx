@@ -484,7 +484,6 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
           <p className="text-[10px] text-muted-foreground">Join the campus marketplace</p>
         </div>
       </div>
-
       <div className="flex flex-1 overflow-hidden relative">
         <div className="w-16 hover:w-64 bg-background flex flex-col shrink-0 relative py-8 px-4 transition-all duration-500 ease-in-out border-none group/nav-container overflow-hidden z-40">
           <div className="space-y-6">
@@ -531,9 +530,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground/60">Help & Tips</p>
                 <div className="p-8 bg-muted/20 rounded-2xl border border-dashed border-muted/50 flex flex-col items-center justify-center text-center">
                   <Layout className="h-8 w-8 text-muted-foreground/40 mb-3" />
-                  <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-                    Keep your business name concise and upload a clear logo. This helps students identify your brand quickly on the map.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">Keep your business name concise and upload a clear logo. This helps students identify your brand quickly in this application.</p>
                 </div>
               </div>
 
