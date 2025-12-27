@@ -910,12 +910,6 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                         {formData.description ||
                           "Your business description will appear here. Tell customers what you offer."}
                       </p>
-                      {formData.location && (
-                        <div className="flex items-center gap-1.5 mt-2 text-[10px] text-muted-foreground font-medium">
-                          <MapPin className="h-3 w-3 text-green-600/70" />
-                          <span className="truncate">{formData.location}</span>
-                        </div>
-                      )}
                     </div>
 
                     <div className="space-y-4 pt-2">
@@ -945,6 +939,22 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                         )}
                       </div>
                     </div>
+
+                    {formData.location && (
+                      <div className="space-y-2 pt-2">
+                        <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                          Location
+                        </p>
+                        <div className="p-3 bg-green-500/5 rounded-xl border border-green-600/10 flex items-center gap-3">
+                          <div className="h-8 w-8 rounded-lg bg-green-500/10 flex items-center justify-center text-green-600 shrink-0">
+                            <MapPin className="h-4 w-4" />
+                          </div>
+                          <p className="text-[11px] font-medium leading-tight line-clamp-2">
+                            {formData.location}
+                          </p>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="space-y-2 pt-2">
                       <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
