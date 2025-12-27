@@ -13,6 +13,8 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const [, setLocation] = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState(1);
+  const [showLogoUrl, setShowLogoUrl] = useState(false);
+  const [showCoverUrl, setShowCoverUrl] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     logo: "",
@@ -85,20 +87,26 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                       </span>
                     )}
                   </div>
-                  <div className="relative">
-                    <div className="absolute inset-0 flex items-center">
-                      <span className="w-full border-t border-muted" />
-                    </div>
-                    <div className="relative flex justify-center text-xs uppercase">
-                      <span className="bg-background px-2 text-muted-foreground font-bold tracking-widest">or use url</span>
-                    </div>
+                  
+                  <div className="flex flex-col gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="w-full h-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                      onClick={() => setShowLogoUrl(!showLogoUrl)}
+                    >
+                      {showLogoUrl ? "Hide URL Option" : "or use URL"}
+                    </Button>
+                    
+                    {showLogoUrl && (
+                      <input 
+                        className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all animate-in fade-in slide-in-from-top-2 duration-300" 
+                        value={formData.logo.startsWith("http") ? formData.logo : ""}
+                        onChange={(e) => updateField("logo", e.target.value)}
+                        placeholder="https://example.com/logo.png"
+                      />
+                    )}
                   </div>
-                  <input 
-                    className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
-                    value={formData.logo.startsWith("http") ? formData.logo : ""}
-                    onChange={(e) => updateField("logo", e.target.value)}
-                    placeholder="https://example.com/logo.png"
-                  />
                 </div>
               </div>
               <div className="space-y-2">
@@ -136,20 +144,26 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                       </span>
                     )}
                   </div>
-                  <div className="relative">
-                    <div className="absolute inset-0 flex items-center">
-                      <span className="w-full border-t border-muted" />
-                    </div>
-                    <div className="relative flex justify-center text-xs uppercase">
-                      <span className="bg-background px-2 text-muted-foreground font-bold tracking-widest">or use url</span>
-                    </div>
+                  
+                  <div className="flex flex-col gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="w-full h-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                      onClick={() => setShowCoverUrl(!showCoverUrl)}
+                    >
+                      {showCoverUrl ? "Hide URL Option" : "or use URL"}
+                    </Button>
+                    
+                    {showCoverUrl && (
+                      <input 
+                        className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all animate-in fade-in slide-in-from-top-2 duration-300" 
+                        value={formData.coverImage.startsWith("http") ? formData.coverImage : ""}
+                        onChange={(e) => updateField("coverImage", e.target.value)}
+                        placeholder="https://example.com/cover.png"
+                      />
+                    )}
                   </div>
-                  <input 
-                    className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
-                    value={formData.coverImage.startsWith("http") ? formData.coverImage : ""}
-                    onChange={(e) => updateField("coverImage", e.target.value)}
-                    placeholder="https://example.com/cover.png"
-                  />
                 </div>
               </div>
             </div>
