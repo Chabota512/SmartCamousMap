@@ -639,43 +639,29 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             </div>
 
             <Dialog open={showConfirmLocation} onOpenChange={setShowConfirmLocation}>
-              <DialogContent className="sm:max-w-[425px] rounded-3xl">
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2">
-                    <MapPin className="h-5 w-5 text-green-600" />
+              <DialogContent className="sm:max-w-[320px] p-4 rounded-2xl">
+                <DialogHeader className="space-y-1">
+                  <DialogTitle className="flex items-center gap-2 text-sm">
+                    <MapPin className="h-4 w-4 text-green-600" />
                     Confirm Location
                   </DialogTitle>
-                  <DialogDescription className="pt-2">
-                    Do you want to use these coordinates for your business?
-                    <div className="mt-4 p-4 bg-muted/30 rounded-2xl border border-muted/20 space-y-1">
-                      <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Selected Coordinates</p>
-                      <p className="text-xs font-mono">Lat: {tempCoords?.lat.toFixed(6)}</p>
-                      <p className="text-xs font-mono">Lng: {tempCoords?.lng.toFixed(6)}</p>
-                    </div>
-                  </DialogDescription>
                 </DialogHeader>
-                <DialogFooter className="flex-col sm:flex-row gap-2 mt-4">
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setShowConfirmLocation(false);
-                      setTempCoords(null);
-                    }}
-                    className="flex-1 rounded-xl h-11"
-                  >
-                    Pick Different Spot
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setShowConfirmLocation(false);
-                      setTempCoords(null);
-                      setStep(4);
-                    }}
-                    className="flex-1 rounded-xl h-11 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
-                  >
-                    Cancel & Go Back
-                  </Button>
+                <div className="space-y-3">
+                  <p className="text-[11px] text-muted-foreground leading-tight">
+                    Use these coordinates for your business?
+                  </p>
+                  <div className="p-3 bg-muted/30 rounded-xl border border-muted/20">
+                    <div className="flex justify-between items-center text-[10px] font-mono">
+                      <span className="text-muted-foreground uppercase font-bold tracking-widest">Lat</span>
+                      <span>{tempCoords?.lat.toFixed(6)}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-[10px] font-mono mt-1">
+                      <span className="text-muted-foreground uppercase font-bold tracking-widest">Lng</span>
+                      <span>{tempCoords?.lng.toFixed(6)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-1.5 mt-2">
                   <Button
                     onClick={() => {
                       if (tempCoords) {
@@ -685,15 +671,38 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                         setStep(4);
                         toast({
                           title: "Location Updated",
-                          description: "Your business coordinates have been set.",
+                          description: "Business coordinates set.",
                         });
                       }
                     }}
-                    className="flex-1 bg-green-600 hover:bg-green-700 text-white rounded-xl h-11 shadow-lg shadow-green-600/20"
+                    className="w-full bg-green-600 hover:bg-green-700 text-white rounded-lg h-9 text-xs font-bold shadow-sm"
                   >
-                    Use These Coordinates
+                    Use Coordinates
                   </Button>
-                </DialogFooter>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        setShowConfirmLocation(false);
+                        setTempCoords(null);
+                      }}
+                      className="rounded-lg h-8 text-[10px] font-semibold"
+                    >
+                      Reselect
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        setShowConfirmLocation(false);
+                        setTempCoords(null);
+                        setStep(4);
+                      }}
+                      className="rounded-lg h-8 text-[10px] font-semibold text-destructive hover:text-destructive hover:bg-destructive/5"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
               </DialogContent>
             </Dialog>
           </div>
