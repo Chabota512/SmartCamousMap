@@ -250,7 +250,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                           <div className="flex-1 flex items-center gap-2">
                             <input 
                               type="time"
-                              className="h-8 flex-1 bg-transparent border-none text-[11px] font-medium focus:ring-0 outline-none p-0"
+                              className="h-8 w-full bg-background border border-muted/50 rounded px-2 text-[10px] font-medium focus:ring-1 focus:ring-primary/20 outline-none"
                               value={hoursConfig[day].start}
                               onChange={(e) => setHoursConfig(prev => ({
                                 ...prev,
@@ -258,11 +258,11 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                               }))}
                             />
                           </div>
-                          <span className="text-muted-foreground/30 text-[10px]">to</span>
+                          <span className="text-muted-foreground/30 text-[10px] shrink-0">to</span>
                           <div className="flex-1 flex items-center gap-2">
                             <input 
                               type="time"
-                              className="h-8 flex-1 bg-transparent border-none text-[11px] font-medium focus:ring-0 outline-none p-0"
+                              className="h-8 w-full bg-background border border-muted/50 rounded px-2 text-[10px] font-medium focus:ring-1 focus:ring-primary/20 outline-none"
                               value={hoursConfig[day].end}
                               onChange={(e) => setHoursConfig(prev => ({
                                 ...prev,
