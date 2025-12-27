@@ -294,7 +294,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   return (
     <div className="flex h-screen bg-background overflow-hidden relative">
       <div className="flex w-full h-full overflow-y-auto">
-        <div className="w-full max-w-[320px] bg-background flex flex-col shrink-0 relative p-6 space-y-8">
+        <div className="w-16 hover:w-[320px] bg-background flex flex-col shrink-0 relative p-4 space-y-8 transition-all duration-500 ease-in-out border-r group/nav-container overflow-hidden">
           <div className="space-y-1 group/nav">
             {[
               { id: 1, label: "Identity & Branding" },
@@ -304,15 +304,15 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             ].map((s) => (
               <div 
                 key={s.id}
-                className={`flex items-center gap-2 p-2 text-[11px] font-bold cursor-pointer transition-all duration-500 rounded-lg border overflow-hidden ${
+                className={`flex items-center gap-2 p-2 text-[11px] font-bold cursor-pointer transition-all duration-500 rounded-lg border overflow-hidden w-full ${
                   step === s.id 
-                    ? 'border-primary/20 bg-primary/5 opacity-100 w-9 hover:w-full group-hover/nav:w-full' 
-                    : 'border-transparent opacity-40 hover:bg-muted/50 w-9 hover:w-full hover:opacity-100 group-hover/nav:w-full group-hover/nav:opacity-100'
+                    ? 'border-primary/20 bg-primary/5 opacity-100' 
+                    : 'border-transparent opacity-40 hover:bg-muted/50'
                 }`}
                 onClick={() => setStep(s.id)}
               >
                 <div className={`h-5 w-5 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold ${step === s.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{s.id}</div>
-                <span className={`whitespace-nowrap transition-all duration-500 ${step === s.id ? 'opacity-0 -translate-x-4 hover:opacity-100 hover:translate-x-0 group-hover/nav:opacity-100 group-hover/nav:translate-x-0' : 'opacity-0 -translate-x-4 group-hover/nav:opacity-100 group-hover/nav:translate-x-0'}`}>{s.label}</span>
+                <span className={`whitespace-nowrap transition-all duration-500 ${step === s.id || true ? 'opacity-0 -translate-x-4 group-hover/nav-container:opacity-100 group-hover/nav-container:translate-x-0' : 'opacity-0 -translate-x-4 group-hover/nav-container:opacity-100 group-hover/nav-container:translate-x-0'}`}>{s.label}</span>
               </div>
             ))}
           </div>
