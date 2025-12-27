@@ -357,7 +357,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
         </footer>
       </aside>
       
-      <main className="flex-1 bg-muted/20 flex items-start justify-center p-4 lg:p-8 overflow-y-auto min-h-0">
+      <main className="flex-1 bg-background flex items-start justify-center p-4 lg:p-8 overflow-y-auto min-h-0">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8 pt-4 pb-32">
           <div className="space-y-6">
             {renderStep()}
