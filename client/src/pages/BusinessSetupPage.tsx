@@ -599,22 +599,6 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 </Button>
               </div>
 
-              <div className="pt-4 space-y-4">
-                <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                  Visibility & Platform Control
-                </p>
-                <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl">
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-semibold">Public Visibility</p>
-                    <p className="text-xs text-muted-foreground">
-                      Is this listing published?
-                    </p>
-                  </div>
-                  <Button variant="outline" size="sm">
-                    Published
-                  </Button>
-                </div>
-              </div>
             </div>
           </div>
         );
