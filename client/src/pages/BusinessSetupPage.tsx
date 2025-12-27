@@ -294,58 +294,55 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   return (
     <div className="flex h-screen bg-background overflow-hidden relative">
       <div className="flex w-full h-full overflow-y-auto">
-        <aside className="w-full max-w-[360px] border-r bg-card flex flex-col shadow-sm z-20 shrink-0 relative min-h-screen">
-          <div className="p-4 border-b flex items-center bg-card shrink-0">
-            <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full" data-testid="button-back">
-              <ArrowLeft className="h-5 w-5" />
+        <div className="w-full max-w-[320px] bg-background flex flex-col shrink-0 relative p-6 space-y-8">
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full h-8 w-8" data-testid="button-back">
+              <ArrowLeft className="h-4 w-4" />
             </Button>
-          </div>
-          
-          <div className="flex-1 p-4 space-y-6">
-            <div className="flex items-center gap-3 p-3 bg-primary/5 rounded-xl border border-primary/10">
-              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <Store className="h-5 w-5 text-primary" />
+            <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-xl flex-1">
+              <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                <Store className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <p className="text-sm font-medium">Business Listing</p>
-                <p className="text-xs text-muted-foreground">List a service or shop</p>
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              {[
-                { id: 1, label: "Identity & Branding" },
-                { id: 2, label: "Business Info" },
-                { id: 3, label: "Products & Services" },
-                { id: 4, label: "Contact & Location" }
-              ].map((s) => (
-                <div 
-                  key={s.id}
-                  className={`flex items-center gap-2 p-2 text-xs font-medium cursor-pointer transition-all rounded-lg border ${
-                    step === s.id 
-                      ? 'border-primary bg-primary/5 opacity-100 shadow-sm' 
-                      : 'border-transparent opacity-50 hover:bg-muted/50'
-                  }`}
-                  onClick={() => setStep(s.id)}
-                >
-                  <div className={`h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold ${step === s.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{s.id}</div>
-                  <span>{s.label}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-6 border-t">
-              <p className="text-sm font-medium mb-3">Preview</p>
-              <div className="p-4 bg-muted/30 rounded-xl border border-dashed border-muted flex flex-col items-center justify-center text-center">
-                <Layout className="h-8 w-8 text-muted-foreground mb-2" />
-                <p className="text-xs text-muted-foreground">Your listing will appear here as you add details</p>
+                <p className="text-xs font-bold">Business Listing</p>
+                <p className="text-[10px] text-muted-foreground">List a service or shop</p>
               </div>
             </div>
           </div>
+          
+          <div className="space-y-1">
+            {[
+              { id: 1, label: "Identity & Branding" },
+              { id: 2, label: "Business Info" },
+              { id: 3, label: "Products & Services" },
+              { id: 4, label: "Contact & Location" }
+            ].map((s) => (
+              <div 
+                key={s.id}
+                className={`flex items-center gap-2 p-2 text-[11px] font-bold cursor-pointer transition-all rounded-lg border ${
+                  step === s.id 
+                    ? 'border-primary/20 bg-primary/5 opacity-100' 
+                    : 'border-transparent opacity-40 hover:bg-muted/50'
+                }`}
+                onClick={() => setStep(s.id)}
+              >
+                <div className={`h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-bold ${step === s.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{s.id}</div>
+                <span>{s.label}</span>
+              </div>
+            ))}
+          </div>
 
-          <footer className="p-4 border-t bg-card mt-auto shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-10 sticky bottom-0">
+          <div className="space-y-4 pt-4 border-t">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Preview</p>
+            <div className="p-4 bg-muted/20 rounded-xl border border-dashed border-muted flex flex-col items-center justify-center text-center">
+              <Layout className="h-6 w-6 text-muted-foreground/40 mb-2" />
+              <p className="text-[10px] text-muted-foreground leading-relaxed">Your listing will appear here as you add details</p>
+            </div>
+          </div>
+
+          <div className="mt-auto">
             <Button 
-              className="w-full justify-between group" 
+              className="w-full justify-between group h-10" 
               disabled={isSubmitting}
               onClick={() => {
                 if (step === 4) {
@@ -355,22 +352,22 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 }
               }}
             >
-              {isSubmitting ? 'Publishing...' : step === 4 ? 'Publish Listing' : 'Next Step'}
+              <span className="text-xs">{isSubmitting ? 'Publishing...' : step === 4 ? 'Publish Listing' : 'Next Step'}</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Button>
-          </footer>
-        </aside>
+          </div>
+        </div>
         
-        <main className="flex-1 bg-muted/20 flex items-start justify-center p-4 lg:p-8 min-h-screen">
-          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8 pt-4 pb-48">
-            <div className="space-y-6">
+        <main className="flex-1 bg-background flex items-start justify-center p-8 min-h-screen">
+          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-12">
+            <div className="space-y-8">
               {renderStep()}
             </div>
 
-            <div className="hidden lg:block sticky top-8">
-              <div className="space-y-4">
-                <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Live Preview</p>
-                <Card className="overflow-hidden shadow-xl border-none ring-1 ring-black/5 bg-background">
+            <div className="hidden lg:block">
+              <div className="sticky top-8 space-y-4">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground/60">Live Preview</p>
+                <Card className="overflow-hidden shadow-2xl border-none ring-1 ring-black/5 bg-background scale-[0.95] origin-top">
                   <div className="relative aspect-video bg-muted flex items-center justify-center group overflow-hidden">
                     {formData.coverImage ? (
                       <img src={formData.coverImage} className="w-full h-full object-cover" alt="Cover" />
