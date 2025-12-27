@@ -51,22 +51,106 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-semibold">Business Logo URL</label>
-                <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
-                  value={formData.logo}
-                  onChange={(e) => updateField("logo", e.target.value)}
-                  placeholder="https://example.com/logo.png"
-                />
+                <label className="text-sm font-semibold">Business Logo</label>
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-3 p-3 border rounded-xl bg-muted/20">
+                    <input
+                      type="file"
+                      id="logo-upload"
+                      className="hidden"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onloadend = () => {
+                            updateField("logo", reader.result as string);
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      }}
+                    />
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="rounded-lg h-9 px-4 gap-2"
+                      onClick={() => document.getElementById("logo-upload")?.click()}
+                    >
+                      <ImageIcon className="h-4 w-4" />
+                      Upload Logo
+                    </Button>
+                    {formData.logo && !formData.logo.startsWith("http") && (
+                      <span className="text-xs font-medium text-green-600 bg-green-500/10 px-2 py-1 rounded-md">
+                        Image selected
+                      </span>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <div className="absolute inset-0 flex items-center">
+                      <span className="w-full border-t border-muted" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                      <span className="bg-background px-2 text-muted-foreground font-bold tracking-widest">or use url</span>
+                    </div>
+                  </div>
+                  <input 
+                    className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
+                    value={formData.logo.startsWith("http") ? formData.logo : ""}
+                    onChange={(e) => updateField("logo", e.target.value)}
+                    placeholder="https://example.com/logo.png"
+                  />
+                </div>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-semibold">Cover Image URL (Optional)</label>
-                <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
-                  value={formData.coverImage}
-                  onChange={(e) => updateField("coverImage", e.target.value)}
-                  placeholder="https://example.com/cover.png"
-                />
+                <label className="text-sm font-semibold">Cover Image</label>
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-3 p-3 border rounded-xl bg-muted/20">
+                    <input
+                      type="file"
+                      id="cover-upload"
+                      className="hidden"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onloadend = () => {
+                            updateField("coverImage", reader.result as string);
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      }}
+                    />
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="rounded-lg h-9 px-4 gap-2"
+                      onClick={() => document.getElementById("cover-upload")?.click()}
+                    >
+                      <ImageIcon className="h-4 w-4" />
+                      Upload Cover
+                    </Button>
+                    {formData.coverImage && !formData.coverImage.startsWith("http") && (
+                      <span className="text-xs font-medium text-green-600 bg-green-500/10 px-2 py-1 rounded-md">
+                        Image selected
+                      </span>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <div className="absolute inset-0 flex items-center">
+                      <span className="w-full border-t border-muted" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                      <span className="bg-background px-2 text-muted-foreground font-bold tracking-widest">or use url</span>
+                    </div>
+                  </div>
+                  <input 
+                    className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
+                    value={formData.coverImage.startsWith("http") ? formData.coverImage : ""}
+                    onChange={(e) => updateField("coverImage", e.target.value)}
+                    placeholder="https://example.com/cover.png"
+                  />
+                </div>
               </div>
             </div>
           </div>
