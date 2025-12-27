@@ -24,6 +24,16 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { CampusMap } from "@/components/CampusMap";
+
 export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -32,6 +42,8 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const [showLogoUrl, setShowLogoUrl] = useState(false);
   const [showCoverUrl, setShowCoverUrl] = useState(false);
   const [showHours, setShowHours] = useState(false);
+  const [showConfirmLocation, setShowConfirmLocation] = useState(false);
+  const [tempCoords, setTempCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [hoursConfig, setHoursConfig] = useState<
     Record<string, { isOpen: boolean; start: string; end: string }>
   >({
@@ -522,6 +534,18 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 />
               </div>
 
+              <div className="space-y-2">
+                <label className="text-sm font-semibold">
+                  Map Location Tag
+                </label>
+                <input
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  value={formData.locationName}
+                  onChange={(e) => updateField("locationName", e.target.value)}
+                  placeholder="e.g. Behind the Library or Canteen"
+                />
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-sm font-semibold">Latitude</label>
@@ -547,6 +571,17 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 </div>
               </div>
 
+              <div className="pt-2">
+                <Button 
+                  variant="outline" 
+                  className="w-full h-12 gap-2 border-dashed rounded-xl hover:bg-muted/50 transition-colors"
+                  onClick={() => setStep(5)}
+                >
+                  <MapPin className="h-4 w-4 text-green-600" />
+                  Pick Location on Map
+                </Button>
+              </div>
+
               <div className="pt-4 space-y-4">
                 <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                   Visibility & Platform Control
@@ -564,6 +599,89 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 </div>
               </div>
             </div>
+          </div>
+        );
+      case 5:
+        return (
+          <div className="flex flex-col h-full space-y-4 animate-in fade-in duration-500">
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold">Pick Your Spot</h2>
+              <p className="text-muted-foreground">
+                Click on the map to set your business coordinates.
+              </p>
+            </div>
+            <div className="flex-1 min-h-[400px] border rounded-2xl overflow-hidden relative group">
+              <CampusMap 
+                locations={[]}
+                center={[-12.97, 28.23]}
+                onMapClick={(coords) => {
+                  const [lat, lng] = coords;
+                  setTempCoords({ lat, lng });
+                  setShowConfirmLocation(true);
+                }}
+              />
+              <div className="absolute top-4 left-4 right-4 p-3 bg-background/90 backdrop-blur-sm rounded-xl border shadow-lg pointer-events-none z-10 flex items-center gap-3">
+                <div className="h-8 w-8 rounded-lg bg-green-500/10 flex items-center justify-center text-green-600">
+                  <MapPin className="h-4 w-4" />
+                </div>
+                <p className="text-xs font-medium">Tap anywhere on the map to select your location</p>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              onClick={() => setStep(4)}
+              className="w-full h-12 rounded-xl"
+            >
+              Cancel and Go Back
+            </Button>
+
+            <Dialog open={showConfirmLocation} onOpenChange={setShowConfirmLocation}>
+              <DialogContent className="sm:max-w-[425px] rounded-3xl">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <MapPin className="h-5 w-5 text-green-600" />
+                    Confirm Location
+                  </DialogTitle>
+                  <DialogDescription className="pt-2">
+                    Do you want to use these coordinates for your business?
+                    <div className="mt-4 p-4 bg-muted/30 rounded-2xl border border-muted/20 space-y-1">
+                      <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Selected Coordinates</p>
+                      <p className="text-xs font-mono">Lat: {tempCoords?.lat.toFixed(6)}</p>
+                      <p className="text-xs font-mono">Lng: {tempCoords?.lng.toFixed(6)}</p>
+                    </div>
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter className="flex-col sm:flex-row gap-2 mt-4">
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setShowConfirmLocation(false);
+                      setTempCoords(null);
+                    }}
+                    className="flex-1 rounded-xl h-11"
+                  >
+                    Pick Different Spot
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      if (tempCoords) {
+                        updateField("latitude", tempCoords.lat.toString());
+                        updateField("longitude", tempCoords.lng.toString());
+                        setShowConfirmLocation(false);
+                        setStep(4);
+                        toast({
+                          title: "Location Updated",
+                          description: "Your business coordinates have been set.",
+                        });
+                      }
+                    }}
+                    className="flex-1 bg-green-600 hover:bg-green-700 text-white rounded-xl h-11 shadow-lg shadow-green-600/20"
+                  >
+                    Use These Coordinates
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         );
       default:
