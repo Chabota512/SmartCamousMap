@@ -1,0 +1,208 @@
+Below are the missing things you should add, organized so they feel natural in your existing flow — not bloated.
+
+What’s Missing & How to Improve It (Feature-Level)
+1. Product vs Service Type (CRITICAL)
+
+Right now, everything is treated the same.
+
+Add:
+
+Toggle or selector: Product / Service
+
+Why it matters:
+
+Software installation ≠ apples
+
+Services don’t need stock, but products do
+
+This single flag unlocks smarter behavior later.
+
+2. Stock & Availability Control
+
+Your form has no business reality awareness.
+
+Add:
+
+Availability status:
+
+In stock
+
+Out of stock
+
+Limited
+
+Optional quantity field (number or text like “Few left”)
+
+This is essential for trust.
+
+3. Pricing Flexibility (Beyond “Price”)
+
+One price field is too rigid.
+
+Add pricing modes:
+
+Fixed price
+
+Starting from
+
+Free
+
+Negotiable / Ask seller
+
+Optional:
+
+Discount price
+
+Discount label (e.g. “10% off”, “Student deal”)
+
+This supports:
+
+Laptops
+
+Services
+
+Promotions
+
+4. Product Media (Not Just Cover Image)
+
+The right panel shows a cover image, but products need their own identity.
+
+Add per product/service:
+
+Multiple images (gallery)
+
+Primary image selection
+
+Customers buy with their eyes.
+
+5. Category + Subcategory
+
+One category isn’t enough for diverse inventory.
+
+Add:
+
+Main category
+
+Optional subcategory
+
+Example:
+
+Electronics → Phones
+
+Food → Baked goods
+
+Services → Software
+
+This will matter for search and filtering later.
+
+6. Variations / Options (Lightweight)
+
+Not full ecommerce — just enough.
+
+Add optional variations:
+
+Size
+
+Model
+
+Version
+
+Type
+
+Example:
+
+Shoes: Size
+
+Software install: Basic / Full
+
+Chargers: Type-C / Micro-USB
+
+7. Visibility & Status Control
+
+Businesses need control without deleting items.
+
+Add item status:
+
+Active
+
+Paused
+
+Draft
+
+So sellers can:
+
+Prepare listings
+
+Temporarily hide items
+
+Reuse later
+
+8. Featured Flag (You Already Hint at This)
+
+You already show Featured Products, but you don’t control it well.
+
+Add:
+
+“Mark as Featured” toggle per product/service
+
+This empowers businesses, not admins only.
+
+9. Short Highlights / Badges
+
+This is subtle but powerful.
+
+Add optional badges:
+
+New
+
+Popular
+
+Best value
+
+Limited offer
+
+These help users scan fast.
+
+10. Notes / Extra Info (Flexible Field)
+
+Some things don’t fit neatly.
+
+Add:
+
+Optional “Additional info” or “Notes” field
+
+Examples:
+
+“Installation takes 30–45 minutes”
+
+“Bring your own device”
+
+“Available on weekends”
+
+What This Turns Your Section Into
+
+Right now:
+❌ A basic form
+
+After improvements:
+✅ A controlled business catalog system
+
+Not Amazon.
+Not WhatsApp-level basic.
+Exactly right for a campus + SME marketplace.
+
+Founder-Level Truth (Important)
+
+If your platform wants real businesses, you must respect how businesses actually operate:
+
+Mixed inventory
+
+Services + products
+
+Availability changes
+
+Promotions
+
+Visual selling
+
+You’re already thinking correctly — this is refinement, not a rewrite.
