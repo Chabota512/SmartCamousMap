@@ -946,9 +946,12 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                           Location
                         </p>
                         <div className="flex items-center justify-between gap-3">
-                          <p className="text-xs font-bold leading-tight line-clamp-2">
-                            {formData.location}
-                          </p>
+                          <div className="flex items-center gap-2 truncate">
+                            <MapPin className="h-3.5 w-3.5 text-green-600 shrink-0" />
+                            <p className="text-xs font-bold leading-tight uppercase truncate">
+                              {formData.location}
+                            </p>
+                          </div>
                           <Button 
                             variant="outline" 
                             size="sm" 
