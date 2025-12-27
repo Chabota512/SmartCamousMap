@@ -366,6 +366,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 isSubmitting={isSubmitting} 
                 handleSubmit={handleSubmit} 
               />
+              <div className="h-[40vh]" aria-hidden="true" />
             </div>
 
             <div className="hidden lg:block relative">
