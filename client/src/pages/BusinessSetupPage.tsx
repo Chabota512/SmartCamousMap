@@ -309,12 +309,6 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
       </div>
 
       <div className="flex flex-1 overflow-hidden relative">
-        <NavigationButtons 
-          step={step} 
-          setStep={setStep} 
-          isSubmitting={isSubmitting} 
-          handleSubmit={handleSubmit} 
-        />
         <div className="w-16 hover:w-64 bg-background flex flex-col shrink-0 relative py-8 px-4 transition-all duration-500 ease-in-out border-none group/nav-container overflow-hidden z-40">
           <div className="space-y-6">
             {[
@@ -355,6 +349,13 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
           <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-12">
             <div className="space-y-8">
               {renderStep()}
+
+              <NavigationButtons 
+                step={step} 
+                setStep={setStep} 
+                isSubmitting={isSubmitting} 
+                handleSubmit={handleSubmit} 
+              />
 
               <div className="space-y-4 pt-12 border-t">
                 <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground/60">Help & Tips</p>
@@ -457,9 +458,9 @@ function NavigationButtons({ step, setStep, isSubmitting, handleSubmit }: {
   handleSubmit: () => void 
 }) {
   return (
-    <div className="fixed bottom-[10vh] left-0 right-0 z-50 flex flex-col items-center pointer-events-none">
-      <div className="h-10 w-full" />
-      <div className="flex items-center gap-8 p-4 bg-background/60 backdrop-blur-xl rounded-2xl border border-white/20 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] pointer-events-auto ring-1 ring-black/5">
+    <div className="flex flex-col items-center">
+      <div className="h-12 w-full" />
+      <div className="flex items-center gap-8 p-4 bg-background/60 backdrop-blur-xl rounded-2xl border border-white/20 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] ring-1 ring-black/5">
         <Button
           variant="outline"
           size="sm"
