@@ -261,7 +261,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
     }
   };
 
-  const handlePublish = async () => {
+  const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
       // Basic validation
