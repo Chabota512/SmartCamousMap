@@ -56,12 +56,54 @@ export const businesses = pgTable("businesses", {
   category: text("category").notNull(),
   hours: text("hours").notNull(),
   description: text("description"),
+  extendedDescription: text("extended_description"),
   distance: text("distance"),
   logo: text("logo"),
+  coverImage: text("cover_image"),
+  isOpen: boolean("is_open").default(true),
   status: businessStatusEnum("status").notNull().default("pending"),
   userId: varchar("user_id").references(() => users.id), // Business owner
+  whatsapp: varchar("whatsapp"),
+  phone: varchar("phone"),
+  isVerified: boolean("is_verified").default(false),
+  isVisible: boolean("is_visible").default(true),
+  lastUpdated: timestamp("last_updated").defaultNow(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export const products = pgTable("products", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  businessId: varchar("business_id").notNull().references(() => businesses.id),
+  name: text("name").notNull(),
+  description: text("description"),
+  category: text("category"),
+  price: decimal("price", { precision: 10, scale: 2 }),
+  images: text("images").array(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const businessGallery = pgTable("business_gallery", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  businessId: varchar("business_id").notNull().references(() => businesses.id),
+  imageUrl: text("image_url").notNull(),
+  caption: text("caption"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertProductSchema = createInsertSchema(products).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBusinessGallerySchema = createInsertSchema(businessGallery).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type Product = typeof products.$inferSelect;
+export type InsertProduct = z.infer<typeof insertProductSchema>;
+export type BusinessGallery = typeof businessGallery.$inferSelect;
+export type InsertBusinessGallery = z.infer<typeof insertBusinessGallerySchema>;
 
 export const events = pgTable("events", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
