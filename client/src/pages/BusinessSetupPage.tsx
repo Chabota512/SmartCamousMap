@@ -457,7 +457,8 @@ function NavigationButtons({ step, setStep, isSubmitting, handleSubmit }: {
   handleSubmit: () => void 
 }) {
   return (
-    <div className="fixed bottom-[15vh] left-0 right-0 z-50 flex justify-center pointer-events-none">
+    <div className="fixed bottom-[15vh] left-0 right-0 z-50 flex flex-col items-center pointer-events-none">
+      <div className="h-8 w-full" />
       <div className="flex items-center gap-12 pointer-events-auto">
         <Button
           variant="outline"
