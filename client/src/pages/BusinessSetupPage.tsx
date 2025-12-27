@@ -304,7 +304,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 <Store className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <p className="text-xs font-bold">List Your Business</p>
+                <p className="text-xs font-bold">Set Up Your Business</p>
                 <p className="text-[10px] text-muted-foreground">Join the campus marketplace</p>
               </div>
             </div>
