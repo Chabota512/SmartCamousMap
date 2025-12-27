@@ -75,7 +75,7 @@ export default function DashboardPage({
           ) : (
             <>
               <Card 
-                className="p-2 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
+                className="aspect-square flex flex-col items-center justify-center p-2 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
                 data-testid="stat-available-rooms"
                 onClick={() => scrollToSection('available-rooms-section')}
               >
@@ -83,7 +83,7 @@ export default function DashboardPage({
                 <div className="text-[11px] text-muted-foreground mt-0.5 leading-tight">Available Rooms</div>
               </Card>
               <Card 
-                className="p-2 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
+                className="aspect-square flex flex-col items-center justify-center p-2 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
                 data-testid="stat-businesses"
                 onClick={() => scrollToSection('featured-businesses-section')}
               >
@@ -91,7 +91,7 @@ export default function DashboardPage({
                 <div className="text-[11px] text-muted-foreground mt-0.5 leading-tight">Nearby Businesses</div>
               </Card>
               <Card 
-                className="p-2 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
+                className="aspect-square flex flex-col items-center justify-center p-2 text-center shadow-sm cursor-pointer hover-elevate active-elevate-2 transition-shadow" 
                 data-testid="stat-events"
                 onClick={() => scrollToSection('upcoming-events-section')}
               >
