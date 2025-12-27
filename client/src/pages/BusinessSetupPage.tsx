@@ -66,6 +66,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
     whatsapp: "",
     phone: "",
     location: "",
+    locationName: "",
     latitude: "",
     longitude: "",
     products: [] as any[],
