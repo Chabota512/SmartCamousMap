@@ -63,6 +63,7 @@ interface CampusMapProps {
   onLocationClick?: (location: MapLocation) => void;
   adminMode?: boolean;
   onMapClick?: (coordinates: [number, number]) => void;
+  onPinClick?: (coordinates: [number, number]) => void;
 }
 
 type MapStyle = 'streets' | 'satellite' | 'outdoors';
@@ -74,7 +75,7 @@ const MAP_STYLES: Record<MapStyle, string> = {
 };
 
 export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
-  ({ locations, center, zoom = 16, userLocation, onLocationUpdate, onLocationClick, adminMode = false, onMapClick }, ref) => {
+  ({ locations, center, zoom = 16, userLocation, onLocationUpdate, onLocationClick, adminMode = false, onMapClick, onPinClick }, ref) => {
     const mapContainer = useRef<HTMLDivElement>(null);
     const map = useRef<mapboxgl.Map | null>(null);
     const userMarker = useRef<mapboxgl.Marker | null>(null);
@@ -171,25 +172,29 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
           el.style.alignItems = 'center';
           el.style.justifyContent = 'center';
           el.style.cursor = 'pointer';
+          el.style.zIndex = '100'; // Ensure it's on top
           
           const pin = document.createElement('div');
+          pin.style.pointerEvents = 'none'; // Ensure clicks go to parent 'el'
           pin.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
           el.appendChild(pin);
 
-          tempMarker.current = new mapboxgl.Marker({ element: el })
+          tempMarker.current = new mapboxgl.Marker({ 
+            element: el,
+            clickTolerance: 10
+          })
             .setLngLat([lngLat.lng, lngLat.lat])
             .addTo(map.current!);
 
           // Add click listener to the pin itself
           el.addEventListener('click', (e) => {
+            console.log('Pin clicked at', coordinates);
+            e.preventDefault();
             e.stopPropagation();
-            if (clickCallbackRef.current) {
-              clickCallbackRef.current(coordinates);
+            if (onPinClick) {
+              onPinClick(coordinates);
             }
           });
-
-          // In admin mode/pin picker mode, we might want to notify about the drop
-          // but we won't trigger the final selection until the pin is clicked
         };
 
       map.current.on('mousedown', (e) => {
@@ -241,18 +246,24 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
           el.style.justifyContent = 'center';
           
           const pin = document.createElement('div');
+          pin.style.pointerEvents = 'none'; // Ensure clicks go to parent 'el'
           pin.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
           el.appendChild(pin);
 
-          tempMarker.current = new mapboxgl.Marker({ element: el })
+          tempMarker.current = new mapboxgl.Marker({ 
+            element: el,
+            clickTolerance: 10
+          })
             .setLngLat([e.lngLat.lng, e.lngLat.lat])
             .addTo(map.current!);
 
           // Add click listener to the pin itself
           el.addEventListener('click', (e_pin) => {
+            console.log('Pin clicked (click) at', coordinates);
+            e_pin.preventDefault();
             e_pin.stopPropagation();
-            if (clickCallbackRef.current) {
-              clickCallbackRef.current(coordinates);
+            if (onPinClick) {
+              onPinClick(coordinates);
             }
           });
         } else if (onMapClick) {

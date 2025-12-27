@@ -606,6 +606,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 onMapClick={(coords) => {
                   const [lat, lng] = coords;
                   setTempCoords({ lat, lng });
+                  // No setShowConfirmLocation(true) here
                 }}
                 onPinClick={(coords) => {
                   const [lat, lng] = coords;
