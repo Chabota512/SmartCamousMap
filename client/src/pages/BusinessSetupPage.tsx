@@ -457,44 +457,33 @@ function NavigationButtons({ step, setStep, isSubmitting, handleSubmit }: {
   handleSubmit: () => void 
 }) {
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-md border-t p-4 z-50 flex justify-center">
-      <div className="w-full max-w-5xl flex items-center justify-between px-8">
-        <Button
-          variant="outline"
-          onClick={() => setStep(prev => Math.max(1, prev - 1))}
-          disabled={step === 1}
-          className="gap-2 h-9 px-4 rounded-xl font-bold text-xs"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Previous
-        </Button>
-        <div className="flex items-center gap-4">
-          <div className="flex gap-1.5">
-            {[1, 2, 3, 4].map((i) => (
-              <div 
-                key={i} 
-                className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
-                  step === i ? 'bg-green-600 w-4' : 'bg-muted'
-                }`} 
-              />
-            ))}
-          </div>
-          <Button
-            onClick={() => {
-              if (step < 4) {
-                setStep(prev => prev + 1);
-              } else {
-                handleSubmit();
-              }
-            }}
-            disabled={isSubmitting}
-            className="gap-2 h-9 px-4 rounded-xl font-bold text-xs bg-green-600 hover:bg-green-700 text-white"
-          >
-            {step === 4 ? (isSubmitting ? "Saving..." : "Complete Setup") : "Next Step"}
-            {step < 4 && <ArrowRight className="h-3.5 w-3.5" />}
-          </Button>
-        </div>
-      </div>
+    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setStep(prev => Math.max(1, prev - 1))}
+        disabled={step === 1}
+        className="h-8 px-3 rounded-lg font-bold text-[10px] border-muted hover:bg-muted/50 transition-colors"
+      >
+        <ArrowLeft className="h-3 w-3 mr-1" />
+        Back
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          if (step < 4) {
+            setStep(prev => prev + 1);
+          } else {
+            handleSubmit();
+          }
+        }}
+        disabled={isSubmitting}
+        className="h-8 px-3 rounded-lg font-bold text-[10px] border-green-600/50 text-green-600 hover:bg-green-600/5 transition-colors"
+      >
+        {step === 4 ? (isSubmitting ? "Saving..." : "Finish") : "Next"}
+        {step < 4 && <ArrowRight className="h-3 w-3 ml-1" />}
+      </Button>
     </div>
   );
 }
