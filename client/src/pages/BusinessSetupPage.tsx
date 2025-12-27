@@ -688,7 +688,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
               <div className="h-[20vh]" aria-hidden="true" />
             </div>
 
-            <div className="relative lg:sticky lg:top-8 lg:h-fit">
+            <div className="relative">
               <div className="space-y-6 py-4">
                 <div className="flex items-center justify-between">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
