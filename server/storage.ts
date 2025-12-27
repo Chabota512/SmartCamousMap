@@ -2,14 +2,16 @@ import { db } from "./db";
 import {
   users, rooms, businesses, events, locations, roomRatings,
   favoriteRooms, favoriteBusinesses, favoriteEvents, eventAttendees,
-  visitedItems,
+  visitedItems, products, businessGallery,
   type UpsertUser, type User,
   type InsertRoom, type Room,
   type InsertBusiness, type Business,
   type InsertEvent, type Event,
   type InsertLocation, type Location,
   type InsertRoomRating, type RoomRating,
-  type InsertVisitedItem, type VisitedItem
+  type InsertVisitedItem, type VisitedItem,
+  type Product, type InsertProduct,
+  type BusinessGallery, type InsertBusinessGallery
 } from "@shared/schema";
 import { eq, and, sql, like, or, desc, asc } from "drizzle-orm";
 
@@ -440,22 +442,11 @@ export class DatabaseStorage implements IStorage {
   // Favorite Businesses
   async getUserFavoriteBusinesses(userId: string): Promise<Business[]> {
     const results = await db
-      .select({
-        id: businesses.id,
-        name: businesses.name,
-        category: businesses.category,
-        hours: businesses.hours,
-        description: businesses.description,
-        distance: businesses.distance,
-        logo: businesses.logo,
-        status: businesses.status,
-        userId: businesses.userId,
-        createdAt: businesses.createdAt,
-      })
+      .select()
       .from(favoriteBusinesses)
       .innerJoin(businesses, eq(favoriteBusinesses.businessId, businesses.id))
       .where(eq(favoriteBusinesses.userId, userId));
-    return results;
+    return results.map((r) => r.businesses as Business);
   }
 
   async addFavoriteBusiness(userId: string, businessId: string): Promise<void> {

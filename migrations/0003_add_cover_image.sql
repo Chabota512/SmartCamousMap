@@ -1,0 +1,1 @@
+ALTER TABLE "businesses" ADD COLUMN "cover_image" text;
