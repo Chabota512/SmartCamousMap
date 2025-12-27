@@ -54,7 +54,6 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
     whatsapp: "",
     phone: "",
     location: "",
-    locationName: "",
     latitude: "",
     longitude: "",
     products: [] as any[],
@@ -520,18 +519,6 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                   value={formData.location}
                   onChange={(e) => updateField("location", e.target.value)}
                   placeholder="e.g. Near Graduation Square, Riverside Campus"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-semibold">
-                  Map Location Tag
-                </label>
-                <input
-                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                  value={formData.locationName}
-                  onChange={(e) => updateField("locationName", e.target.value)}
-                  placeholder="e.g. Behind the Library or Canteen"
                 />
               </div>
 
