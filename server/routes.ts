@@ -275,9 +275,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Businesses routes
   app.get("/api/businesses", async (req, res) => {
     try {
-      const businesses = await storage.getAllBusinesses();
-      const liveBusinesses = businesses.filter(b => b.status === 'live');
-      res.json(liveBusinesses);
+      const businesses = await storage.getLiveBusinesses();
+      res.json(businesses);
     } catch (error) {
       console.error("Error fetching businesses:", error);
       res.status(500).json({ message: "Failed to fetch businesses" });
@@ -408,9 +407,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Events routes
   app.get("/api/events", async (req, res) => {
     try {
-      const events = await storage.getAllEvents();
-      const liveEvents = events.filter(e => e.status === 'live');
-      res.json(liveEvents);
+      const events = await storage.getLiveEvents();
+      res.json(events);
     } catch (error) {
       console.error("Error fetching events:", error);
       res.status(500).json({ message: "Failed to fetch events" });

@@ -36,6 +36,7 @@ export interface IStorage {
 
   // Businesses
   getAllBusinesses(): Promise<Business[]>;
+  getLiveBusinesses(): Promise<Business[]>;
   getBusinessById(id: string): Promise<Business | null>;
   getBusinessByUserId(userId: string): Promise<Business | null>;
   getBusinessesByUserId(userId: string): Promise<Business[]>;
@@ -48,6 +49,7 @@ export interface IStorage {
 
   // Events
   getAllEvents(): Promise<Event[]>;
+  getLiveEvents(): Promise<Event[]>;
   getEventById(id: string): Promise<Event | null>;
   createEvent(event: InsertEvent): Promise<Event>;
   updateEvent(id: string, data: Partial<InsertEvent>): Promise<Event | null>;
@@ -216,6 +218,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(businesses).orderBy(asc(businesses.name));
   }
 
+  async getLiveBusinesses(): Promise<Business[]> {
+    return await db.select().from(businesses).where(eq(businesses.status, 'live')).orderBy(asc(businesses.name));
+  }
+
   async getBusinessById(id: string): Promise<Business | null> {
     const result = await db.select().from(businesses).where(eq(businesses.id, id)).limit(1);
     return result[0] || null;
@@ -267,6 +273,10 @@ export class DatabaseStorage implements IStorage {
   // Events
   async getAllEvents(): Promise<Event[]> {
     return await db.select().from(events).orderBy(desc(events.date));
+  }
+
+  async getLiveEvents(): Promise<Event[]> {
+    return await db.select().from(events).where(eq(events.status, 'live')).orderBy(desc(events.date));
   }
 
   async getEventById(id: string): Promise<Event | null> {
