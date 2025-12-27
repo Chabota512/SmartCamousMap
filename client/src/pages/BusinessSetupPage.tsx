@@ -601,12 +601,12 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             </div>
             <div className="flex-1 min-h-[400px] border rounded-2xl overflow-hidden relative group">
               <CampusMap 
+                ref={mapRef}
                 locations={[]}
                 center={mapCenter}
                 onMapClick={(coords) => {
                   const [lat, lng] = coords;
                   setTempCoords({ lat, lng });
-                  // No setShowConfirmLocation(true) here
                 }}
                 onPinClick={(coords) => {
                   const [lat, lng] = coords;
@@ -952,14 +952,19 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                               {formData.location}
                             </p>
                           </div>
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="h-7 px-3 text-[10px] font-bold rounded-lg border-green-600/20 text-green-600 hover:bg-green-600/5 shrink-0"
-                            onClick={() => setStep(5)}
-                          >
-                            See on Map
-                          </Button>
+                          {formData.latitude && formData.longitude && (
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="h-7 px-3 text-[10px] font-bold rounded-lg border-green-600/20 text-green-600 hover:bg-green-600/5 shrink-0"
+                              onClick={() => {
+                                setMapCenter([parseFloat(formData.latitude), parseFloat(formData.longitude)]);
+                                setStep(5);
+                              }}
+                            >
+                              See on Map
+                            </Button>
+                          )}
                         </div>
                       </div>
                     )}

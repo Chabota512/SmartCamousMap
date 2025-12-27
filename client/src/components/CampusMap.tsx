@@ -35,6 +35,7 @@ export interface CampusMapHandle {
   getDirections: (from: [number, number], to: [number, number]) => void;
   clearDirections: () => void;
   addLocationByClick: (callback: (coordinates: [number, number]) => void) => void;
+  dropPin: (coordinates: [number, number]) => void;
 }
 
 export interface RouteStep {
