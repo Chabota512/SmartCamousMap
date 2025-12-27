@@ -312,7 +312,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-2">
               {[
                 { id: 1, label: "Identity & Branding" },
                 { id: 2, label: "Business Info" },
@@ -321,10 +321,14 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
               ].map((s) => (
                 <div 
                   key={s.id}
-                  className={`flex items-center gap-3 text-sm font-medium cursor-pointer transition-opacity ${step === s.id ? 'opacity-100' : 'opacity-50'}`}
+                  className={`flex items-center gap-3 p-3 text-sm font-medium cursor-pointer transition-all rounded-xl border-2 ${
+                    step === s.id 
+                      ? 'border-primary bg-primary/5 opacity-100 shadow-sm' 
+                      : 'border-transparent opacity-50 hover:bg-muted/50'
+                  }`}
                   onClick={() => setStep(s.id)}
                 >
-                  <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs ${step === s.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{s.id}</div>
+                  <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${step === s.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{s.id}</div>
                   <span>{s.label}</span>
                 </div>
               ))}
