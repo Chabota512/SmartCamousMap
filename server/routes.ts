@@ -328,6 +328,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: 'pending',
       });
       const business = await storage.createBusiness(validatedData);
+
+      // Handle products if provided
+      if (req.body.products && Array.isArray(req.body.products)) {
+        for (const p of req.body.products) {
+          await storage.createProduct({
+            ...p,
+            businessId: business.id,
+            price: p.price ? p.price.toString() : null
+          });
+        }
+      }
+
       res.status(201).json(business);
     } catch (error) {
       if (error instanceof z.ZodError) {

@@ -1,8 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Store, Image as ImageIcon, Layout, CheckCircle, ArrowRight } from "lucide-react";
+import { ArrowLeft, Store, Image as ImageIcon, Layout, ArrowRight, Clock, Plus } from "lucide-react";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 
+export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
+  const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     name: "",
     logo: "",
@@ -34,7 +36,7 @@ import { Card } from "@/components/ui/card";
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Business Name</label>
                 <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4" 
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
                   value={formData.name}
                   onChange={(e) => updateField("name", e.target.value)}
                   placeholder="e.g. Copperbelt Cakes"
@@ -43,7 +45,7 @@ import { Card } from "@/components/ui/card";
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Business Logo URL</label>
                 <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4" 
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
                   value={formData.logo}
                   onChange={(e) => updateField("logo", e.target.value)}
                   placeholder="https://example.com/logo.png"
@@ -52,7 +54,7 @@ import { Card } from "@/components/ui/card";
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Cover Image URL (Optional)</label>
                 <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4" 
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
                   value={formData.coverImage}
                   onChange={(e) => updateField("coverImage", e.target.value)}
                   placeholder="https://example.com/cover.png"
@@ -70,9 +72,9 @@ import { Card } from "@/components/ui/card";
             </div>
             <div className="space-y-4">
               <div className="space-y-2">
-                <label className="text-sm font-semibold">Short Description</label>
+                <label className="text-sm font-semibold">Short Tagline</label>
                 <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4" 
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
                   value={formData.description}
                   onChange={(e) => updateField("description", e.target.value)}
                   placeholder="One sentence about your business"
@@ -81,7 +83,7 @@ import { Card } from "@/components/ui/card";
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Extended Description</label>
                 <textarea 
-                  className="min-h-[120px] w-full bg-background border rounded-lg p-4" 
+                  className="min-h-[120px] w-full bg-background border rounded-lg p-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none" 
                   value={formData.extendedDescription}
                   onChange={(e) => updateField("extendedDescription", e.target.value)}
                   placeholder="Detailed information about your services, history, etc."
@@ -90,11 +92,24 @@ import { Card } from "@/components/ui/card";
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Business Hours</label>
                 <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4" 
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
                   value={formData.hours}
                   onChange={(e) => updateField("hours", e.target.value)}
                   placeholder="e.g. Mon-Fri: 08:00 - 17:00"
                 />
+              </div>
+              <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl">
+                <div className="space-y-0.5">
+                  <p className="text-sm font-semibold">Currently Open</p>
+                  <p className="text-xs text-muted-foreground">Toggle your business status</p>
+                </div>
+                <Button 
+                  variant={formData.isOpen ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => updateField("isOpen", !formData.isOpen)}
+                >
+                  {formData.isOpen ? "Open" : "Closed"}
+                </Button>
               </div>
             </div>
           </div>
@@ -104,42 +119,78 @@ import { Card } from "@/components/ui/card";
           <div className="space-y-6">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Products & Services</h2>
-              <p className="text-muted-foreground">Add what you are offering to students.</p>
+              <p className="text-muted-foreground">Add multiple products or services you offer.</p>
             </div>
-            <Button variant="outline" className="w-full border-dashed" onClick={() => {
-              const newProduct = { id: Math.random().toString(), name: "", price: "", description: "" };
-              updateField("products", [...formData.products, newProduct]);
-            }}>
-              <Plus className="h-4 w-4 mr-2" />
-              Add Product or Service
-            </Button>
+            
             <div className="space-y-4">
               {formData.products.map((p, i) => (
-                <Card key={p.id} className="p-4 space-y-3">
-                  <input 
-                    className="h-10 w-full bg-background border rounded-lg px-3 text-sm font-bold" 
-                    placeholder="Product Name"
-                    value={p.name}
-                    onChange={(e) => {
-                      const newProducts = [...formData.products];
-                      newProducts[i].name = e.target.value;
+                <Card key={p.id} className="p-4 space-y-4 relative group">
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="absolute top-2 right-2 h-8 w-8 text-destructive"
+                    onClick={() => {
+                      const newProducts = formData.products.filter((_, idx) => idx !== i);
                       updateField("products", newProducts);
                     }}
-                  />
-                  <div className="flex gap-2">
+                  >
+                    <Plus className="h-4 w-4 rotate-45" />
+                  </Button>
+                  
+                  <div className="grid gap-3">
                     <input 
-                      className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm" 
-                      placeholder="Price (Optional)"
-                      value={p.price}
+                      className="h-10 w-full bg-background border rounded-lg px-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none" 
+                      placeholder="Product/Service Name"
+                      value={p.name}
                       onChange={(e) => {
                         const newProducts = [...formData.products];
-                        newProducts[i].price = e.target.value;
+                        newProducts[i].name = e.target.value;
+                        updateField("products", newProducts);
+                      }}
+                    />
+                    <div className="flex gap-2">
+                      <input 
+                        className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none" 
+                        placeholder="Price (Optional)"
+                        value={p.price}
+                        onChange={(e) => {
+                          const newProducts = [...formData.products];
+                          newProducts[i].price = e.target.value;
+                          updateField("products", newProducts);
+                        }}
+                      />
+                      <input 
+                        className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none" 
+                        placeholder="Category"
+                        value={p.category}
+                        onChange={(e) => {
+                          const newProducts = [...formData.products];
+                          newProducts[i].category = e.target.value;
+                          updateField("products", newProducts);
+                        }}
+                      />
+                    </div>
+                    <textarea 
+                      className="min-h-[80px] w-full bg-background border rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none resize-none" 
+                      placeholder="Brief description"
+                      value={p.description}
+                      onChange={(e) => {
+                        const newProducts = [...formData.products];
+                        newProducts[i].description = e.target.value;
                         updateField("products", newProducts);
                       }}
                     />
                   </div>
                 </Card>
               ))}
+
+              <Button variant="outline" className="w-full border-dashed h-12" onClick={() => {
+                const newProduct = { id: Math.random().toString(), name: "", price: "", description: "", category: "" };
+                updateField("products", [...formData.products, newProduct]);
+              }}>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Product or Service
+              </Button>
             </div>
           </div>
         );
@@ -148,35 +199,51 @@ import { Card } from "@/components/ui/card";
           <div className="space-y-6">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Contact & Location</h2>
-              <p className="text-muted-foreground">How can students find and reach you?</p>
+              <p className="text-muted-foreground">Help students reach you and find your spot.</p>
             </div>
             <div className="space-y-4">
               <div className="space-y-2">
                 <label className="text-sm font-semibold">WhatsApp Number</label>
-                <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4" 
-                  value={formData.whatsapp}
-                  onChange={(e) => updateField("whatsapp", e.target.value)}
-                  placeholder="+260..."
-                />
+                <div className="flex gap-2">
+                  <div className="h-12 w-12 bg-muted rounded-lg flex items-center justify-center">
+                    <span className="text-xs font-bold">+260</span>
+                  </div>
+                  <input 
+                    className="h-12 flex-1 bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
+                    value={formData.whatsapp}
+                    onChange={(e) => updateField("whatsapp", e.target.value)}
+                    placeholder="97..."
+                  />
+                </div>
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Phone Number</label>
                 <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4" 
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
                   value={formData.phone}
                   onChange={(e) => updateField("phone", e.target.value)}
-                  placeholder="+260..."
+                  placeholder="e.g. 097..."
                 />
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Physical Location</label>
                 <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4" 
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
                   value={formData.location}
                   onChange={(e) => updateField("location", e.target.value)}
                   placeholder="e.g. Near Graduation Square, Riverside Campus"
                 />
+              </div>
+              
+              <div className="pt-4 space-y-4">
+                <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Visibility & Platform Control</p>
+                <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl">
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-semibold">Public Visibility</p>
+                    <p className="text-xs text-muted-foreground">Is this listing published?</p>
+                  </div>
+                  <Button variant="outline" size="sm">Published</Button>
+                </div>
               </div>
             </div>
           </div>
@@ -188,7 +255,6 @@ import { Card } from "@/components/ui/card";
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
-      {/* Sidebar - Similar to FB Marketplace layout */}
       <aside className="w-full max-w-[360px] border-r bg-card flex flex-col shadow-sm z-10">
         <header className="p-4 border-b flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full" data-testid="button-back">
@@ -209,34 +275,21 @@ import { Card } from "@/components/ui/card";
           </div>
 
           <div className="space-y-4">
-            <div 
-              className={`flex items-center gap-3 text-sm font-medium cursor-pointer transition-opacity ${step === 1 ? 'opacity-100' : 'opacity-50'}`}
-              onClick={() => setStep(1)}
-            >
-              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs ${step === 1 ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>1</div>
-              <span>Identity & Branding</span>
-            </div>
-            <div 
-              className={`flex items-center gap-3 text-sm font-medium cursor-pointer transition-opacity ${step === 2 ? 'opacity-100' : 'opacity-50'}`}
-              onClick={() => setStep(2)}
-            >
-              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs ${step === 2 ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>2</div>
-              <span>Business Info</span>
-            </div>
-            <div 
-              className={`flex items-center gap-3 text-sm font-medium cursor-pointer transition-opacity ${step === 3 ? 'opacity-100' : 'opacity-50'}`}
-              onClick={() => setStep(3)}
-            >
-              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs ${step === 3 ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>3</div>
-              <span>Products & Services</span>
-            </div>
-            <div 
-              className={`flex items-center gap-3 text-sm font-medium cursor-pointer transition-opacity ${step === 4 ? 'opacity-100' : 'opacity-50'}`}
-              onClick={() => setStep(4)}
-            >
-              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs ${step === 4 ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>4</div>
-              <span>Contact & Location</span>
-            </div>
+            {[
+              { id: 1, label: "Identity & Branding" },
+              { id: 2, label: "Business Info" },
+              { id: 3, label: "Products & Services" },
+              { id: 4, label: "Contact & Location" }
+            ].map((s) => (
+              <div 
+                key={s.id}
+                className={`flex items-center gap-3 text-sm font-medium cursor-pointer transition-opacity ${step === s.id ? 'opacity-100' : 'opacity-50'}`}
+                onClick={() => setStep(s.id)}
+              >
+                <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs ${step === s.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{s.id}</div>
+                <span>{s.label}</span>
+              </div>
+            ))}
           </div>
 
           <div className="pt-6 border-t">
@@ -259,15 +312,12 @@ import { Card } from "@/components/ui/card";
         </footer>
       </aside>
       
-      {/* Main Content Area - Visual Preview */}
       <main className="flex-1 bg-muted/20 flex items-center justify-center p-8 overflow-y-auto">
         <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Form Side */}
           <div className="space-y-6">
             {renderStep()}
           </div>
 
-          {/* Real-time Preview Side */}
           <div className="hidden lg:block sticky top-0">
             <div className="space-y-4">
               <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Live Preview</p>
@@ -286,9 +336,16 @@ import { Card } from "@/components/ui/card";
                 </div>
                 <div className="p-6 space-y-4">
                   <div className="space-y-1">
-                    <h3 className="text-2xl font-bold truncate">
-                      {formData.name || "Business Name"}
-                    </h3>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-2xl font-bold truncate">
+                        {formData.name || "Business Name"}
+                      </h3>
+                      {formData.isOpen ? (
+                        <div className="px-2 py-0.5 bg-green-500/10 text-green-600 text-[10px] font-bold rounded uppercase tracking-wider">Open</div>
+                      ) : (
+                        <div className="px-2 py-0.5 bg-red-500/10 text-red-600 text-[10px] font-bold rounded uppercase tracking-wider">Closed</div>
+                      )}
+                    </div>
                     <p className="text-sm text-muted-foreground line-clamp-2">
                       {formData.description || "Business description will appear here..."}
                     </p>
@@ -301,16 +358,35 @@ import { Card } from "@/components/ui/card";
                     </div>
                   )}
 
-                  <div className="flex gap-2 flex-wrap">
-                    {formData.products.length > 0 ? (
-                      formData.products.slice(0, 3).map((p: any) => (
-                        <div key={p.id} className="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full">
-                          {p.name || "Product"}
-                        </div>
-                      ))
-                    ) : (
-                      <div className="h-6 w-24 bg-muted rounded-full animate-pulse"></div>
-                    )}
+                  <div className="space-y-3 pt-2">
+                    <p className="text-xs font-bold uppercase text-muted-foreground tracking-widest">Featured Products</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {formData.products.length > 0 ? (
+                        formData.products.slice(0, 2).map((p: any) => (
+                          <div key={p.id} className="p-2 bg-muted/50 rounded-lg border border-primary/5">
+                            <p className="text-[11px] font-bold truncate">{p.name || "Product Name"}</p>
+                            <p className="text-[10px] text-primary font-medium">{p.price ? `K${p.price}` : "Free/Ask"}</p>
+                          </div>
+                        ))
+                      ) : (
+                        <>
+                          <div className="h-12 bg-muted rounded-lg animate-pulse"></div>
+                          <div className="h-12 bg-muted rounded-lg animate-pulse"></div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t flex items-center justify-between">
+                    <div className="flex gap-3">
+                      <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                        <Store className="h-4 w-4" />
+                      </div>
+                      <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
+                        <ImageIcon className="h-4 w-4" />
+                      </div>
+                    </div>
+                    <div className="px-3 py-1 bg-muted rounded-full text-[10px] font-medium">Just updated</div>
                   </div>
                 </div>
               </Card>
@@ -321,5 +397,3 @@ import { Card } from "@/components/ui/card";
     </div>
   );
 }
-
-

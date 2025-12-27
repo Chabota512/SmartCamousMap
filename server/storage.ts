@@ -99,6 +99,15 @@ export interface IStorage {
   isRegisteredForEvent(userId: string, eventId: string): Promise<boolean>;
   getEventAttendeesCount(eventId: string): Promise<number>;
 
+  // Products
+  getProductsByBusinessId(businessId: string): Promise<Product[]>;
+  createProduct(product: InsertProduct): Promise<Product>;
+  deleteProduct(id: string): Promise<void>;
+
+  // Gallery
+  getGalleryByBusinessId(businessId: string): Promise<BusinessGallery[]>;
+  addToGallery(item: InsertBusinessGallery): Promise<BusinessGallery>;
+
   // Visited Items
   getVisitedItems(userId: string, itemType?: string): Promise<VisitedItem[]>;
   recordVisit(visit: InsertVisitedItem): Promise<void>;
@@ -558,6 +567,30 @@ export class DatabaseStorage implements IStorage {
       .from(eventAttendees)
       .where(eq(eventAttendees.eventId, eventId));
     return Number(result?.count || 0);
+  }
+
+  // Products
+  async getProductsByBusinessId(businessId: string): Promise<Product[]> {
+    return await db.select().from(products).where(eq(products.businessId, businessId));
+  }
+
+  async createProduct(product: InsertProduct): Promise<Product> {
+    const [result] = await db.insert(products).values(product).returning();
+    return result;
+  }
+
+  async deleteProduct(id: string): Promise<void> {
+    await db.delete(products).where(eq(products.id, id));
+  }
+
+  // Gallery
+  async getGalleryByBusinessId(businessId: string): Promise<BusinessGallery[]> {
+    return await db.select().from(businessGallery).where(eq(businessGallery.businessId, businessId));
+  }
+
+  async addToGallery(item: InsertBusinessGallery): Promise<BusinessGallery> {
+    const [result] = await db.insert(businessGallery).values(item).returning();
+    return result;
   }
 
   async updateBusinessStatus(id: string, status: string): Promise<void> {
