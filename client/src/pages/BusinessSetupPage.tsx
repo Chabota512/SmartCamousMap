@@ -294,47 +294,6 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="flex flex-col h-screen bg-background overflow-hidden">
-      {/* Top Navigation Bar */}
-      <header className="h-14 border-b flex items-center justify-between px-4 shrink-0">
-        <div className="flex items-center gap-2">
-          <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center">
-            <MapPin className="h-5 w-5 text-primary-foreground" />
-          </div>
-          <div>
-            <h1 className="text-sm font-bold leading-none">CampusMap</h1>
-            <p className="text-[10px] text-muted-foreground">CBU Navigator</p>
-          </div>
-        </div>
-        
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
-              <Moon className="h-4 w-4" />
-            </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full relative">
-              <Bell className="h-4 w-4" />
-              <span className="absolute top-2 right-2 h-1.5 w-1.5 bg-red-500 rounded-full border border-background"></span>
-            </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
-              <Settings className="h-4 w-4" />
-            </Button>
-          </div>
-          
-          <div className="flex items-center gap-2 pl-4 border-l">
-            <div className="flex items-center gap-2 bg-muted/50 px-2 py-1 rounded-full border">
-              <div className="h-5 w-5 rounded-full bg-primary/20 flex items-center justify-center">
-                <User className="h-3 w-3" />
-              </div>
-              <span className="text-xs font-medium">Chabota</span>
-              <Badge variant="secondary" className="bg-yellow-400/20 text-yellow-700 border-yellow-400/30 hover:bg-yellow-400/20 text-[10px] h-4 px-1.5 font-bold uppercase tracking-wider">Business</Badge>
-            </div>
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
-              <LogOut className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </header>
-
       {/* Mini Sub-header */}
       <div className="h-12 border-b flex items-center px-4 gap-4 shrink-0 bg-background/50 backdrop-blur-sm sticky top-0 z-50">
         <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full h-8 w-8" data-testid="button-back">
