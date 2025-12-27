@@ -293,7 +293,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
-      <aside className="w-full max-w-[360px] border-r bg-card flex flex-col shadow-sm z-10">
+      <aside className="w-full max-w-[360px] border-r bg-card flex flex-col shadow-sm z-10 shrink-0">
         <header className="p-4 border-b flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full" data-testid="button-back">
             <ArrowLeft className="h-5 w-5" />
@@ -357,13 +357,13 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
         </footer>
       </aside>
       
-      <main className="flex-1 bg-muted/20 flex items-center justify-center p-8 overflow-y-auto">
-        <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <main className="flex-1 bg-muted/20 flex items-start justify-center p-4 lg:p-8 overflow-y-auto">
+        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8 py-4">
           <div className="space-y-6">
             {renderStep()}
           </div>
 
-          <div className="hidden lg:block sticky top-0">
+          <div className="hidden lg:block sticky top-8">
             <div className="space-y-4">
               <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Live Preview</p>
               <Card className="overflow-hidden shadow-xl border-none ring-1 ring-black/5 bg-background">
