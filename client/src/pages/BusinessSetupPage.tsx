@@ -607,7 +607,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                     <div className="space-y-2 pt-2">
                       <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">Business Hours</p>
                       <div className="p-3 bg-muted/30 rounded-xl border border-primary/5">
-                        <div className="grid grid-cols-3 gap-x-4 gap-y-2">
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-1">
                           {formData.hours.split(" | ").map((hour, idx) => (
                             <p key={idx} className="text-[10px] text-muted-foreground leading-tight">
                               {hour}
