@@ -662,8 +662,8 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
           </div>
         </div>
 
-        <main className="flex-1 bg-background flex items-start justify-center p-8 pt-6 overflow-y-auto">
-          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-12">
+        <main className="flex-1 bg-background flex items-start justify-center p-4 md:p-8 md:pt-6 overflow-y-auto">
+          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8 lg:gap-12">
             <div className="space-y-8">
               {renderStep()}
 
@@ -688,7 +688,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
               <div className="h-[20vh]" aria-hidden="true" />
             </div>
 
-            <div className="hidden lg:block relative">
+            <div className="relative lg:sticky lg:top-8 lg:h-fit">
               <div className="space-y-6 py-4">
                 <div className="flex items-center justify-between">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
