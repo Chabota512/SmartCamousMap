@@ -293,152 +293,154 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="flex h-screen bg-background overflow-hidden relative">
-      <aside className="w-full max-w-[360px] border-r bg-card flex flex-col shadow-sm z-20 shrink-0 relative">
-        <header className="p-4 border-b flex items-center gap-3 bg-card shrink-0">
-          <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full" data-testid="button-back">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="text-xl font-bold font-serif">Create Listing</h1>
-        </header>
-        
-        <div className="flex-1 overflow-y-auto p-4 space-y-6 min-h-0">
-          <div className="flex items-center gap-3 p-3 bg-primary/5 rounded-xl border border-primary/10">
-            <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <Store className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <p className="text-sm font-medium">Business Listing</p>
-              <p className="text-xs text-muted-foreground">List a service or shop</p>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            {[
-              { id: 1, label: "Identity & Branding" },
-              { id: 2, label: "Business Info" },
-              { id: 3, label: "Products & Services" },
-              { id: 4, label: "Contact & Location" }
-            ].map((s) => (
-              <div 
-                key={s.id}
-                className={`flex items-center gap-3 text-sm font-medium cursor-pointer transition-opacity ${step === s.id ? 'opacity-100' : 'opacity-50'}`}
-                onClick={() => setStep(s.id)}
-              >
-                <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs ${step === s.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{s.id}</div>
-                <span>{s.label}</span>
+      <div className="flex w-full h-full overflow-y-auto">
+        <aside className="w-full max-w-[360px] border-r bg-card flex flex-col shadow-sm z-20 shrink-0 relative min-h-screen">
+          <header className="p-4 border-b flex items-center gap-3 bg-card shrink-0">
+            <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full" data-testid="button-back">
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <h1 className="text-xl font-bold font-serif">Create Listing</h1>
+          </header>
+          
+          <div className="flex-1 p-4 space-y-6">
+            <div className="flex items-center gap-3 p-3 bg-primary/5 rounded-xl border border-primary/10">
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Store className="h-5 w-5 text-primary" />
               </div>
-            ))}
-          </div>
-
-          <div className="pt-6 border-t">
-            <p className="text-sm font-medium mb-3">Preview</p>
-            <div className="p-4 bg-muted/30 rounded-xl border border-dashed border-muted flex flex-col items-center justify-center text-center">
-              <Layout className="h-8 w-8 text-muted-foreground mb-2" />
-              <p className="text-xs text-muted-foreground">Your listing will appear here as you add details</p>
+              <div>
+                <p className="text-sm font-medium">Business Listing</p>
+                <p className="text-xs text-muted-foreground">List a service or shop</p>
+              </div>
             </div>
-          </div>
-        </div>
 
-        <footer className="p-4 border-t bg-card mt-auto shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-10">
-          <Button 
-            className="w-full justify-between group" 
-            disabled={isSubmitting}
-            onClick={() => {
-              if (step === 4) {
-                handlePublish();
-              } else {
-                setStep(s => Math.min(s + 1, 4));
-              }
-            }}
-          >
-            {isSubmitting ? 'Publishing...' : step === 4 ? 'Publish Listing' : 'Next Step'}
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </Button>
-        </footer>
-      </aside>
-      
-      <main className="flex-1 bg-muted/20 flex items-start justify-center p-4 lg:p-8 overflow-y-auto min-h-0">
-        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8 pt-4 pb-32">
-          <div className="space-y-6">
-            {renderStep()}
-          </div>
-
-          <div className="hidden lg:block sticky top-8">
             <div className="space-y-4">
-              <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Live Preview</p>
-              <Card className="overflow-hidden shadow-xl border-none ring-1 ring-black/5 bg-background">
-                <div className="relative aspect-video bg-muted flex items-center justify-center group overflow-hidden">
-                  {formData.coverImage ? (
-                    <img src={formData.coverImage} className="w-full h-full object-cover" alt="Cover" />
-                  ) : (
-                    <ImageIcon className="h-12 w-12 text-muted-foreground/30" />
-                  )}
-                  {formData.logo && (
-                    <div className="absolute bottom-4 left-4 h-16 w-16 rounded-xl border-4 border-background bg-background shadow-lg overflow-hidden">
-                      <img src={formData.logo} className="w-full h-full object-cover" alt="Logo" />
-                    </div>
-                  )}
+              {[
+                { id: 1, label: "Identity & Branding" },
+                { id: 2, label: "Business Info" },
+                { id: 3, label: "Products & Services" },
+                { id: 4, label: "Contact & Location" }
+              ].map((s) => (
+                <div 
+                  key={s.id}
+                  className={`flex items-center gap-3 text-sm font-medium cursor-pointer transition-opacity ${step === s.id ? 'opacity-100' : 'opacity-50'}`}
+                  onClick={() => setStep(s.id)}
+                >
+                  <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs ${step === s.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{s.id}</div>
+                  <span>{s.label}</span>
                 </div>
-                <div className="p-6 space-y-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-2xl font-bold truncate">
-                        {formData.name || "Business Name"}
-                      </h3>
-                      {formData.isOpen ? (
-                        <div className="px-2 py-0.5 bg-green-500/10 text-green-600 text-[10px] font-bold rounded uppercase tracking-wider">Open</div>
-                      ) : (
-                        <div className="px-2 py-0.5 bg-red-500/10 text-red-600 text-[10px] font-bold rounded uppercase tracking-wider">Closed</div>
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground line-clamp-2">
-                      {formData.description || "Business description will appear here..."}
-                    </p>
-                  </div>
-                  
-                  {formData.hours && (
-                    <div className="flex items-center gap-2 text-sm">
-                      <Clock className="h-4 w-4 text-primary" />
-                      <span>{formData.hours}</span>
-                    </div>
-                  )}
+              ))}
+            </div>
 
-                  <div className="space-y-3 pt-2">
-                    <p className="text-xs font-bold uppercase text-muted-foreground tracking-widest">Featured Products</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {formData.products.length > 0 ? (
-                        formData.products.slice(0, 2).map((p: any) => (
-                          <div key={p.id} className="p-2 bg-muted/50 rounded-lg border border-primary/5">
-                            <p className="text-[11px] font-bold truncate">{p.name || "Product Name"}</p>
-                            <p className="text-[10px] text-primary font-medium">{p.price ? `K${p.price}` : "Free/Ask"}</p>
-                          </div>
-                        ))
-                      ) : (
-                        <>
-                          <div className="h-12 bg-muted rounded-lg animate-pulse"></div>
-                          <div className="h-12 bg-muted rounded-lg animate-pulse"></div>
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t flex items-center justify-between">
-                    <div className="flex gap-3">
-                      <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                        <Store className="h-4 w-4" />
-                      </div>
-                      <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
-                        <ImageIcon className="h-4 w-4" />
-                      </div>
-                    </div>
-                    <div className="px-3 py-1 bg-muted rounded-full text-[10px] font-medium">Just updated</div>
-                  </div>
-                </div>
-              </Card>
+            <div className="pt-6 border-t">
+              <p className="text-sm font-medium mb-3">Preview</p>
+              <div className="p-4 bg-muted/30 rounded-xl border border-dashed border-muted flex flex-col items-center justify-center text-center">
+                <Layout className="h-8 w-8 text-muted-foreground mb-2" />
+                <p className="text-xs text-muted-foreground">Your listing will appear here as you add details</p>
+              </div>
             </div>
           </div>
-        </div>
-      </main>
+
+          <footer className="p-4 border-t bg-card mt-auto shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-10 sticky bottom-0">
+            <Button 
+              className="w-full justify-between group" 
+              disabled={isSubmitting}
+              onClick={() => {
+                if (step === 4) {
+                  handlePublish();
+                } else {
+                  setStep(s => Math.min(s + 1, 4));
+                }
+              }}
+            >
+              {isSubmitting ? 'Publishing...' : step === 4 ? 'Publish Listing' : 'Next Step'}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Button>
+          </footer>
+        </aside>
+        
+        <main className="flex-1 bg-muted/20 flex items-start justify-center p-4 lg:p-8 min-h-screen">
+          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8 pt-4 pb-48">
+            <div className="space-y-6">
+              {renderStep()}
+            </div>
+
+            <div className="hidden lg:block sticky top-8">
+              <div className="space-y-4">
+                <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Live Preview</p>
+                <Card className="overflow-hidden shadow-xl border-none ring-1 ring-black/5 bg-background">
+                  <div className="relative aspect-video bg-muted flex items-center justify-center group overflow-hidden">
+                    {formData.coverImage ? (
+                      <img src={formData.coverImage} className="w-full h-full object-cover" alt="Cover" />
+                    ) : (
+                      <ImageIcon className="h-12 w-12 text-muted-foreground/30" />
+                    )}
+                    {formData.logo && (
+                      <div className="absolute bottom-4 left-4 h-16 w-16 rounded-xl border-4 border-background bg-background shadow-lg overflow-hidden">
+                        <img src={formData.logo} className="w-full h-full object-cover" alt="Logo" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-6 space-y-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-2xl font-bold truncate">
+                          {formData.name || "Business Name"}
+                        </h3>
+                        {formData.isOpen ? (
+                          <div className="px-2 py-0.5 bg-green-500/10 text-green-600 text-[10px] font-bold rounded uppercase tracking-wider">Open</div>
+                        ) : (
+                          <div className="px-2 py-0.5 bg-red-500/10 text-red-600 text-[10px] font-bold rounded uppercase tracking-wider">Closed</div>
+                        )}
+                      </div>
+                      <p className="text-sm text-muted-foreground line-clamp-2">
+                        {formData.description || "Business description will appear here..."}
+                      </p>
+                    </div>
+                    
+                    {formData.hours && (
+                      <div className="flex items-center gap-2 text-sm">
+                        <Clock className="h-4 w-4 text-primary" />
+                        <span>{formData.hours}</span>
+                      </div>
+                    )}
+
+                    <div className="space-y-3 pt-2">
+                      <p className="text-xs font-bold uppercase text-muted-foreground tracking-widest">Featured Products</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {formData.products.length > 0 ? (
+                          formData.products.slice(0, 2).map((p: any) => (
+                            <div key={p.id} className="p-2 bg-muted/50 rounded-lg border border-primary/5">
+                              <p className="text-[11px] font-bold truncate">{p.name || "Product Name"}</p>
+                              <p className="text-[10px] text-primary font-medium">{p.price ? `K${p.price}` : "Free/Ask"}</p>
+                            </div>
+                          ))
+                        ) : (
+                          <>
+                            <div className="h-12 bg-muted rounded-lg animate-pulse"></div>
+                            <div className="h-12 bg-muted rounded-lg animate-pulse"></div>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="pt-4 border-t flex items-center justify-between">
+                      <div className="flex gap-3">
+                        <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                          <Store className="h-4 w-4" />
+                        </div>
+                        <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
+                          <ImageIcon className="h-4 w-4" />
+                        </div>
+                      </div>
+                      <div className="px-3 py-1 bg-muted rounded-full text-[10px] font-medium">Just updated</div>
+                    </div>
+                  </div>
+                </Card>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
