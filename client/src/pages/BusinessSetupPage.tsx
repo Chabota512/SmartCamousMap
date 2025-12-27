@@ -458,36 +458,33 @@ function NavigationButtons({ step, setStep, isSubmitting, handleSubmit }: {
   handleSubmit: () => void 
 }) {
   return (
-    <div className="flex flex-col items-center">
-      <div className="h-12 w-full" />
-      <div className="flex items-center gap-8 p-4 bg-background/60 backdrop-blur-xl rounded-2xl border border-white/20 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] ring-1 ring-black/5">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setStep(prev => Math.max(1, prev - 1))}
-          disabled={step === 1}
-          className="h-8 px-6 rounded-xl font-bold text-[10px] border-muted hover:bg-muted/50 transition-all active:scale-95"
-        >
-          <ArrowLeft className="h-3 w-3 mr-2" />
-          Back
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            if (step < 4) {
-              setStep(prev => prev + 1);
-            } else {
-              handleSubmit();
-            }
-          }}
-          disabled={isSubmitting}
-          className="h-8 px-6 rounded-xl font-bold text-[10px] border-green-600/30 text-green-600 hover:bg-green-600/5 transition-all active:scale-95"
-        >
-          {step === 4 ? (isSubmitting ? "Saving..." : "Finish") : "Next"}
-          {step < 4 && <ArrowRight className="h-3 w-3 ml-2" />}
-        </Button>
-      </div>
+    <div className="flex items-center justify-center gap-12 mt-12 w-full">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => setStep(prev => Math.max(1, prev - 1))}
+        disabled={step === 1}
+        className="h-10 px-8 rounded-full font-medium text-xs border border-muted/20 hover:bg-muted/5 transition-all active:scale-95 flex items-center gap-2"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          if (step < 4) {
+            setStep(prev => prev + 1);
+          } else {
+            handleSubmit();
+          }
+        }}
+        disabled={isSubmitting}
+        className="h-10 px-8 rounded-full font-medium text-xs border-green-600/20 text-green-600 hover:bg-green-600/5 transition-all active:scale-95 flex items-center gap-2"
+      >
+        {step === 4 ? (isSubmitting ? "Saving..." : "Finish") : "Next"}
+        {step < 4 && <ArrowRight className="h-4 w-4" />}
+      </Button>
     </div>
   );
 }
