@@ -309,6 +309,12 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
       </div>
 
       <div className="flex flex-1 overflow-hidden relative">
+        <NavigationButtons 
+          step={step} 
+          setStep={setStep} 
+          isSubmitting={isSubmitting} 
+          handleSubmit={handleSubmit} 
+        />
         <div className="w-16 hover:w-64 bg-background flex flex-col shrink-0 relative py-8 px-4 transition-all duration-500 ease-in-out border-none group/nav-container overflow-hidden z-40">
           <div className="space-y-6">
             {[
@@ -439,6 +445,55 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             </div>
           </div>
         </main>
+      </div>
+    </div>
+  );
+}
+
+function NavigationButtons({ step, setStep, isSubmitting, handleSubmit }: { 
+  step: number, 
+  setStep: (val: number | ((prev: number) => number)) => void, 
+  isSubmitting: boolean,
+  handleSubmit: () => void 
+}) {
+  return (
+    <div className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-md border-t p-4 z-50 flex justify-center">
+      <div className="w-full max-w-5xl flex items-center justify-between px-8">
+        <Button
+          variant="outline"
+          onClick={() => setStep(prev => Math.max(1, prev - 1))}
+          disabled={step === 1}
+          className="gap-2 h-9 px-4 rounded-xl font-bold text-xs"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Previous
+        </Button>
+        <div className="flex items-center gap-4">
+          <div className="flex gap-1.5">
+            {[1, 2, 3, 4].map((i) => (
+              <div 
+                key={i} 
+                className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
+                  step === i ? 'bg-green-600 w-4' : 'bg-muted'
+                }`} 
+              />
+            ))}
+          </div>
+          <Button
+            onClick={() => {
+              if (step < 4) {
+                setStep(prev => prev + 1);
+              } else {
+                handleSubmit();
+              }
+            }}
+            disabled={isSubmitting}
+            className="gap-2 h-9 px-4 rounded-xl font-bold text-xs bg-green-600 hover:bg-green-700 text-white"
+          >
+            {step === 4 ? (isSubmitting ? "Saving..." : "Complete Setup") : "Next Step"}
+            {step < 4 && <ArrowRight className="h-3.5 w-3.5" />}
+          </Button>
+        </div>
       </div>
     </div>
   );
