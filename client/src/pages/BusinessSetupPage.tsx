@@ -811,12 +811,14 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                     </div>
                   </div>
                 </Card>
-                <div className="md:hidden h-40" aria-hidden="true" />
-                <Card className="md:hidden overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border-none ring-1 ring-black/5 bg-background">
-                  <div className="p-6 flex items-center justify-center">
-                    <p className="text-5xl font-bold">mobile only</p>
-                  </div>
-                </Card>
+                <div className="lg:hidden h-40" aria-hidden="true" />
+                <div className="lg:hidden">
+                  <Card className="overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border-none ring-1 ring-black/5 bg-background">
+                    <div className="p-6 flex items-center justify-center min-h-[100px]">
+                      <p className="text-2xl font-bold">mobile only</p>
+                    </div>
+                  </Card>
+                </div>
               </div>
             </div>
           </div>
