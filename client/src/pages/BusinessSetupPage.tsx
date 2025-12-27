@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Store, Image as ImageIcon, Layout, ArrowRight, Clock, Plus, MapPin, Moon, Bell, Settings, User, LogOut } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
@@ -15,6 +15,12 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const [step, setStep] = useState(1);
   const [showLogoUrl, setShowLogoUrl] = useState(false);
   const [showCoverUrl, setShowCoverUrl] = useState(false);
+  const [hoursConfig, setHoursConfig] = useState({
+    startDay: "Mon",
+    endDay: "Fri",
+    startTime: "08:00",
+    endTime: "17:00"
+  });
   const [formData, setFormData] = useState({
     name: "",
     logo: "",
@@ -32,6 +38,10 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const updateField = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
+
+  useEffect(() => {
+    updateField("hours", `${hoursConfig.startDay}-${hoursConfig.endDay}: ${hoursConfig.startTime} - ${hoursConfig.endTime}`);
+  }, [hoursConfig]);
 
   const renderStep = () => {
     switch (step) {
@@ -195,14 +205,56 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                   placeholder="Detailed information about your services, history, etc."
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-4">
                 <label className="text-sm font-semibold">Business Hours</label>
-                <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
-                  value={formData.hours}
-                  onChange={(e) => updateField("hours", e.target.value)}
-                  placeholder="e.g. Mon-Fri: 08:00 - 17:00"
-                />
+                <div className="grid gap-4 p-4 border rounded-xl bg-muted/20">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">From Day</p>
+                      <select 
+                        className="h-10 w-full bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                        value={hoursConfig.startDay}
+                        onChange={(e) => setHoursConfig(prev => ({ ...prev, startDay: e.target.value }))}
+                      >
+                        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => (
+                          <option key={d} value={d}>{d}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">To Day</p>
+                      <select 
+                        className="h-10 w-full bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                        value={hoursConfig.endDay}
+                        onChange={(e) => setHoursConfig(prev => ({ ...prev, endDay: e.target.value }))}
+                      >
+                        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => (
+                          <option key={d} value={d}>{d}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Opening Time</p>
+                      <input 
+                        type="time"
+                        className="h-10 w-full bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                        value={hoursConfig.startTime}
+                        onChange={(e) => setHoursConfig(prev => ({ ...prev, startTime: e.target.value }))}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Closing Time</p>
+                      <input 
+                        type="time"
+                        className="h-10 w-full bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                        value={hoursConfig.endTime}
+                        onChange={(e) => setHoursConfig(prev => ({ ...prev, endTime: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
               <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl">
                 <div className="space-y-0.5">
