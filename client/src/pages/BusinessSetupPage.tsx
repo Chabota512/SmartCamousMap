@@ -319,15 +319,15 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             ].map((s) => (
               <div 
                 key={s.id}
-                className={`flex items-center gap-2 p-2 text-[11px] font-bold cursor-pointer transition-all rounded-lg border overflow-hidden ${
+                className={`flex items-center gap-2 p-2 text-[11px] font-bold cursor-pointer transition-all duration-500 rounded-lg border overflow-hidden ${
                   step === s.id 
                     ? 'border-primary/20 bg-primary/5 opacity-100 w-full' 
-                    : 'border-transparent opacity-40 hover:bg-muted/50 w-9 hover:w-full hover:opacity-100'
+                    : 'border-transparent opacity-40 hover:bg-muted/50 w-9 hover:w-full hover:opacity-100 group-hover/nav:w-full group-hover/nav:opacity-100'
                 }`}
                 onClick={() => setStep(s.id)}
               >
                 <div className={`h-5 w-5 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold ${step === s.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{s.id}</div>
-                <span className={`whitespace-nowrap transition-opacity duration-200 ${step === s.id ? 'opacity-100' : 'opacity-0 group-hover/nav:opacity-100'}`}>{s.label}</span>
+                <span className={`whitespace-nowrap transition-all duration-500 ${step === s.id ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 group-hover/nav:opacity-100 group-hover/nav:translate-x-0'}`}>{s.label}</span>
               </div>
             ))}
           </div>
