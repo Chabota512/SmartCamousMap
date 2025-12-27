@@ -299,8 +299,8 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full h-8 w-8" data-testid="button-back">
               <ArrowLeft className="h-4 w-4" />
             </Button>
-            <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-xl flex-1">
-              <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+            <div className="flex items-center gap-3 flex-1">
+              <div className="flex items-center justify-center">
                 <Store className="h-4 w-4 text-primary" />
               </div>
               <div>
