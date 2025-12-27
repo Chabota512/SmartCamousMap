@@ -54,6 +54,9 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
     whatsapp: "",
     phone: "",
     location: "",
+    locationName: "",
+    latitude: "",
+    longitude: "",
     products: [] as any[],
   });
 
@@ -518,6 +521,43 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                   onChange={(e) => updateField("location", e.target.value)}
                   placeholder="e.g. Near Graduation Square, Riverside Campus"
                 />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-semibold">
+                  Map Location Tag
+                </label>
+                <input
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  value={formData.locationName}
+                  onChange={(e) => updateField("locationName", e.target.value)}
+                  placeholder="e.g. Behind the Library or Canteen"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold">Latitude</label>
+                  <input
+                    type="number"
+                    step="any"
+                    className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                    value={formData.latitude}
+                    onChange={(e) => updateField("latitude", e.target.value)}
+                    placeholder="-12.97..."
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold">Longitude</label>
+                  <input
+                    type="number"
+                    step="any"
+                    className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                    value={formData.longitude}
+                    onChange={(e) => updateField("longitude", e.target.value)}
+                    placeholder="28.23..."
+                  />
+                </div>
               </div>
 
               <div className="pt-4 space-y-4">

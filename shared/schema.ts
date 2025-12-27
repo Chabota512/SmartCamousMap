@@ -65,6 +65,9 @@ export const businesses = pgTable("businesses", {
   userId: varchar("user_id").references(() => users.id), // Business owner
   whatsapp: varchar("whatsapp"),
   phone: varchar("phone"),
+  locationName: text("location_name"),
+  latitude: decimal("latitude", { precision: 10, scale: 7 }),
+  longitude: decimal("longitude", { precision: 10, scale: 7 }),
   isVerified: boolean("is_verified").default(false),
   isVisible: boolean("is_visible").default(true),
   lastUpdated: timestamp("last_updated").defaultNow(),
