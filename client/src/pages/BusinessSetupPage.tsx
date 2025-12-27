@@ -295,22 +295,6 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
     <div className="flex h-screen bg-background overflow-hidden relative">
       <div className="flex w-full h-full overflow-y-auto">
         <div className="w-full max-w-[320px] bg-background flex flex-col shrink-0 relative p-6 space-y-8">
-          <div className="pb-4 border-b">
-            <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full h-8 w-8" data-testid="button-back">
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div className="flex items-center gap-3 flex-1">
-                <div className="flex items-center justify-center">
-                  <Store className="h-4 w-4 text-primary" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold">Set Up Your Business</p>
-                  <p className="text-[10px] text-muted-foreground">Join the campus marketplace</p>
-                </div>
-              </div>
-            </div>
-          </div>
           <div className="space-y-1 group/nav">
             {[
               { id: 1, label: "Identity & Branding" },
@@ -337,6 +321,22 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
         <main className="flex-1 bg-background flex items-start justify-center p-8 pt-12 min-h-screen">
           <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-12">
             <div className="space-y-8">
+              <div className="pb-4 border-b">
+                <div className="flex items-center gap-3">
+                  <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full h-8 w-8" data-testid="button-back">
+                    <ArrowLeft className="h-4 w-4" />
+                  </Button>
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="flex items-center justify-center">
+                      <Store className="h-4 w-4 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold">Set Up Your Business</p>
+                      <p className="text-[10px] text-muted-foreground">Join the campus marketplace</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
               {renderStep()}
 
               <div className="space-y-4 pt-8 border-t">
