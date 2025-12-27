@@ -661,7 +661,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                     </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 gap-1.5 mt-2">
+                <div className="flex gap-1.5 mt-4">
                   <Button
                     onClick={() => {
                       if (tempCoords) {
@@ -675,33 +675,31 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                         });
                       }
                     }}
-                    className="w-full bg-green-600 hover:bg-green-700 text-white rounded-lg h-9 text-xs font-bold shadow-sm"
+                    className="flex-[2] bg-green-600 hover:bg-green-700 text-white rounded-lg h-8 text-[10px] font-bold shadow-sm"
                   >
                     Use Coordinates
                   </Button>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <Button
-                      variant="ghost"
-                      onClick={() => {
-                        setShowConfirmLocation(false);
-                        setTempCoords(null);
-                      }}
-                      className="rounded-lg h-8 text-[10px] font-semibold"
-                    >
-                      Reselect
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      onClick={() => {
-                        setShowConfirmLocation(false);
-                        setTempCoords(null);
-                        setStep(4);
-                      }}
-                      className="rounded-lg h-8 text-[10px] font-semibold text-destructive hover:text-destructive hover:bg-destructive/5"
-                    >
-                      Cancel
-                    </Button>
-                  </div>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setShowConfirmLocation(false);
+                      setTempCoords(null);
+                    }}
+                    className="flex-1 rounded-lg h-8 text-[10px] font-semibold bg-muted/50"
+                  >
+                    Reselect
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setShowConfirmLocation(false);
+                      setTempCoords(null);
+                      setStep(4);
+                    }}
+                    className="flex-1 rounded-lg h-8 text-[10px] font-semibold text-destructive hover:text-destructive hover:bg-destructive/5 bg-destructive/5"
+                  >
+                    Cancel
+                  </Button>
                 </div>
               </DialogContent>
             </Dialog>
