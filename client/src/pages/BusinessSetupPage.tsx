@@ -292,16 +292,16 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
-      <aside className="w-full max-w-[360px] border-r bg-card flex flex-col shadow-sm z-10 shrink-0">
-        <header className="p-4 border-b flex items-center gap-3">
+    <div className="flex h-screen bg-background overflow-hidden relative">
+      <aside className="w-full max-w-[360px] border-r bg-card flex flex-col shadow-sm z-20 shrink-0 relative">
+        <header className="p-4 border-b flex items-center gap-3 bg-card shrink-0">
           <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full" data-testid="button-back">
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-xl font-bold font-serif">Create Listing</h1>
         </header>
         
-        <div className="flex-1 overflow-y-auto p-4 space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 space-y-6 min-h-0">
           <div className="flex items-center gap-3 p-3 bg-primary/5 rounded-xl border border-primary/10">
             <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
               <Store className="h-5 w-5 text-primary" />
@@ -339,7 +339,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
           </div>
         </div>
 
-        <footer className="p-4 border-t bg-card mt-auto">
+        <footer className="p-4 border-t bg-card mt-auto shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-10">
           <Button 
             className="w-full justify-between group" 
             disabled={isSubmitting}
@@ -357,7 +357,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
         </footer>
       </aside>
       
-      <main className="flex-1 bg-muted/20 flex items-start justify-center p-4 lg:p-8 overflow-y-auto">
+      <main className="flex-1 bg-muted/20 flex items-start justify-center p-4 lg:p-8 overflow-y-auto min-h-0">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8 py-4">
           <div className="space-y-6">
             {renderStep()}
