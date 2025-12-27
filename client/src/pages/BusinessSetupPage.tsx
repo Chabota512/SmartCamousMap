@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Store, Image as ImageIcon, Layout, ArrowRight, Clock, Plus, MapPin, Moon, Bell, Settings, User, LogOut } from "lucide-react";
+import { ArrowLeft, Store, Image as ImageIcon, Layout, ArrowRight, Clock, Plus, MapPin, Moon, Bell, Settings, User, LogOut, ChevronDown, ChevronUp } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const [step, setStep] = useState(1);
   const [showLogoUrl, setShowLogoUrl] = useState(false);
   const [showCoverUrl, setShowCoverUrl] = useState(false);
+  const [showHours, setShowHours] = useState(false);
   const [hoursConfig, setHoursConfig] = useState<Record<string, { isOpen: boolean, start: string, end: string }>>({
     "Mon": { isOpen: true, start: "08:00", end: "17:00" },
     "Tue": { isOpen: true, start: "08:00", end: "17:00" },
@@ -213,60 +214,71 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 />
               </div>
               <div className="space-y-4">
-                <label className="text-sm font-semibold">Business Hours</label>
-                <div className="space-y-3 p-4 border rounded-2xl bg-muted/20">
-                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => (
-                    <div key={day} className="flex items-center gap-4 p-2 rounded-xl bg-background/50 border border-muted/20">
-                      <Button
-                        variant={hoursConfig[day].isOpen ? "default" : "outline"}
-                        size="sm"
-                        className={`h-8 w-14 p-0 rounded-lg text-[10px] font-bold uppercase transition-all ${
-                          hoursConfig[day].isOpen 
-                            ? "bg-green-600 hover:bg-green-700 border-none shadow-sm shadow-green-600/10" 
-                            : "text-muted-foreground border-muted/30"
-                        }`}
-                        onClick={() => setHoursConfig(prev => ({
-                          ...prev,
-                          [day]: { ...prev[day], isOpen: !prev[day].isOpen }
-                        }))}
-                      >
-                        {day}
-                      </Button>
-                      
-                      <div className={`flex-1 flex items-center gap-3 transition-opacity duration-300 ${hoursConfig[day].isOpen ? "opacity-100" : "opacity-30 pointer-events-none"}`}>
-                        <div className="flex-1 flex items-center gap-2">
-                          <Clock className="h-3 w-3 text-muted-foreground" />
-                          <input 
-                            type="time"
-                            className="h-8 flex-1 bg-transparent border-none text-[11px] font-medium focus:ring-0 outline-none p-0"
-                            value={hoursConfig[day].start}
-                            onChange={(e) => setHoursConfig(prev => ({
-                              ...prev,
-                              [day]: { ...prev[day], start: e.target.value }
-                            }))}
-                          />
-                        </div>
-                        <span className="text-muted-foreground/30 text-[10px]">to</span>
-                        <div className="flex-1 flex items-center gap-2">
-                          <Clock className="h-3 w-3 text-muted-foreground" />
-                          <input 
-                            type="time"
-                            className="h-8 flex-1 bg-transparent border-none text-[11px] font-medium focus:ring-0 outline-none p-0"
-                            value={hoursConfig[day].end}
-                            onChange={(e) => setHoursConfig(prev => ({
-                              ...prev,
-                              [day]: { ...prev[day], end: e.target.value }
-                            }))}
-                          />
-                        </div>
-                      </div>
-                      
-                      {!hoursConfig[day].isOpen && (
-                        <span className="text-[10px] font-bold uppercase text-muted-foreground/40 pr-2 italic">Closed</span>
-                      )}
-                    </div>
-                  ))}
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-semibold">Business Hours</label>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+                    onClick={() => setShowHours(!showHours)}
+                  >
+                    {showHours ? <><ChevronUp className="h-3 w-3 mr-1" /> Hide</> : <><ChevronDown className="h-3 w-3 mr-1" /> Show Setup</>}
+                  </Button>
                 </div>
+
+                {showHours && (
+                  <div className="space-y-3 p-4 border rounded-2xl bg-muted/20 animate-in fade-in slide-in-from-top-2 duration-300">
+                    {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => (
+                      <div key={day} className="flex items-center gap-4 p-2 rounded-xl bg-background/50 border border-muted/20">
+                        <Button
+                          variant={hoursConfig[day].isOpen ? "default" : "outline"}
+                          size="sm"
+                          className={`h-8 w-14 p-0 rounded-lg text-[10px] font-bold uppercase transition-all ${
+                            hoursConfig[day].isOpen 
+                              ? "bg-green-600 hover:bg-green-700 border-none shadow-sm shadow-green-600/10" 
+                              : "text-muted-foreground border-muted/30"
+                          }`}
+                          onClick={() => setHoursConfig(prev => ({
+                            ...prev,
+                            [day]: { ...prev[day], isOpen: !prev[day].isOpen }
+                          }))}
+                        >
+                          {day}
+                        </Button>
+                        
+                        <div className={`flex-1 flex items-center gap-3 transition-opacity duration-300 ${hoursConfig[day].isOpen ? "opacity-100" : "opacity-30 pointer-events-none"}`}>
+                          <div className="flex-1 flex items-center gap-2">
+                            <input 
+                              type="time"
+                              className="h-8 flex-1 bg-transparent border-none text-[11px] font-medium focus:ring-0 outline-none p-0"
+                              value={hoursConfig[day].start}
+                              onChange={(e) => setHoursConfig(prev => ({
+                                ...prev,
+                                [day]: { ...prev[day], start: e.target.value }
+                              }))}
+                            />
+                          </div>
+                          <span className="text-muted-foreground/30 text-[10px]">to</span>
+                          <div className="flex-1 flex items-center gap-2">
+                            <input 
+                              type="time"
+                              className="h-8 flex-1 bg-transparent border-none text-[11px] font-medium focus:ring-0 outline-none p-0"
+                              value={hoursConfig[day].end}
+                              onChange={(e) => setHoursConfig(prev => ({
+                                ...prev,
+                                [day]: { ...prev[day], end: e.target.value }
+                              }))}
+                            />
+                          </div>
+                        </div>
+                        
+                        {!hoursConfig[day].isOpen && (
+                          <span className="text-[10px] font-bold uppercase text-muted-foreground/40 pr-2 italic">Closed</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
               <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl">
                 <div className="space-y-0.5">
