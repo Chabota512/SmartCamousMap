@@ -457,15 +457,15 @@ function NavigationButtons({ step, setStep, isSubmitting, handleSubmit }: {
   handleSubmit: () => void 
 }) {
   return (
-    <div className="fixed bottom-[15vh] left-0 right-0 z-50 flex flex-col items-center pointer-events-none">
-      <div className="h-8 w-full" />
-      <div className="flex items-center gap-12 pointer-events-auto">
+    <div className="fixed bottom-[10vh] left-0 right-0 z-50 flex flex-col items-center pointer-events-none">
+      <div className="h-10 w-full" />
+      <div className="flex items-center gap-8 p-4 bg-background/60 backdrop-blur-xl rounded-2xl border border-white/20 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] pointer-events-auto ring-1 ring-black/5">
         <Button
           variant="outline"
           size="sm"
           onClick={() => setStep(prev => Math.max(1, prev - 1))}
           disabled={step === 1}
-          className="h-8 px-6 rounded-lg font-bold text-[10px] border-muted hover:bg-muted/50 transition-colors bg-background/50 backdrop-blur-sm"
+          className="h-8 px-6 rounded-xl font-bold text-[10px] border-muted hover:bg-muted/50 transition-all active:scale-95"
         >
           <ArrowLeft className="h-3 w-3 mr-2" />
           Back
@@ -481,7 +481,7 @@ function NavigationButtons({ step, setStep, isSubmitting, handleSubmit }: {
             }
           }}
           disabled={isSubmitting}
-          className="h-8 px-6 rounded-lg font-bold text-[10px] border-green-600/50 text-green-600 hover:bg-green-600/5 transition-colors bg-background/50 backdrop-blur-sm"
+          className="h-8 px-6 rounded-xl font-bold text-[10px] border-green-600/30 text-green-600 hover:bg-green-600/5 transition-all active:scale-95"
         >
           {step === 4 ? (isSubmitting ? "Saving..." : "Finish") : "Next"}
           {step < 4 && <ArrowRight className="h-3 w-3 ml-2" />}
