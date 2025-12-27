@@ -638,7 +638,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
               </Button>
             </div>
 
-            {/* <Dialog open={showConfirmLocation} onOpenChange={setShowConfirmLocation}>
+            <Dialog open={showConfirmLocation} onOpenChange={setShowConfirmLocation}>
               <DialogContent className="sm:max-w-[320px] p-4 rounded-2xl">
                 <DialogHeader className="space-y-1">
                   <DialogTitle className="flex items-center gap-2 text-sm">
@@ -702,7 +702,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                   </Button>
                 </div>
               </DialogContent>
-            </Dialog> */}
+            </Dialog>
           </div>
         );
       default:
