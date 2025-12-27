@@ -3,7 +3,14 @@ import { ArrowLeft, Store, Image as ImageIcon, Layout, ArrowRight, Clock, Plus }
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useLocation } from "wouter";
+
 export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     name: "",
@@ -253,6 +260,37 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
     }
   };
 
+  const handlePublish = async () => {
+    setIsSubmitting(true);
+    try {
+      // Basic validation
+      if (!formData.name) {
+        toast({ title: "Name required", description: "Please enter a business name", variant: "destructive" });
+        setStep(1);
+        return;
+      }
+
+      await apiRequest("POST", "/api/businesses", {
+        ...formData,
+        category: "General", // Default for now
+        status: "live",
+      });
+
+      toast({ title: "Success!", description: "Your business is now live on campus." });
+      queryClient.invalidateQueries({ queryKey: ["/api/businesses"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/my-business"] });
+      setLocation("/profile"); // Redirect to profile where "My Business" is
+    } catch (error: any) {
+      toast({ 
+        title: "Publication failed", 
+        description: error.message || "There was an error publishing your business.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="flex h-screen bg-background overflow-hidden">
       <aside className="w-full max-w-[360px] border-r bg-card flex flex-col shadow-sm z-10">
@@ -304,9 +342,16 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
         <footer className="p-4 border-t bg-card mt-auto">
           <Button 
             className="w-full justify-between group" 
-            onClick={() => setStep(s => Math.min(s + 1, 4))}
+            disabled={isSubmitting}
+            onClick={() => {
+              if (step === 4) {
+                handlePublish();
+              } else {
+                setStep(s => Math.min(s + 1, 4));
+              }
+            }}
           >
-            {step === 4 ? 'Publish Listing' : 'Next Step'}
+            {isSubmitting ? 'Publishing...' : step === 4 ? 'Publish Listing' : 'Next Step'}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Button>
         </footer>
