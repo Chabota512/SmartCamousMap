@@ -910,6 +910,12 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                         {formData.description ||
                           "Your business description will appear here. Tell customers what you offer."}
                       </p>
+                      {formData.location && (
+                        <div className="flex items-center gap-1.5 mt-2 text-[10px] text-muted-foreground font-medium">
+                          <MapPin className="h-3 w-3 text-green-600/70" />
+                          <span className="truncate">{formData.location}</span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="space-y-4 pt-2">
