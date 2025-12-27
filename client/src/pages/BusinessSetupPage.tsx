@@ -38,6 +38,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const mapRef = useRef<CampusMapHandle>(null);
   const [step, setStep] = useState(1);
   const [mapCenter, setMapCenter] = useState<[number, number]>([-12.8227, 28.2325]);
   const [showLogoUrl, setShowLogoUrl] = useState(false);
