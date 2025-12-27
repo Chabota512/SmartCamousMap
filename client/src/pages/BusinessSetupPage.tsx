@@ -292,10 +292,65 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden relative">
-      <div className="flex w-full h-full overflow-y-auto">
-        <div className="w-16 hover:w-[320px] bg-background flex flex-col shrink-0 relative p-4 space-y-8 transition-all duration-500 ease-in-out border-none group/nav-container overflow-hidden">
-          <div className="space-y-1 group/nav">
+    <div className="flex flex-col h-screen bg-background overflow-hidden">
+      {/* Top Navigation Bar */}
+      <header className="h-14 border-b flex items-center justify-between px-4 shrink-0">
+        <div className="flex items-center gap-2">
+          <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center">
+            <MapPin className="h-5 w-5 text-primary-foreground" />
+          </div>
+          <div>
+            <h1 className="text-sm font-bold leading-none">CampusMap</h1>
+            <p className="text-[10px] text-muted-foreground">CBU Navigator</p>
+          </div>
+        </div>
+        
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+              <Moon className="h-4 w-4" />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full relative">
+              <Bell className="h-4 w-4" />
+              <span className="absolute top-2 right-2 h-1.5 w-1.5 bg-red-500 rounded-full border border-background"></span>
+            </Button>
+            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+              <Settings className="h-4 w-4" />
+            </Button>
+          </div>
+          
+          <div className="flex items-center gap-2 pl-4 border-l">
+            <div className="flex items-center gap-2 bg-muted/50 px-2 py-1 rounded-full border">
+              <div className="h-5 w-5 rounded-full bg-primary/20 flex items-center justify-center">
+                <User className="h-3 w-3" />
+              </div>
+              <span className="text-xs font-medium">Chabota</span>
+              <Badge variant="secondary" className="bg-yellow-400/20 text-yellow-700 border-yellow-400/30 hover:bg-yellow-400/20 text-[10px] h-4 px-1.5 font-bold uppercase tracking-wider">Business</span>
+            </div>
+            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mini Sub-header */}
+      <div className="h-12 border-b flex items-center px-4 gap-4 shrink-0 bg-background/50 backdrop-blur-sm sticky top-0 z-50">
+        <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full h-8 w-8" data-testid="button-back">
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <div className="h-8 w-8 bg-green-500/10 rounded-lg flex items-center justify-center">
+          <Store className="h-4 w-4 text-green-600" />
+        </div>
+        <div>
+          <h2 className="text-xs font-bold leading-none">Set Up Your Business</h2>
+          <p className="text-[10px] text-muted-foreground">Join the campus marketplace</p>
+        </div>
+      </div>
+
+      <div className="flex flex-1 overflow-hidden relative">
+        <div className="w-16 hover:w-64 bg-background flex flex-col shrink-0 relative py-8 px-4 transition-all duration-500 ease-in-out border-none group/nav-container overflow-hidden z-40">
+          <div className="space-y-6">
             {[
               { id: 1, label: "Identity & Branding" },
               { id: 2, label: "Business Info" },
@@ -304,119 +359,119 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             ].map((s) => (
               <div 
                 key={s.id}
-                className={`flex items-center gap-2 p-2 text-[11px] font-bold cursor-pointer transition-all duration-500 rounded-lg overflow-hidden w-full ${
+                className={`flex items-center gap-4 cursor-pointer transition-all duration-500 group/item ${
                   step === s.id 
-                    ? 'bg-primary/5 opacity-100' 
-                    : 'opacity-40 hover:bg-muted/50'
+                    ? 'opacity-100' 
+                    : 'opacity-30 hover:opacity-100'
                 }`}
                 onClick={() => setStep(s.id)}
               >
-                <div className={`h-5 w-5 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold ${step === s.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{s.id}</div>
-                <span className={`whitespace-nowrap transition-all duration-500 ${step === s.id ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 group-hover/nav-container:opacity-100 group-hover/nav-container:translate-x-0'}`}>{s.label}</span>
+                <div className={`h-8 w-8 shrink-0 rounded-xl flex items-center justify-center text-xs font-bold transition-all duration-500 ${
+                  step === s.id 
+                    ? 'bg-green-600 text-white shadow-lg shadow-green-600/20 scale-110' 
+                    : 'bg-muted text-muted-foreground group-hover/item:bg-muted-foreground/10'
+                }`}>
+                  {s.id}
+                </div>
+                <span className={`text-xs font-bold whitespace-nowrap transition-all duration-500 ${
+                  step === s.id 
+                    ? 'opacity-100 translate-x-0' 
+                    : 'opacity-0 -translate-x-4 group-hover/nav-container:opacity-100 group-hover/nav-container:translate-x-0'
+                }`}>
+                  {s.label}
+                </span>
               </div>
             ))}
           </div>
         </div>
         
-        <main className="flex-1 bg-background flex items-start justify-center p-8 pt-12 min-h-screen">
-          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-12">
+        <main className="flex-1 bg-background flex items-start justify-center p-8 pt-12 overflow-y-auto">
+          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-12">
             <div className="space-y-8">
-              <div className="pb-4 border-b">
-                <div className="flex items-center gap-3">
-                  <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full h-8 w-8" data-testid="button-back">
-                    <ArrowLeft className="h-4 w-4" />
-                  </Button>
-                  <div className="flex items-center gap-3 flex-1">
-                    <div className="flex items-center justify-center">
-                      <Store className="h-4 w-4 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold">Set Up Your Business</p>
-                      <p className="text-[10px] text-muted-foreground">Join the campus marketplace</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
               {renderStep()}
 
-              <div className="space-y-4 pt-8 border-t">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Preview</p>
-                <div className="p-8 bg-muted/20 rounded-2xl border border-dashed border-muted flex flex-col items-center justify-center text-center">
+              <div className="space-y-4 pt-12 border-t">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground/60">Help & Tips</p>
+                <div className="p-8 bg-muted/20 rounded-2xl border border-dashed border-muted/50 flex flex-col items-center justify-center text-center">
                   <Layout className="h-8 w-8 text-muted-foreground/40 mb-3" />
-                  <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">Your listing will appear here as you add details. This helps you visualize how students will see your business.</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
+                    Keep your business name concise and upload a clear logo. This helps students identify your brand quickly on the map.
+                  </p>
                 </div>
               </div>
             </div>
 
-            <div className="hidden lg:block">
-              <div className="sticky top-8 space-y-4">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground/60">Live Preview</p>
-                <Card className="overflow-hidden shadow-2xl border-none ring-1 ring-black/5 bg-background scale-[0.95] origin-top">
-                  <div className="relative aspect-video bg-muted flex items-center justify-center group overflow-hidden">
+            <div className="hidden lg:block relative">
+              <div className="sticky top-0 space-y-6 py-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Live Preview</p>
+                  <div className="flex gap-1">
+                    <div className="h-1.5 w-1.5 rounded-full bg-green-500"></div>
+                    <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
+                    <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
+                  </div>
+                </div>
+                
+                <Card className="overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border-none ring-1 ring-black/5 bg-background transition-all duration-500">
+                  <div className="relative aspect-video bg-muted/30 flex items-center justify-center group overflow-hidden">
                     {formData.coverImage ? (
                       <img src={formData.coverImage} className="w-full h-full object-cover" alt="Cover" />
                     ) : (
-                      <ImageIcon className="h-12 w-12 text-muted-foreground/30" />
+                      <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
+                        <ImageIcon className="h-12 w-12" />
+                        <span className="text-[10px] font-bold uppercase tracking-tighter">Cover Image</span>
+                      </div>
                     )}
                     {formData.logo && (
-                      <div className="absolute bottom-4 left-4 h-16 w-16 rounded-xl border-4 border-background bg-background shadow-lg overflow-hidden">
+                      <div className="absolute bottom-4 left-4 h-16 w-16 rounded-xl border-4 border-background bg-background shadow-xl overflow-hidden">
                         <img src={formData.logo} className="w-full h-full object-cover" alt="Logo" />
                       </div>
                     )}
                   </div>
                   <div className="p-6 space-y-4">
                     <div className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-2xl font-bold truncate">
+                      <div className="flex items-center justify-between gap-4">
+                        <h3 className="text-xl font-bold truncate leading-tight">
                           {formData.name || "Business Name"}
                         </h3>
-                        {formData.isOpen ? (
-                          <div className="px-2 py-0.5 bg-green-500/10 text-green-600 text-[10px] font-bold rounded uppercase tracking-wider">Open</div>
-                        ) : (
-                          <div className="px-2 py-0.5 bg-red-500/10 text-red-600 text-[10px] font-bold rounded uppercase tracking-wider">Closed</div>
-                        )}
+                        <Badge variant="secondary" className="bg-green-500/10 text-green-600 border-none text-[9px] h-5 px-2 font-bold uppercase tracking-wider shrink-0">
+                          {formData.isOpen ? "Open" : "Closed"}
+                        </Badge>
                       </div>
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {formData.description || "Business description will appear here..."}
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                        {formData.description || "Your business description will appear here. Tell students what you offer."}
                       </p>
                     </div>
                     
-                    {formData.hours && (
-                      <div className="flex items-center gap-2 text-sm">
-                        <Clock className="h-4 w-4 text-primary" />
-                        <span>{formData.hours}</span>
-                      </div>
-                    )}
-
-                    <div className="space-y-3 pt-2">
-                      <p className="text-xs font-bold uppercase text-muted-foreground tracking-widest">Featured Products</p>
-                      <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-4 pt-2">
+                      <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">Featured Products</p>
+                      <div className="grid grid-cols-2 gap-3">
                         {formData.products.length > 0 ? (
                           formData.products.slice(0, 2).map((p: any) => (
-                            <div key={p.id} className="p-2 bg-muted/50 rounded-lg border border-primary/5">
-                              <p className="text-[11px] font-bold truncate">{p.name || "Product Name"}</p>
-                              <p className="text-[10px] text-primary font-medium">{p.price ? `K${p.price}` : "Free/Ask"}</p>
+                            <div key={p.id} className="p-3 bg-muted/30 rounded-xl border border-primary/5 hover:bg-muted/50 transition-colors">
+                              <p className="text-[11px] font-bold truncate mb-1">{p.name || "Product Name"}</p>
+                              <p className="text-[10px] text-green-600 font-bold">{p.price ? `K${p.price}` : "Free/Ask"}</p>
                             </div>
                           ))
                         ) : (
                           <>
-                            <div className="h-12 bg-muted rounded-lg animate-pulse"></div>
-                            <div className="h-12 bg-muted rounded-lg animate-pulse"></div>
+                            <div className="h-16 bg-muted/50 rounded-xl animate-pulse border border-dashed border-muted"></div>
+                            <div className="h-16 bg-muted/50 rounded-xl animate-pulse border border-dashed border-muted"></div>
                           </>
                         )}
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t flex items-center justify-between">
-                      <div className="flex gap-3">
-                        <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                    <div className="pt-6 border-t flex items-center justify-between">
+                      <div className="flex gap-2">
+                        <div className="h-8 w-8 rounded-lg bg-green-500/10 flex items-center justify-center text-green-600">
                           <Store className="h-4 w-4" />
                         </div>
-                        <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
-                          <ImageIcon className="h-4 w-4" />
+                        <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center text-muted-foreground/40">
+                          <MapPin className="h-4 w-4" />
                         </div>
                       </div>
-                      <div className="px-3 py-1 bg-muted rounded-full text-[10px] font-medium">Just updated</div>
+                      <div className="px-3 py-1.5 bg-muted/50 rounded-full text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60">Updated just now</div>
                     </div>
                   </div>
                 </Card>
