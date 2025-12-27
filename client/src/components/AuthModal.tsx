@@ -186,6 +186,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                           data-testid="input-firstname"
                           autoComplete="off"
                           {...field}
+                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -205,6 +206,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                           data-testid="input-lastname"
                           autoComplete="off"
                           {...field}
+                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
