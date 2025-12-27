@@ -945,13 +945,18 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                         <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
                           Location
                         </p>
-                        <div className="p-3 bg-green-500/5 rounded-xl border border-green-600/10 flex items-center gap-3">
-                          <div className="h-8 w-8 rounded-lg bg-green-500/10 flex items-center justify-center text-green-600 shrink-0">
-                            <MapPin className="h-4 w-4" />
-                          </div>
-                          <p className="text-[11px] font-medium leading-tight line-clamp-2">
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-xs font-bold leading-tight line-clamp-2">
                             {formData.location}
                           </p>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-7 px-3 text-[10px] font-bold rounded-lg border-green-600/20 text-green-600 hover:bg-green-600/5 shrink-0"
+                            onClick={() => setStep(5)}
+                          >
+                            See on Map
+                          </Button>
                         </div>
                       </div>
                     )}
