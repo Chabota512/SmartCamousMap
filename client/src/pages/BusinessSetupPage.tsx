@@ -292,7 +292,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                   size="sm"
                   onClick={() => updateField("isOpen", !formData.isOpen)}
                 >
-                  {formData.isOpen ? "Open" : "Closed"}
+                  {formData.isOpen ? "Close Shop" : "Open Shop"}
                 </Button>
               </div>
             </div>
