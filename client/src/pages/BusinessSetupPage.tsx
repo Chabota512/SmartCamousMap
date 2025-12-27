@@ -295,12 +295,11 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
     <div className="flex h-screen bg-background overflow-hidden relative">
       <div className="flex w-full h-full overflow-y-auto">
         <aside className="w-full max-w-[360px] border-r bg-card flex flex-col shadow-sm z-20 shrink-0 relative min-h-screen">
-          <header className="p-4 border-b flex items-center gap-3 bg-card shrink-0">
+          <div className="p-4 border-b flex items-center bg-card shrink-0">
             <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full" data-testid="button-back">
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <h1 className="text-xl font-bold font-serif">Create Listing</h1>
-          </header>
+          </div>
           
           <div className="flex-1 p-4 space-y-6">
             <div className="flex items-center gap-3 p-3 bg-primary/5 rounded-xl border border-primary/10">
