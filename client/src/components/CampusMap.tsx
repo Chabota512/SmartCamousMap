@@ -147,6 +147,73 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         fadeDuration: 300, // Smooth transitions
       });
 
+      // Long press detection variables
+      let pressTimer: ReturnType<typeof setTimeout>;
+      const longPressDuration = 500; // ms
+
+      const handleLongPress = (lngLat: mapboxgl.LngLat) => {
+        const coordinates: [number, number] = [lngLat.lat, lngLat.lng];
+        
+        // Add a temporary marker at the long-pressed location
+        if (tempMarker.current) {
+          tempMarker.current.remove();
+        }
+
+        const el = document.createElement('div');
+        el.className = 'temp-location-marker';
+        el.style.width = '32px';
+        el.style.height = '32px';
+        el.style.borderRadius = '50%';
+        el.style.backgroundColor = '#ef4444'; // Red for visibility
+        el.style.border = '3px solid white';
+        el.style.boxShadow = '0 3px 8px rgba(0,0,0,0.35)';
+        el.style.display = 'flex';
+        el.style.alignItems = 'center';
+        el.style.justifyContent = 'center';
+        
+        const pin = document.createElement('div');
+        pin.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+        el.appendChild(pin);
+
+        tempMarker.current = new mapboxgl.Marker({ element: el })
+          .setLngLat([lngLat.lng, lngLat.lat])
+          .addTo(map.current!);
+
+        if (clickCallbackRef.current) {
+          clickCallbackRef.current(coordinates);
+          clickCallbackRef.current = null;
+          setIsPinPickerActive(false);
+        } else if (onMapClick) {
+          onMapClick(coordinates);
+        }
+      };
+
+      map.current.on('mousedown', (e) => {
+        pressTimer = setTimeout(() => handleLongPress(e.lngLat), longPressDuration);
+      });
+
+      map.current.on('mouseup', () => {
+        clearTimeout(pressTimer);
+      });
+
+      map.current.on('touchstart', (e) => {
+        if (e.points.length === 1) {
+          pressTimer = setTimeout(() => handleLongPress(e.lngLat), longPressDuration);
+        }
+      });
+
+      map.current.on('touchend', () => {
+        clearTimeout(pressTimer);
+      });
+
+      map.current.on('mousemove', () => {
+        clearTimeout(pressTimer);
+      });
+
+      map.current.on('touchmove', () => {
+        clearTimeout(pressTimer);
+      });
+
       // Handle map clicks for admin mode
       map.current.on('click', (e) => {
         const coordinates: [number, number] = [e.lngLat.lat, e.lngLat.lng];
