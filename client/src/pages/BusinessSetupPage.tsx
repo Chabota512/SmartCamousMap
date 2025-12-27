@@ -1,5 +1,21 @@
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Store, Image as ImageIcon, Layout, ArrowRight, Clock, Plus, MapPin, Moon, Bell, Settings, User, LogOut, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  ArrowLeft,
+  Store,
+  Image as ImageIcon,
+  Layout,
+  ArrowRight,
+  Clock,
+  Plus,
+  MapPin,
+  Moon,
+  Bell,
+  Settings,
+  User,
+  LogOut,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,14 +32,16 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const [showLogoUrl, setShowLogoUrl] = useState(false);
   const [showCoverUrl, setShowCoverUrl] = useState(false);
   const [showHours, setShowHours] = useState(false);
-  const [hoursConfig, setHoursConfig] = useState<Record<string, { isOpen: boolean, start: string, end: string }>>({
-    "Mon": { isOpen: true, start: "08:00", end: "17:00" },
-    "Tue": { isOpen: true, start: "08:00", end: "17:00" },
-    "Wed": { isOpen: true, start: "08:00", end: "17:00" },
-    "Thu": { isOpen: true, start: "08:00", end: "17:00" },
-    "Fri": { isOpen: true, start: "08:00", end: "17:00" },
-    "Sat": { isOpen: false, start: "08:00", end: "17:00" },
-    "Sun": { isOpen: false, start: "08:00", end: "17:00" },
+  const [hoursConfig, setHoursConfig] = useState<
+    Record<string, { isOpen: boolean; start: string; end: string }>
+  >({
+    Mon: { isOpen: true, start: "08:00", end: "17:00" },
+    Tue: { isOpen: true, start: "08:00", end: "17:00" },
+    Wed: { isOpen: true, start: "08:00", end: "17:00" },
+    Thu: { isOpen: true, start: "08:00", end: "17:00" },
+    Fri: { isOpen: true, start: "08:00", end: "17:00" },
+    Sat: { isOpen: false, start: "08:00", end: "17:00" },
+    Sun: { isOpen: false, start: "08:00", end: "17:00" },
   });
   const [formData, setFormData] = useState({
     name: "",
@@ -40,15 +58,18 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   });
 
   const updateField = (field: string, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   useEffect(() => {
     const activeDays = Object.entries(hoursConfig)
       .filter(([_, config]) => config.isOpen)
       .map(([day, config]) => `${day}: ${config.start}-${config.end}`);
-    
-    updateField("hours", activeDays.length > 0 ? activeDays.join(" | ") : "Closed");
+
+    updateField(
+      "hours",
+      activeDays.length > 0 ? activeDays.join(" | ") : "Closed",
+    );
   }, [hoursConfig]);
 
   const renderStep = () => {
@@ -58,13 +79,15 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
           <div className="space-y-6">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Identity & Branding</h2>
-              <p className="text-muted-foreground">Set up how your business looks on campus.</p>
+              <p className="text-muted-foreground">
+                Set up how your business looks on campus.
+              </p>
             </div>
             <div className="space-y-4">
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Business Name</label>
-                <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
+                <input
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                   value={formData.name}
                   onChange={(e) => updateField("name", e.target.value)}
                   placeholder="e.g. Copperbelt Cakes"
@@ -90,11 +113,13 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                         }
                       }}
                     />
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
+                    <Button
+                      variant="outline"
+                      size="sm"
                       className="rounded-lg h-9 px-4 gap-2"
-                      onClick={() => document.getElementById("logo-upload")?.click()}
+                      onClick={() =>
+                        document.getElementById("logo-upload")?.click()
+                      }
                     >
                       <ImageIcon className="h-4 w-4" />
                       Upload Logo
@@ -105,7 +130,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                       </span>
                     )}
                   </div>
-                  
+
                   <div className="flex flex-col gap-2">
                     <Button
                       variant="ghost"
@@ -115,11 +140,13 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                     >
                       {showLogoUrl ? "Hide URL Option" : "or use URL"}
                     </Button>
-                    
+
                     {showLogoUrl && (
-                      <input 
-                        className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all animate-in fade-in slide-in-from-top-2 duration-300" 
-                        value={formData.logo.startsWith("http") ? formData.logo : ""}
+                      <input
+                        className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all animate-in fade-in slide-in-from-top-2 duration-300"
+                        value={
+                          formData.logo.startsWith("http") ? formData.logo : ""
+                        }
                         onChange={(e) => updateField("logo", e.target.value)}
                         placeholder="https://example.com/logo.png"
                       />
@@ -147,22 +174,25 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                         }
                       }}
                     />
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
+                    <Button
+                      variant="outline"
+                      size="sm"
                       className="rounded-lg h-9 px-4 gap-2"
-                      onClick={() => document.getElementById("cover-upload")?.click()}
+                      onClick={() =>
+                        document.getElementById("cover-upload")?.click()
+                      }
                     >
                       <ImageIcon className="h-4 w-4" />
                       Upload Cover
                     </Button>
-                    {formData.coverImage && !formData.coverImage.startsWith("http") && (
-                      <span className="text-xs font-medium text-green-600 bg-green-500/10 px-2 py-1 rounded-md">
-                        Image selected
-                      </span>
-                    )}
+                    {formData.coverImage &&
+                      !formData.coverImage.startsWith("http") && (
+                        <span className="text-xs font-medium text-green-600 bg-green-500/10 px-2 py-1 rounded-md">
+                          Image selected
+                        </span>
+                      )}
                   </div>
-                  
+
                   <div className="flex flex-col gap-2">
                     <Button
                       variant="ghost"
@@ -172,12 +202,18 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                     >
                       {showCoverUrl ? "Hide URL Option" : "or use URL"}
                     </Button>
-                    
+
                     {showCoverUrl && (
-                      <input 
-                        className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all animate-in fade-in slide-in-from-top-2 duration-300" 
-                        value={formData.coverImage.startsWith("http") ? formData.coverImage : ""}
-                        onChange={(e) => updateField("coverImage", e.target.value)}
+                      <input
+                        className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all animate-in fade-in slide-in-from-top-2 duration-300"
+                        value={
+                          formData.coverImage.startsWith("http")
+                            ? formData.coverImage
+                            : ""
+                        }
+                        onChange={(e) =>
+                          updateField("coverImage", e.target.value)
+                        }
                         placeholder="https://example.com/cover.png"
                       />
                     )}
@@ -192,102 +228,148 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
           <div className="space-y-6">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Business Information</h2>
-              <p className="text-muted-foreground">Tell students what your business is about.</p>
+              <p className="text-muted-foreground">
+                Tell students what your business is about.
+              </p>
             </div>
             <div className="space-y-4">
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Short Tagline</label>
-                <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
+                <input
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                   value={formData.description}
                   onChange={(e) => updateField("description", e.target.value)}
                   placeholder="One sentence about your business"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-semibold">Extended Description</label>
-                <textarea 
-                  className="min-h-[120px] w-full bg-background border rounded-lg p-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none" 
+                <label className="text-sm font-semibold">
+                  Extended Description
+                </label>
+                <textarea
+                  className="min-h-[120px] w-full bg-background border rounded-lg p-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none"
                   value={formData.extendedDescription}
-                  onChange={(e) => updateField("extendedDescription", e.target.value)}
+                  onChange={(e) =>
+                    updateField("extendedDescription", e.target.value)
+                  }
                   placeholder="Detailed information about your services, history, etc."
                 />
               </div>
               <div className="space-y-4">
-                <div 
+                <div
                   className="flex items-center justify-between cursor-pointer group/hours hover:bg-muted/30 p-2 -m-2 rounded-xl transition-colors"
                   onClick={() => setShowHours(!showHours)}
                 >
-                  <label className="text-sm font-semibold cursor-pointer">Business Hours</label>
+                  <label className="text-sm font-semibold cursor-pointer">
+                    Business Hours
+                  </label>
                   <Button
                     variant="ghost"
                     size="sm"
                     className="h-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover/hours:text-foreground pointer-events-none"
                   >
-                    {showHours ? <><ChevronUp className="h-3 w-3 mr-1" /> Hide</> : <><ChevronDown className="h-3 w-3 mr-1" /> Show Setup</>}
+                    {showHours ? (
+                      <>
+                        <ChevronUp className="h-3 w-3 mr-1" /> Hide
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="h-3 w-3 mr-1" /> Show Setup
+                      </>
+                    )}
                   </Button>
                 </div>
 
                 {showHours && (
                   <div className="space-y-3 p-4 border rounded-2xl bg-muted/20 animate-in fade-in slide-in-from-top-2 duration-300">
-                    {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => (
-                      <div key={day} className="flex items-center gap-4 p-2 rounded-xl bg-background/50 border border-muted/20">
-                        <Button
-                          variant={hoursConfig[day].isOpen ? "default" : "outline"}
-                          size="sm"
-                          className={`h-8 w-14 p-0 rounded-lg text-[10px] font-bold uppercase transition-all ${
-                            hoursConfig[day].isOpen 
-                              ? "bg-green-600 hover:bg-green-700 border-none shadow-sm shadow-green-600/10" 
-                              : "text-muted-foreground border-muted/30"
-                          }`}
-                          onClick={() => setHoursConfig(prev => ({
-                            ...prev,
-                            [day]: { ...prev[day], isOpen: !prev[day].isOpen }
-                          }))}
+                    {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
+                      (day) => (
+                        <div
+                          key={day}
+                          className="flex items-center gap-4 p-2 rounded-xl bg-background/50 border border-muted/20"
                         >
-                          {day}
-                        </Button>
-                        
-                        <div className={`flex-1 flex items-center gap-3 transition-opacity duration-300 ${hoursConfig[day].isOpen ? "opacity-100" : "opacity-30 pointer-events-none"}`}>
-                          <div className="flex-1 flex items-center gap-2">
-                            <input 
-                              type="time"
-                              className="h-8 w-full bg-background border border-muted/50 rounded px-2 text-[10px] font-medium focus:ring-1 focus:ring-primary/20 outline-none"
-                              value={hoursConfig[day].start}
-                              onChange={(e) => setHoursConfig(prev => ({
+                          <Button
+                            variant={
+                              hoursConfig[day].isOpen ? "default" : "outline"
+                            }
+                            size="sm"
+                            className={`h-8 w-14 p-0 rounded-lg text-[10px] font-bold uppercase transition-all ${
+                              hoursConfig[day].isOpen
+                                ? "bg-green-600 hover:bg-green-700 border-none shadow-sm shadow-green-600/10"
+                                : "text-muted-foreground border-muted/30"
+                            }`}
+                            onClick={() =>
+                              setHoursConfig((prev) => ({
                                 ...prev,
-                                [day]: { ...prev[day], start: e.target.value }
-                              }))}
-                            />
+                                [day]: {
+                                  ...prev[day],
+                                  isOpen: !prev[day].isOpen,
+                                },
+                              }))
+                            }
+                          >
+                            {day}
+                          </Button>
+
+                          <div
+                            className={`flex-1 flex items-center gap-3 transition-opacity duration-300 ${hoursConfig[day].isOpen ? "opacity-100" : "opacity-30 pointer-events-none"}`}
+                          >
+                            <div className="flex-1 flex items-center gap-2">
+                              <input
+                                type="time"
+                                className="h-8 w-full bg-background border border-muted/50 rounded px-2 text-[10px] font-medium focus:ring-1 focus:ring-primary/20 outline-none"
+                                value={hoursConfig[day].start}
+                                onChange={(e) =>
+                                  setHoursConfig((prev) => ({
+                                    ...prev,
+                                    [day]: {
+                                      ...prev[day],
+                                      start: e.target.value,
+                                    },
+                                  }))
+                                }
+                              />
+                            </div>
+                            <span className="text-muted-foreground/30 text-[10px] shrink-0">
+                              to
+                            </span>
+                            <div className="flex-1 flex items-center gap-2">
+                              <input
+                                type="time"
+                                className="h-8 w-full bg-background border border-muted/50 rounded px-2 text-[10px] font-medium focus:ring-1 focus:ring-primary/20 outline-none"
+                                value={hoursConfig[day].end}
+                                onChange={(e) =>
+                                  setHoursConfig((prev) => ({
+                                    ...prev,
+                                    [day]: {
+                                      ...prev[day],
+                                      end: e.target.value,
+                                    },
+                                  }))
+                                }
+                              />
+                            </div>
                           </div>
-                          <span className="text-muted-foreground/30 text-[10px] shrink-0">to</span>
-                          <div className="flex-1 flex items-center gap-2">
-                            <input 
-                              type="time"
-                              className="h-8 w-full bg-background border border-muted/50 rounded px-2 text-[10px] font-medium focus:ring-1 focus:ring-primary/20 outline-none"
-                              value={hoursConfig[day].end}
-                              onChange={(e) => setHoursConfig(prev => ({
-                                ...prev,
-                                [day]: { ...prev[day], end: e.target.value }
-                              }))}
-                            />
-                          </div>
+
+                          {!hoursConfig[day].isOpen && (
+                            <span className="text-[10px] font-bold uppercase text-muted-foreground/40 pr-2 italic">
+                              Closed
+                            </span>
+                          )}
                         </div>
-                        
-                        {!hoursConfig[day].isOpen && (
-                          <span className="text-[10px] font-bold uppercase text-muted-foreground/40 pr-2 italic">Closed</span>
-                        )}
-                      </div>
-                    ))}
+                      ),
+                    )}
                   </div>
                 )}
               </div>
               <div className="flex items-center justify-between p-3 px-4 bg-muted/30 rounded-lg border border-muted/20">
                 <div className="space-y-0.5">
                   <p className="text-xs font-bold">Currently Open</p>
-                  <p className="text-[10px] text-muted-foreground">Toggle status</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    Toggle status
+                  </p>
                 </div>
-                <Button 
+                <Button
                   variant={formData.isOpen ? "default" : "outline"}
                   size="sm"
                   className="h-7 px-3 text-[10px] font-bold uppercase tracking-wider"
@@ -304,27 +386,31 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
           <div className="space-y-6">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Products & Services</h2>
-              <p className="text-muted-foreground">Add multiple products or services you offer.</p>
+              <p className="text-muted-foreground">
+                Add multiple products or services you offer.
+              </p>
             </div>
-            
+
             <div className="space-y-4">
               {formData.products.map((p, i) => (
                 <Card key={p.id} className="p-4 space-y-4 relative group">
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     className="absolute top-2 right-2 h-8 w-8 text-destructive"
                     onClick={() => {
-                      const newProducts = formData.products.filter((_, idx) => idx !== i);
+                      const newProducts = formData.products.filter(
+                        (_, idx) => idx !== i,
+                      );
                       updateField("products", newProducts);
                     }}
                   >
                     <Plus className="h-4 w-4 rotate-45" />
                   </Button>
-                  
+
                   <div className="grid gap-3">
-                    <input 
-                      className="h-10 w-full bg-background border rounded-lg px-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none" 
+                    <input
+                      className="h-10 w-full bg-background border rounded-lg px-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
                       placeholder="Product/Service Name"
                       value={p.name}
                       onChange={(e) => {
@@ -334,8 +420,8 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                       }}
                     />
                     <div className="flex gap-2">
-                      <input 
-                        className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none" 
+                      <input
+                        className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                         placeholder="Price (Optional)"
                         value={p.price}
                         onChange={(e) => {
@@ -344,8 +430,8 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                           updateField("products", newProducts);
                         }}
                       />
-                      <input 
-                        className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none" 
+                      <input
+                        className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                         placeholder="Category"
                         value={p.category}
                         onChange={(e) => {
@@ -355,8 +441,8 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                         }}
                       />
                     </div>
-                    <textarea 
-                      className="min-h-[80px] w-full bg-background border rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none resize-none" 
+                    <textarea
+                      className="min-h-[80px] w-full bg-background border rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none resize-none"
                       placeholder="Brief description"
                       value={p.description}
                       onChange={(e) => {
@@ -369,10 +455,20 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 </Card>
               ))}
 
-              <Button variant="outline" className="w-full border-dashed h-12" onClick={() => {
-                const newProduct = { id: Math.random().toString(), name: "", price: "", description: "", category: "" };
-                updateField("products", [...formData.products, newProduct]);
-              }}>
+              <Button
+                variant="outline"
+                className="w-full border-dashed h-12"
+                onClick={() => {
+                  const newProduct = {
+                    id: Math.random().toString(),
+                    name: "",
+                    price: "",
+                    description: "",
+                    category: "",
+                  };
+                  updateField("products", [...formData.products, newProduct]);
+                }}
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Add Product or Service
               </Button>
@@ -384,7 +480,9 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
           <div className="space-y-6">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Contact & Location</h2>
-              <p className="text-muted-foreground">Help students reach you and find your spot.</p>
+              <p className="text-muted-foreground">
+                Help students reach you and find your spot.
+              </p>
             </div>
             <div className="space-y-4">
               <div className="space-y-2">
@@ -393,8 +491,8 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                   <div className="h-12 w-12 bg-muted rounded-lg flex items-center justify-center">
                     <span className="text-xs font-bold">+260</span>
                   </div>
-                  <input 
-                    className="h-12 flex-1 bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
+                  <input
+                    className="h-12 flex-1 bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                     value={formData.whatsapp}
                     onChange={(e) => updateField("whatsapp", e.target.value)}
                     placeholder="97..."
@@ -403,31 +501,39 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Phone Number</label>
-                <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
+                <input
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                   value={formData.phone}
                   onChange={(e) => updateField("phone", e.target.value)}
                   placeholder="e.g. 097..."
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-semibold">Physical Location</label>
-                <input 
-                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
+                <label className="text-sm font-semibold">
+                  Physical Location
+                </label>
+                <input
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                   value={formData.location}
                   onChange={(e) => updateField("location", e.target.value)}
                   placeholder="e.g. Near Graduation Square, Riverside Campus"
                 />
               </div>
-              
+
               <div className="pt-4 space-y-4">
-                <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Visibility & Platform Control</p>
+                <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                  Visibility & Platform Control
+                </p>
                 <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl">
                   <div className="space-y-0.5">
                     <p className="text-sm font-semibold">Public Visibility</p>
-                    <p className="text-xs text-muted-foreground">Is this listing published?</p>
+                    <p className="text-xs text-muted-foreground">
+                      Is this listing published?
+                    </p>
                   </div>
-                  <Button variant="outline" size="sm">Published</Button>
+                  <Button variant="outline" size="sm">
+                    Published
+                  </Button>
                 </div>
               </div>
             </div>
@@ -441,9 +547,9 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const getStepTips = () => {
     switch (step) {
       case 1:
-        return "Keep your business name concise and upload a clear logo. This helps students identify your brand quickly in this application.";
+        return "Keep your business name concise and upload a clear logo. This helps customers identify your brand quickly in this application.";
       case 2:
-        return "Detailed business hours and a clear description help students know exactly why and when to visit your shop.";
+        return "Detailed business hours and a clear description help your customers know exactly why and when to visit your shop.";
       case 3:
         return "List your main products or services with clear prices. High-quality descriptions help build trust with potential customers.";
       case 4:
@@ -458,7 +564,11 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
     try {
       // Basic validation
       if (!formData.name) {
-        toast({ title: "Name required", description: "Please enter a business name", variant: "destructive" });
+        toast({
+          title: "Name required",
+          description: "Please enter a business name",
+          variant: "destructive",
+        });
         setStep(1);
         return;
       }
@@ -469,15 +579,19 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
         status: "live",
       });
 
-      toast({ title: "Success!", description: "Your business is now live on campus." });
+      toast({
+        title: "Success!",
+        description: "Your business is now live on campus.",
+      });
       queryClient.invalidateQueries({ queryKey: ["/api/businesses"] });
       queryClient.invalidateQueries({ queryKey: ["/api/my-business"] });
       setLocation("/profile"); // Redirect to profile where "My Business" is
     } catch (error: any) {
-      toast({ 
-        title: "Publication failed", 
-        description: error.message || "There was an error publishing your business.",
-        variant: "destructive"
+      toast({
+        title: "Publication failed",
+        description:
+          error.message || "There was an error publishing your business.",
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -488,15 +602,25 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
     <div className="flex flex-col h-screen bg-background overflow-hidden">
       {/* Mini Sub-header */}
       <div className="h-10 flex items-center px-4 gap-4 shrink-0 bg-background/50 backdrop-blur-sm sticky top-0 z-50">
-        <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full h-8 w-8" data-testid="button-back">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onBack}
+          className="rounded-full h-8 w-8"
+          data-testid="button-back"
+        >
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div className="h-8 w-8 bg-green-500/10 rounded-lg flex items-center justify-center">
           <Store className="h-4 w-4 text-green-600" />
         </div>
         <div>
-          <h2 className="text-xs font-bold leading-none">Set Up Your Business</h2>
-          <p className="text-[10px] text-muted-foreground">Join the campus marketplace</p>
+          <h2 className="text-xs font-bold leading-none">
+            Set Up Your Business
+          </h2>
+          <p className="text-[10px] text-muted-foreground">
+            Join the campus marketplace
+          </p>
         </div>
       </div>
       <div className="flex flex-1 overflow-hidden relative">
@@ -506,54 +630,60 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
               { id: 1, label: "Identity & Branding" },
               { id: 2, label: "Business Info" },
               { id: 3, label: "Products & Services" },
-              { id: 4, label: "Contact & Location" }
+              { id: 4, label: "Contact & Location" },
             ].map((s) => (
-              <div 
+              <div
                 key={s.id}
                 className={`flex items-center gap-4 cursor-pointer transition-all duration-500 group/item ${
-                  step === s.id 
-                    ? 'opacity-100' 
-                    : 'opacity-30 hover:opacity-100'
+                  step === s.id ? "opacity-100" : "opacity-30 hover:opacity-100"
                 }`}
                 onClick={() => setStep(s.id)}
               >
-                <div className={`h-8 w-8 shrink-0 rounded-xl flex items-center justify-center text-xs font-bold transition-all duration-500 ${
-                  step === s.id 
-                    ? 'bg-green-600 text-white shadow-lg shadow-green-600/20 scale-110' 
-                    : 'bg-muted text-muted-foreground group-hover/item:bg-muted-foreground/10'
-                }`}>
+                <div
+                  className={`h-8 w-8 shrink-0 rounded-xl flex items-center justify-center text-xs font-bold transition-all duration-500 ${
+                    step === s.id
+                      ? "bg-green-600 text-white shadow-lg shadow-green-600/20 scale-110"
+                      : "bg-muted text-muted-foreground group-hover/item:bg-muted-foreground/10"
+                  }`}
+                >
                   {s.id}
                 </div>
-                <span className={`text-xs font-bold whitespace-nowrap transition-all duration-500 ${
-                  step === s.id 
-                    ? 'opacity-100 translate-x-0' 
-                    : 'opacity-0 -translate-x-4 group-hover/nav-container:opacity-100 group-hover/nav-container:translate-x-0'
-                }`}>
+                <span
+                  className={`text-xs font-bold whitespace-nowrap transition-all duration-500 ${
+                    step === s.id
+                      ? "opacity-100 translate-x-0"
+                      : "opacity-0 -translate-x-4 group-hover/nav-container:opacity-100 group-hover/nav-container:translate-x-0"
+                  }`}
+                >
                   {s.label}
                 </span>
               </div>
             ))}
           </div>
         </div>
-        
+
         <main className="flex-1 bg-background flex items-start justify-center p-8 pt-6 overflow-y-auto">
           <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-12">
             <div className="space-y-8">
               {renderStep()}
 
               <div className="space-y-4 pt-12 border-t">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground/60">Help & Tips</p>
+                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground/60">
+                  Help & Tips
+                </p>
                 <div className="p-8 bg-muted/20 rounded-2xl border border-dashed border-muted/50 flex flex-col items-center justify-center text-center">
                   <Layout className="h-8 w-8 text-muted-foreground/40 mb-3" />
-                  <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">{getStepTips()}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
+                    {getStepTips()}
+                  </p>
                 </div>
               </div>
 
-              <NavigationButtons 
-                step={step} 
-                setStep={setStep} 
-                isSubmitting={isSubmitting} 
-                handleSubmit={handleSubmit} 
+              <NavigationButtons
+                step={step}
+                setStep={setStep}
+                isSubmitting={isSubmitting}
+                handleSubmit={handleSubmit}
               />
               <div className="h-[20vh]" aria-hidden="true" />
             </div>
@@ -561,27 +691,39 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             <div className="hidden lg:block relative">
               <div className="space-y-6 py-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Live Preview</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
+                    Live Preview
+                  </p>
                   <div className="flex gap-1">
                     <div className="h-1.5 w-1.5 rounded-full bg-green-500"></div>
                     <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
                     <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
                   </div>
                 </div>
-                
+
                 <Card className="overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border-none ring-1 ring-black/5 bg-background transition-all duration-500">
                   <div className="relative aspect-video bg-muted/30 flex items-center justify-center group overflow-hidden">
                     {formData.coverImage ? (
-                      <img src={formData.coverImage} className="w-full h-full object-cover" alt="Cover" />
+                      <img
+                        src={formData.coverImage}
+                        className="w-full h-full object-cover"
+                        alt="Cover"
+                      />
                     ) : (
                       <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
                         <ImageIcon className="h-12 w-12" />
-                        <span className="text-[10px] font-bold uppercase tracking-tighter">Cover Image</span>
+                        <span className="text-[10px] font-bold uppercase tracking-tighter">
+                          Cover Image
+                        </span>
                       </div>
                     )}
                     {formData.logo && (
                       <div className="absolute bottom-4 left-4 h-16 w-16 rounded-xl border-4 border-background bg-background shadow-xl overflow-hidden">
-                        <img src={formData.logo} className="w-full h-full object-cover" alt="Logo" />
+                        <img
+                          src={formData.logo}
+                          className="w-full h-full object-cover"
+                          alt="Logo"
+                        />
                       </div>
                     )}
                   </div>
@@ -591,23 +733,36 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                         <h3 className="text-xl font-bold truncate leading-tight">
                           {formData.name || "Business Name"}
                         </h3>
-                        <Badge variant="secondary" className="bg-green-500/10 text-green-600 border-none text-[9px] h-5 px-2 font-bold uppercase tracking-wider shrink-0">
+                        <Badge
+                          variant="secondary"
+                          className="bg-green-500/10 text-green-600 border-none text-[9px] h-5 px-2 font-bold uppercase tracking-wider shrink-0"
+                        >
                           {formData.isOpen ? "Open" : "Closed"}
                         </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                        {formData.description || "Your business description will appear here. Tell students what you offer."}
+                        {formData.description ||
+                          "Your business description will appear here. Tell students what you offer."}
                       </p>
                     </div>
-                    
+
                     <div className="space-y-4 pt-2">
-                      <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">Featured Products</p>
+                      <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                        Featured Products
+                      </p>
                       <div className="grid grid-cols-2 gap-3">
                         {formData.products.length > 0 ? (
                           formData.products.slice(0, 2).map((p: any) => (
-                            <div key={p.id} className="p-3 bg-muted/30 rounded-xl border border-primary/5 hover:bg-muted/50 transition-colors">
-                              <p className="text-[11px] font-bold truncate mb-1">{p.name || "Product Name"}</p>
-                              <p className="text-[10px] text-green-600 font-bold">{p.price ? `K${p.price}` : "Free/Ask"}</p>
+                            <div
+                              key={p.id}
+                              className="p-3 bg-muted/30 rounded-xl border border-primary/5 hover:bg-muted/50 transition-colors"
+                            >
+                              <p className="text-[11px] font-bold truncate mb-1">
+                                {p.name || "Product Name"}
+                              </p>
+                              <p className="text-[10px] text-green-600 font-bold">
+                                {p.price ? `K${p.price}` : "Free/Ask"}
+                              </p>
                             </div>
                           ))
                         ) : (
@@ -620,14 +775,23 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                     </div>
 
                     <div className="space-y-2 pt-2">
-                      <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">Business Hours</p>
+                      <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                        Business Hours
+                      </p>
                       <div className="p-3 bg-muted/30 rounded-xl border border-primary/5">
                         <div className="grid grid-cols-3 gap-x-4 gap-y-2">
                           {formData.hours.split(" | ").map((hour, idx) => (
-                            <p key={idx} className="text-[10px] text-muted-foreground leading-tight">
+                            <p
+                              key={idx}
+                              className="text-[10px] text-muted-foreground leading-tight"
+                            >
                               {hour}
                             </p>
-                          )) || <p className="text-[10px] text-muted-foreground">Hours not set</p>}
+                          )) || (
+                            <p className="text-[10px] text-muted-foreground">
+                              Hours not set
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -641,7 +805,9 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                           <MapPin className="h-4 w-4" />
                         </div>
                       </div>
-                      <div className="px-3 py-1.5 bg-muted/50 rounded-full text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60">Updated just now</div>
+                      <div className="px-3 py-1.5 bg-muted/50 rounded-full text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60">
+                        Updated just now
+                      </div>
                     </div>
                   </div>
                 </Card>
@@ -654,18 +820,23 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   );
 }
 
-function NavigationButtons({ step, setStep, isSubmitting, handleSubmit }: { 
-  step: number, 
-  setStep: (val: number | ((prev: number) => number)) => void, 
-  isSubmitting: boolean,
-  handleSubmit: () => void 
+function NavigationButtons({
+  step,
+  setStep,
+  isSubmitting,
+  handleSubmit,
+}: {
+  step: number;
+  setStep: (val: number | ((prev: number) => number)) => void;
+  isSubmitting: boolean;
+  handleSubmit: () => void;
 }) {
   return (
     <div className="flex items-center justify-center gap-12 mt-12 w-full">
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => setStep(prev => Math.max(1, prev - 1))}
+        onClick={() => setStep((prev) => Math.max(1, prev - 1))}
         disabled={step === 1}
         className="h-10 px-8 rounded-full font-medium text-xs border border-muted/20 hover:bg-muted/5 transition-all active:scale-95 flex items-center gap-2"
       >
@@ -677,7 +848,7 @@ function NavigationButtons({ step, setStep, isSubmitting, handleSubmit }: {
         size="sm"
         onClick={() => {
           if (step < 4) {
-            setStep(prev => prev + 1);
+            setStep((prev) => prev + 1);
           } else {
             handleSubmit();
           }
