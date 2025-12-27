@@ -229,7 +229,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Business Information</h2>
               <p className="text-muted-foreground">
-                Tell students what your business is about.
+                Tell customers what your business is about.
               </p>
             </div>
             <div className="space-y-4">
@@ -481,7 +481,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Contact & Location</h2>
               <p className="text-muted-foreground">
-                Help students reach you and find your spot.
+                Help customers reach you and find your spot.
               </p>
             </div>
             <div className="space-y-4">
@@ -553,7 +553,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
       case 3:
         return "List your main products or services with clear prices. High-quality descriptions help build trust with potential customers.";
       case 4:
-        return "Make sure your WhatsApp and phone numbers are correct. A specific location description helps students find you easily on campus.";
+        return "Make sure your WhatsApp and phone numbers are correct. A specific location description helps customers find you easily on campus.";
       default:
         return "";
     }
@@ -742,7 +742,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                       </div>
                       <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                         {formData.description ||
-                          "Your business description will appear here. Tell students what you offer."}
+                          "Your business description will appear here. Tell customers what you offer."}
                       </p>
                     </div>
 
