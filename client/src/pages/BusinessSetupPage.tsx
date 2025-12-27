@@ -614,7 +614,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
             <div className="flex-1 min-h-[400px] border rounded-2xl overflow-hidden relative group">
               <CampusMap 
                 locations={[]}
-                center={[-12.97, 28.23]}
+                center={[-12.9715, 28.2325]}
                 onMapClick={(coords) => {
                   const [lat, lng] = coords;
                   setTempCoords({ lat, lng });
@@ -628,13 +628,15 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 <p className="text-xs font-medium">Tap anywhere on the map to select your location</p>
               </div>
             </div>
-            <Button
-              variant="ghost"
-              onClick={() => setStep(4)}
-              className="w-full h-12 rounded-xl"
-            >
-              Cancel and Go Back
-            </Button>
+            <div className="flex gap-3">
+              <Button
+                variant="outline"
+                onClick={() => setStep(4)}
+                className="flex-1 h-12 rounded-xl"
+              >
+                Cancel and Go Back
+              </Button>
+            </div>
 
             <Dialog open={showConfirmLocation} onOpenChange={setShowConfirmLocation}>
               <DialogContent className="sm:max-w-[425px] rounded-3xl">
