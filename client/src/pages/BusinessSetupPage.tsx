@@ -214,13 +214,15 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 />
               </div>
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <label className="text-sm font-semibold">Business Hours</label>
+                <div 
+                  className="flex items-center justify-between cursor-pointer group/hours hover:bg-muted/30 p-2 -m-2 rounded-xl transition-colors"
+                  onClick={() => setShowHours(!showHours)}
+                >
+                  <label className="text-sm font-semibold cursor-pointer">Business Hours</label>
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
-                    onClick={() => setShowHours(!showHours)}
+                    className="h-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover/hours:text-foreground pointer-events-none"
                   >
                     {showHours ? <><ChevronUp className="h-3 w-3 mr-1" /> Hide</> : <><ChevronDown className="h-3 w-3 mr-1" /> Show Setup</>}
                   </Button>
