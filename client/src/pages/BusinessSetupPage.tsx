@@ -441,7 +441,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const getStepTips = () => {
     switch (step) {
       case 1:
-        return "Keep your business name concise and upload a clear logo. This helps students identify your brand quickly on the map.";
+        return "Keep your business name concise and upload a clear logo. This helps students identify your brand quickly in this application.";
       case 2:
         return "Detailed business hours and a clear description help students know exactly when and why to visit your shop.";
       case 3:
