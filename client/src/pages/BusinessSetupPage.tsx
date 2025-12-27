@@ -295,14 +295,6 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
     <div className="flex h-screen bg-background overflow-hidden relative">
       <div className="flex w-full h-full overflow-y-auto">
         <div className="w-16 hover:w-[320px] bg-background flex flex-col shrink-0 relative p-4 space-y-8 transition-all duration-500 ease-in-out border-none group/nav-container overflow-hidden">
-          <div className="pb-4 border-b group-hover/nav-container:opacity-0 group-hover/nav-container:-translate-x-4 transition-all duration-500 pointer-events-none">
-            <div className="flex items-center gap-3">
-              <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                <Store className="h-4 w-4 text-primary" />
-              </div>
-              <p className="text-xs font-bold">Set Up</p>
-            </div>
-          </div>
           <div className="space-y-1 group/nav">
             {[
               { id: 1, label: "Identity & Branding" },
