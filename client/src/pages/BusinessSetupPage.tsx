@@ -16,7 +16,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
@@ -32,7 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { CampusMap } from "@/components/CampusMap";
+import { CampusMap, CampusMapHandle } from "@/components/CampusMap";
 
 export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const { toast } = useToast();
